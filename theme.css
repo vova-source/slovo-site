@@ -67,3 +67,4 @@
 .coveredRow b{white-space:nowrap}
 @media(max-width:520px){.statCards{grid-template-columns:repeat(6,1fr)}.statCards>div{grid-column:span 2}.statCards>div:nth-child(-n+2){grid-column:span 3}.periodTabs button,.statTable.metrics{font-size:.75rem}.dateNav{font-size:.82rem}.dateNav button{padding:6px}}
 .spelling .modeEntry small{color:var(--tone)}
+.judged .wordMemory{margin-top:7px;padding-top:9px;border-top:1px solid currentColor;line-height:1.5;overflow-wrap:anywhere}.wordMemory strong{font-weight:800}
