@@ -64,6 +64,13 @@ function gamePoster(id){
  ${i===1&&accent?'<path d="M0-16 10-27" stroke="white" stroke-width="6" stroke-linecap="round"/>':''}</g>`).join('')}
  </svg>`;
 }
+const spellingModes={13:'НЕ и НИ',14:'Слитно, раздельно или через дефис',15:'Н и НН'};
+function spellingMenu(){
+ return '<h3>Правописание · 10 примеров</h3><div class="spellGrid">'+Object.entries(spellingModes).map(([n,title])=>{
+  const missed=dictations(+n).filter(id=>state.wrong.includes(id)).length;
+  return `<div><button data-spell="${n}"><small>№ ${n}</small>${title}</button>${missed?' <button class="spellRetry" data-spell="'+n+'" data-errors>Повторить ошибки · '+missed+'</button>':''}</div>`;
+ }).join('')+'</div>';
+}
 function gameMenu(){
  return `<div class="gameIntro"><h1>Мини-игры</h1><p>По 10 слов за раунд. Сложные слова можно повторить отдельно.</p></div>
  <div class="gameCards">${gameIds.map(id=>{
@@ -73,7 +80,7 @@ function gameMenu(){
  <h2>${gameNames[id]}</h2><p>${id==='stress'?'Нажми на гласную, на которую падает ударение.':'Задания № 9–12, смешанный раунд или словарные слова.'}</p>
  <div class="row"><a href="#${id}" class="primary">${icon('play')}${id==='stress'?'Играть':'Выбрать режим'}</a>
  ${stat.missed.length?`<button class="outline" data-retry="${id}">Повторить ошибки · ${stat.missed.length}</button>`:''}</div></div></div>`
- }).join('')}</div><button class="repeatItem" data-dictmenu>Диктанты <small>№ 9–15 · до 10 примеров</small></button>`;
+ }).join('')}</div>${spellingMenu()}<button class="repeatItem" data-dictmenu>Диктанты <small>№ 9–15 · до 10 примеров</small></button>`;
 }
 const missedFor=id=>id==='mix'?letterTopics.flatMap(k=>gameStats(k).missed):gameStats(id).missed;
 function letterMenu(){
@@ -81,7 +88,7 @@ function letterMenu(){
  const st=gameStats(id),m=missedFor(id).length;
  return `<div class="modeEntry"><a href="#${id}"><b>${gameNames[id]}</b><small>${st.played?'Рекорд '+st.best+' из 10':'10 слов'} · ${wordLists[id].length} в банке</small></a>${m?`<a class="retryLink" href="#${id}-retry">Повторить ошибки · ${m}</a>`:''}</div>`
  };
- return `<section class="arena words">${gameTop('letters')}<div class="board modes"><h1>Пропущенная буква</h1><p>Выбери режим на 10 слов без повторов.</p><h3>По номеру ЕГЭ</h3><div class="modeGrid">${letterTopics.map(entry).join('')}</div><h3>Другие режимы</h3><div class="modeGrid">${entry('mix')}${entry('words')}</div></div></section>`;
+ return `<section class="arena words">${gameTop('letters')}<div class="board modes"><h1>Пропущенная буква</h1><p>Выбери режим на 10 слов без повторов.</p><h3>По номеру ЕГЭ</h3><div class="modeGrid">${letterTopics.map(entry).join('')}</div>${spellingMenu()}<h3>Другие режимы</h3><div class="modeGrid">${entry('mix')}${entry('words')}</div></div></section>`;
 }
 function mixedDeck(){
  const pool=shuffle(letterTopics).map(k=>shuffle(wordLists[k]));
@@ -207,7 +214,16 @@ function gameRoute(){
 }
 $('games').onclick=e=>{
  const d=e.target.closest('button')?.dataset;if(!d)return;
- if('dictmenu'in d)dictationMenu();
+ if('spell'in d){
+  const n=Number(d.spell),seen=covered();
+  const pool=shuffle(dictations(n)).filter(id=>!('errors'in d)||state.wrong.includes(id));
+  const roundIds=pool.sort((a,b)=>Number(seen.has(a))-Number(seen.has(b))).slice(0,10);
+  if(roundIds.length){
+   panel.addEventListener('close',()=>{if(['#games','#letters'].includes(location.hash))$('games').innerHTML=location.hash==='#games'?gameMenu():letterMenu()},{once:true});
+   focusStart('dict',roundIds,'№ '+n+' · '+spellingModes[n]);
+  }
+ }
+ else if('dictmenu'in d)dictationMenu();
  else if('answer'in d)answerGame(d.answer);
  else if('advance'in d)advanceGame();
  else if(d.play){

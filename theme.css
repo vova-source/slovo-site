@@ -1,0 +1,42 @@
+#themeToggle{width:38px;height:38px;flex:none;border-radius:50%;color:var(--blue);background:var(--pale)}
+#themeToggle g,.dark #themeToggle svg>path{display:none}
+.dark #themeToggle g{display:inline}
+.spellGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 24px}
+.spellGrid>div{border:1px solid var(--line);border-radius:16px;background:var(--pale);overflow:hidden}
+.spellGrid button{display:grid;text-align:left;justify-content:start;width:100%;padding:16px;gap:6px;font-weight:750}
+.spellGrid small,.spellRetry{color:var(--blue)}
+.spellGrid button:hover{background:#6797ff22}
+.spellGrid .spellRetry{font-size:.88rem;border-top:1px solid var(--line);padding-block:10px}
+.gameCards+h3{margin-top:26px}
+@media(max-width:650px){.spellGrid{grid-template-columns:1fr;gap:8px}.spellGrid button{display:flex;padding:13px;gap:10px}.spellGrid small{flex:none}}
+@media(max-width:380px){#ring{display:none}}
+:root.dark{color-scheme:dark;--ink:#ecf1ff;--muted:#afbed6;--blue:#95baff;--line:#36445e;--pale:#24395d;--surface:#172237;--raised:#202e46;background:#0e1626;color:var(--ink)}
+.dark :is(header,article,dialog,.top,.buildBar,.gameCard,.board,.search,.filter,.journal,.metrics,.dictCard,.revision>div,.focusGrid button,.schoolSheet details),.dark #ring:after{background:var(--surface);border-color:var(--line);color:var(--ink)}
+.dark .hero{background:linear-gradient(112deg,#192e54,#293f6c)}
+.dark :is(.hero p,nav button,#stats,.gameIntro p,.gameInfo p,.gameHint,.board p,.modeEntry small,.qty small,.record small,.cardtop small.partial,.bookmark,.search,.filter){color:var(--muted)}
+.dark :is(.tag,#count,.clip:hover,.soft,.ghost:hover,nav button.active,nav button:hover,#stats:hover,.bookmark:hover,.qty button,.qty.picked,.examChoice a,.mockNav .entered){background:var(--pale);color:var(--blue)}
+.dark :is(.primary,.variants button[aria-pressed=true],.studyBar button:first-child,.pieceTabs button[aria-pressed=true]){background:#315fcc;color:white}
+.dark :is(.outline,.close,.note,details,.feedback,.resources a,.resources button,.studyBar button:not(:first-child),.studyTools button,.studyTools a,.pieceTabs button:not([aria-pressed=true]),.variants button:not([aria-pressed=true]),.sources,.mockNav button,.handout,.schoolSheet,.schoolFile a:last-child,.week,.pairBtns button,.pairReview>div>div,.metrics thead,.metrics tr:first-child td,.metrics tr:first-child th,.metrics tr:hover,.pointInfo:not(:empty)){background:var(--raised);color:var(--ink);border-color:var(--line)}
+.dark :is(input.field,textarea,.qty input,option){background:#101a2d;color:var(--ink);border-color:#506484}
+.dark :is(summary,.link,.note b,.bookmark.on,.gameOther,.pdfQuick,.handout a,.week b,.repeatItem small){color:var(--blue)}
+.dark :is(.outline,.soft,.studyBar button,.studyTools button,.resources a,.resources button,.focusGrid button,.variants button,.pairBtns button):hover{background:#324970;color:white}
+.dark :is(.primary,.studyBar button:first-child):hover{background:#2451bb}
+.dark :is(.feedback.ok,.variants button.solved:not([aria-pressed=true]),.board button.right,.judged.correct){background:#133c36;color:#83efc8}
+.dark :is(.feedback.bad,.variants button.missed:not([aria-pressed=true]),.board button.incorrect,.judged.incorrect){background:#482732;color:#ffbdad}
+.dark :is(.rightText,.feedback.ok h3,.cardtop small:not(.partial,.red)){color:#72deb6}
+.dark :is(.redText,.error,.bad h3,.cardtop .red){color:#ffab9b}
+.dark :is(.stress,.words){--tone:#b6caff;--wash:#233655;--edge:#405780}
+.dark .words{--tone:#cfb6ff;--wash:#31274d;--edge:#50416c}
+.dark :is(.gameInfo,.board) .primary,.dark :is(.vowel,.letterKeys button):enabled:hover{background:#6046bd;color:white}
+.dark :is(.reviewLine,.repeatItem,.qty,.metrics td,.metrics th,.spellRetry){border-color:var(--line)}
+.dark .number{background:#273e66;color:#afccff}
+.dark .g1{background:#392957;color:#d5baff}
+.dark .g2{background:#173d38;color:#80e5c1}
+.dark .g3{background:#493223;color:#ffc992}
+.dark .g4{background:#49283f;color:#ffb4d7}
+.dark .g5{background:#193951;color:#99dbff}
+.dark :focus-visible{outline:2px solid #a6caff;outline-offset:2px}
+.dark :is(.examChoice small,.dictCard p,.ruleRow small,.metrics small){color:var(--muted)}
+.dark .metrics td:nth-child(4){color:#72deb6}
+.dark .metrics td:nth-child(5){color:#ffab9b}
+.dark .week .attended b{background:#315fcc;color:white}
