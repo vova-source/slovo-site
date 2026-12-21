@@ -39,11 +39,11 @@ function studyDay(){
  const today=dayNumber();
  if(!state.studyDays.includes(today)){state.studyDays.push(today);showStreak()}
 }
-function streakPanel(){
+function streakPanel(selected=dayNumber()){
  const {today,days,current,best,done}=streakInfo();
  const week=Array.from({length:7},(_,i)=>{
   const n=today-6+i,d=new Date(n*86400000);
-  return `<div class="${days.has(n)?'attended':''} ${n===today?'today':''}" aria-label="${d.toLocaleDateString('ru-RU',{timeZone:'UTC'})} · ${days.has(n)?'занятие':'нет занятия'}">${['Вс','Пн','Вт','Ср','Чт','Пт','Сб'][d.getUTCDay()]}<b>${d.getUTCDate()}</b></div>`
+  return `<button data-statday="${n}" aria-pressed="${selected===n}" class="${days.has(n)?'attended':''} ${n===today?'today':''}" aria-label="${d.toLocaleDateString('ru-RU',{timeZone:'UTC'})} · ${days.has(n)?'занятие':'нет занятия'}">${['Вс','Пн','Вт','Ср','Чт','Пт','Сб'][d.getUTCDay()]}<b>${d.getUTCDate()}</b></button>`
  }).join('');
  return `<section class="week"><b>${dayText(current)} подряд</b> · Рекорд — ${dayText(best)}<div>${week}</div><small>${done?'Сегодняшнее занятие засчитано.':current?'Ответь сегодня, чтобы сохранить серию.':'Начни серию с одного ответа.'} Засчитываем задания, игры, работу над сочинением и сданные пробники с ответами.</small></section>`;
 }
@@ -120,7 +120,7 @@ function drawStudy(){
  ${tasks.length?`<button class="primary" data-focus="personal">Повторить · ${Math.min(tasks.length,10)} из ${tasks.length}</button> <button class="soft" data-queue>По одному</button>`:'<p>Нет отложенных заданий.</p>'}
  ${pair?`<button class="soft" data-pair>Пары Н / НН · ${pair}</button>`:''}</div>
  <div><h3>Ошибки в играх</h3>${games.length?games.map(k=>`<a class="soft" href="#${k}-retry">${gameNames[k]} · ${state.games[k].missed.length}</a>`).join(''):'<p>Здесь появятся слова, в которых ты ошибся.</p>'}</div></div>
- ${journal()}<h2>Языковые ошибки</h2><div class="focusGrid">${Object.entries(focusTypes).map(([k,[t,s]])=>`<button data-focus="${k}"><b>${t}</b><span>${s}</span><strong>10 вопросов →</strong></button>`).join('')}</div>`;
+ ${journal()}`;
  box.onclick=e=>{const b=e.target.closest('button');if(b)studyAction(b.dataset,b)};
 }
 let focusRun;

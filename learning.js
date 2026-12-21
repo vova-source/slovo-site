@@ -28,15 +28,49 @@ function ruleOf(id){
 function covered(){
  return new Set([...state.done,...state.wrong,...(state.guesses||[]),...(state.history||[]).map(a=>a.id),...(state.essaySeen||[])]);
 }
-function performancePanel(){
- const done=covered(),hist=(state.history||[]).filter(a=>!isDictation(a.id)&&topicOf(a.id)!==27&&typeof a.ok==='boolean');
+function showStats(mode='day',day=dayNumber()){
+ const today=dayNumber();
+ const iso=n=>new Date(n*86400000).toISOString().slice(0,10);
+ if(!Number.isInteger(day)||day>today||day<0)return;
+ const tabs=[['day','День'],['week','7 дней'],['month','30 дней'],['all','Всё время']];
+ const start=mode==='week'?day-6:mode==='month'?day-29:day;
+ const date=n=>new Date(n*86400000).toLocaleDateString('ru-RU',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'});
+ const caption=mode==='all'?'За всё время':mode==='day'?(day===today?'Сегодня · ':day===today-1?'Вчера · ':'')+date(day):date(start)+' — '+date(day);
+ const hist=(state.history||[]).filter(a=>{
+  if(a.source==='letters'||isDictation(a.id)||topicOf(a.id)===27||typeof a.ok!=='boolean')return false;
+  if(mode==='all')return true;
+  const d=dayNumber(a.time);
+  return d>=start&&d<=day;
+ });
  const percent=(a,b)=>b?Math.round(100*a/b)+'%':'—';
- const line=n=>{
- const pool=n?ids(n):exerciseIds,count=pool.filter(j=>done.has(j)).length;
- const attempts=n?hist.filter(a=>topicOf(a.id)===n):hist,ok=attempts.filter(a=>a.ok).length;
- return `<tr><th scope="row">${n||'Все'}</th><td>${percent(count,pool.length)}<small>${count} из ${pool.length}</small></td><td>${percent(ok,attempts.length)}</td><td>${n===27?'—':ok}</td><td>${n===27?'—':attempts.length-ok}</td></tr>`;
- };
- return `<h3>Статистика по заданиям</h3><p class="muted">Пройдено — задания хотя бы с одним ответом. Точность учитывает все проверенные попытки, включая повторы. Пропуски и сочинения в точность не входят.</p><table class="metrics"><thead><tr><th>№</th><th>Пройдено</th><th>Точность</th><th>Верно</th><th>Неверно</th></tr></thead><tbody>${line(0)}${numbers.map(line).join('')}</tbody></table><p class="muted">Данные хранятся в этом браузере. Для старых заданий без истории учитывается только факт ответа.</p><button class="soft" data-to="wrong">Журнал ошибок</button>`;
+ const unique=new Set(hist.map(a=>a.id)).size,correct=hist.filter(a=>a.ok).length;
+ const cards=[['Заданий',unique],['Попыток',hist.length],['Верно',correct],['Ошибок',hist.length-correct],['Точность',percent(correct,hist.length)]];
+ const rows=numbers.slice(0,26).map(n=>{
+  const attempts=hist.filter(a=>topicOf(a.id)===n);
+  if(!attempts.length)return '';
+  const ok=attempts.filter(a=>a.ok).length;
+  return `<tr><th scope="row" title="${esc(lessons[n-1][0])}">${n}</th><td>${new Set(attempts.map(a=>a.id)).size}</td><td>${percent(ok,attempts.length)}</td><td>${ok}</td><td>${attempts.length-ok}</td></tr>`;
+ }).join('');
+ const done=covered();
+ modal('Мой прогресс',streakPanel(mode==='day'?day:null)+`
+ <div class="periodTabs">${tabs.map(([k,label])=>`<button data-period="${k}" aria-pressed="${mode===k}">${label}</button>`).join('')}</div>
+ ${mode==='all'?'':`<div class="dateNav"><button class="soft" id="prevStat" aria-label="Предыдущий день">←</button><input type="date" aria-label="Последний день периода" id="statDate" min="1970-01-01" max="${iso(today)}" value="${iso(day)}"><button class="soft" id="nextStat" aria-label="Следующий день" ${day===today?'disabled':''}>→</button><button class="ghost" id="statToday">Сегодня</button></div>`}
+ <h3>${caption}</h3>
+ <div class="statCards">${cards.map(([label,value])=>`<div><small>${label}</small><b>${value}</b></div>`).join('')}</div>
+ ${rows?`<table class="metrics statTable"><thead><tr><th>№</th><th>Заданий</th><th>Точность</th><th>Верно</th><th>Ошибок</th></tr></thead><tbody>${rows}</tbody></table>`:'<p>За этот период нет проверенных ответов.</p>'}
+ <p class="muted">Каждое задание считаем один раз. Точность и ошибки учитывают все попытки. Игры, диктанты, сочинения и пропуски в расчёт не входят.</p>
+ <button class="soft" data-to="wrong">Журнал ошибок</button>
+ <details><summary>Пройдено за всё время · ${exerciseIds.filter(id=>done.has(id)).length} из ${total}</summary>
+ <p>Включая сочинения и задания без даты ответа.</p>
+ ${numbers.map(n=>{const pool=ids(n);return `<div class="coveredRow"><span>№ ${n} · ${esc(lessons[n-1][0])}</span><b>${pool.filter(id=>done.has(id)).length} / ${pool.length}</b></div>`}).join('')}</details>`);
+ panel.querySelectorAll('[data-statday]').forEach(b=>b.onclick=()=>showStats('day',+b.dataset.statday));
+ panel.querySelectorAll('[data-period]').forEach(b=>b.onclick=()=>showStats(b.dataset.period,day));
+ if(mode!=='all'){
+  $('prevStat').onclick=()=>showStats(mode,day-1);
+  $('nextStat').onclick=()=>showStats(mode,day+1);
+  $('statToday').onclick=()=>showStats('day',today);
+  $('statDate').onchange=e=>showStats(mode,e.target.valueAsNumber/86400000);
+ }
 }
 function setupReviews(){
  for(const id of exerciseIds){

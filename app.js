@@ -283,7 +283,7 @@ $('begin').onclick=()=>{
  const list=page==='hw'?hwIds:exerciseIds;
  start(list.find(id=>!state.done.includes(id))||list[0]);
 };
-$('stats').onclick=()=>modal('Мой прогресс',streakPanel()+performancePanel());
+$('stats').onclick=()=>showStats();
 $('links').onclick=()=>modal('Видеоуроки',`<p class="muted">Новый русский с Машей Птипцей · 28 видео и 30 PDF школы</p><details><summary>Добавить свои ссылки списком</summary><p>Добавь ссылки на краткие версии с RuTube. В каждой строке укажи номер задания и через пробел ссылку на видео.</p><form id="batch"><textarea aria-label="Список видео" id="bulk" placeholder="1 https://rutube.ru/video/…">${numbers.filter(n=>clip(n)).map(n=>n+' '+esc(clip(n))).join('\n')}</textarea><p class="muted">Сохранятся только указанные изменения в этом браузере. Убрать ссылку можно во вкладке «Видео» конкретного задания.</p><div class="row"><button class="primary">Сохранить</button><button type="button" class="outline" data-export>Скачать список</button></div><p class="error" role="alert"></p></form></details>${library(0)}`);
 initDays();setupReviews();draw();
 

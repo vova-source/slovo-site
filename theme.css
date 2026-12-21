@@ -45,3 +45,24 @@
 .dark .schoolSheet a,.dark .schoolSheet details a{color:var(--blue)}
 .dark .schoolFile small{color:var(--muted)}
 .schoolFile span{overflow-wrap:anywhere}
+.week>div button{display:grid;justify-items:center;gap:2px;font-size:inherit;padding:4px 0;border-radius:12px;color:var(--muted)}
+.week>div button[aria-pressed=true],.week>div button:hover{background:var(--pale);color:var(--blue)}
+.week>div button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--blue)}
+.periodTabs,.statCards{display:grid;gap:6px;grid-template-columns:repeat(4,1fr)}
+.periodTabs button,.statCards>div{padding:10px 3px;border-radius:12px;background:var(--pale);color:var(--blue);font-size:.88rem}
+.periodTabs button[aria-pressed=true]{background:#2855c9;color:white}
+.dateNav,.coveredRow{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:14px;flex-wrap:wrap}
+.dateNav input{border:1px solid var(--line);border-radius:10px;padding:8px;background:transparent;color:var(--ink);min-width:0}
+.dateNav button{padding:9px;min-height:38px}
+.dateNav button:disabled{opacity:.35}
+.statCards{grid-template-columns:repeat(5,1fr);margin:14px 0;text-align:center}
+.statCards b{display:block;font-size:1.4rem;margin-top:4px;color:var(--ink)}
+.statCards small{color:var(--muted);font-size:.8rem}
+.statCards>div:nth-child(3) b{color:#13835f}
+.statCards>div:nth-child(4) b{color:#c34633}
+.dark .statCards>div:nth-child(3) b{color:#74edbd}
+.dark .statCards>div:nth-child(4) b{color:#ffab9b}
+.statTable tbody tr:first-child :is(th,td){background:transparent}
+.coveredRow{flex-wrap:nowrap;border-bottom:1px solid var(--line);padding-bottom:8px}
+.coveredRow b{white-space:nowrap}
+@media(max-width:520px){.statCards{grid-template-columns:repeat(6,1fr)}.statCards>div{grid-column:span 2}.statCards>div:nth-child(-n+2){grid-column:span 3}.periodTabs button,.statTable.metrics{font-size:.75rem}.dateNav{font-size:.82rem}.dateNav button{padding:6px}}
