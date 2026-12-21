@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Слово · Русский язык ЕГЭ-2027</title>
+<meta name="theme-color" content="#3269f8">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="fipi.js"></script><script defer src="lessons.js"></script><script defer src="practice.js"></script><script defer src="homework.js"></script><script defer src="school.js"></script><script defer src="extra-fipi.js"></script><script defer src="learning.js"></script><script defer src="course.js"></script>
+<link rel="stylesheet" href="games.css">
+<script defer src="punctuation.js"></script><script defer src="training.js"></script><script defer src="letters.js"></script><script defer src="progress.js"></script><script defer src="app.js"></script><script defer src="games.js"></script>
+<script defer src="transfer.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="./"><img width="38" height="38" src="logo.svg" alt="">Слово</a>
+<nav aria-label="Разделы">
+<button data-page="all" class="active"><i data-i="grid"></i>Задания</button>
+<button data-page="hw"><i data-i="book"></i>Домашки</button>
+<button data-page="games"><i data-i="pad"></i>Игры</button>
+<button data-page="saved"><i data-i="save"></i>Избранное</button>
+<button data-page="wrong"><i data-i="again"></i>Ошибки</button>
+</nav>
+<button id="stats" aria-label="Мой прогресс"><span id="ring"></span><span>Прогресс <b id="progress">0</b></span></button>
+</div></header>
+<main class="wrap">
+<div id="games" hidden></div>
+<div id="catalog">
+<section class="hero">
+<div><span class="tag"><i data-i="cap"></i>ЕГЭ 2027</span><button id="streak" title="Дни занятий подряд" class="tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1c.6 5-5 7-4 12-2-1-2.4-2.7-2.2-4.4C-.2 16 6.2 23 12 23c6 0 10.5-5.3 8.3-11.1-.5-1.5-1.4-2.6-2.6-3.8.4 2-.3 3.3-1.1 4C17 8 16 4 12 1Z"/><path fill="white" d="M12 21c-4 0-4-4-1-6 .3 1 .6 1.4 1 1.5.9-.9 1.1-2.1 1-3.2 4.5 4.3 2.5 7.7-1 7.7"/></svg><span></span></button>
+<h1 id="introTitle">Русский язык</h1>
+<p id="subtitle">27 тем</p>
+<button id="begin" class="primary"><i data-i="play"></i><span>Начать тренировку</span></button></div>
+<img src="art.svg" alt="" class="art">
+</section>
+<div class="studyBar" id="study">
+<button data-daily><i data-i="play"></i>Что решать сегодня? <small>10 мин</small></button>
+<button data-exammenu>Пробник</button>
+<button data-library>Практика PDF</button>
+<button data-piece="0">Сочинение по частям</button>
+<button data-pdfs><i data-i="file"></i>PDF уроков</button>
+</div>
+<section id="mistakes" hidden></section>
+<section>
+<div class="tools"><h2><span id="heading">Все задания</span> <span id="count">27</span></h2>
+<label class="search"><i data-i="search"></i><input type="search" autocomplete="off" id="query" placeholder="Номер или тема" aria-label="Поиск по номеру или теме"></label>
+<label class="filter"><i data-i="sliders"></i><select id="section" aria-label="Фильтр по разделу"><option value="">Все разделы</option></select><i data-i="down"></i></label>
+</div>
+<button class="soft" id="reviewCount" hidden></button><div id="grid" aria-live="polite"></div>
+</section>
+</div>
+<footer>
+<a href="theory/all.pdf?v=5" download="Слово — 27 тем.pdf">Все конспекты · PDF</a>
+<a href="https://fipi.ru/ege/otkrytyy-bank-zadaniy-ege" target="_blank" rel="noopener">Открытый банк ФИПИ</a>
+<a href="https://fipi.ru/ege/demoversii-specifikacii-kodifikatory" target="_blank" rel="noopener">Демоверсия ФИПИ 2027</a>
+<a href="sotochka.pdf#page=2" target="_blank" rel="noopener">Соточка 2026 · PDF</a>
+<button id="links">Видеоуроки</button>
+<button id="transfer">Перенести прогресс</button>
+</footer>
+</main>
+<dialog id="panel" aria-labelledby="modalTitle"></dialog>
+</body>
+</html>
