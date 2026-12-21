@@ -113,7 +113,7 @@ nav{gap:4px}nav button{padding:11px 13px}
 .point{display:inline-grid;place-items:center;background:#e6efff;color:#154bbb;font-size:1rem;line-height:1.15;min-width:32px;min-height:32px;border-radius:9px;margin:2px}
 .point:hover,.point.selected{background:var(--blue);color:white}
 .pointInfo:not(:empty){background:#eff5ff;color:#234581;padding:10px 14px;line-height:1.5;margin-top:8px;border-radius:9px}
-@media(max-width:920px){.studyBar{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:-6px 0 20px}.studyBar button{padding:11px 6px;font-size:.85rem;flex-wrap:wrap;gap:4px}.studyBar button:first-child{grid-column:span 2}}
+@media(max-width:920px){.studyBar{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:-6px 0 20px}.studyBar button{padding:11px 6px;font-size:.85rem;flex-wrap:wrap;gap:4px}.studyBar button:first-child,.studyBar button[data-pdfs]{grid-column:1/-1}}
 .schoolSheet{margin:15px 0 20px;padding:14px;border-radius:16px;background:#f2f6ff}
 .schoolSheet details{background:white;margin:10px 0 0;padding:10px}
 .schoolFile{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
