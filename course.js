@@ -311,20 +311,24 @@ const coursePDF={
 };
 function lessonFile(i){
  const doc=coursePDF[i];
- return `<div class="schoolFile"><a href="theory/lesson-${i}.pdf?v=5"${ext}>${icon('file')}<span>${doc.label} · Урок ${i}<small>${esc(videos[i].title)} · ${doc.pages} стр.</small></span></a><a href="${doc.download}"${ext}>Скачать оригинал</a></div>`
+ const title=i==11?'Части речи русского языка':videos[i].title;
+ return `<div class="schoolFile"><a href="theory/lesson-${i}.pdf?v=5"${ext}>${icon('file')}<span>${esc(title)}<small>Урок школы ${i} · ${doc.label} · ${doc.pages} стр.</small></span></a><a href="${doc.download}"${ext}>Скачать оригинал</a></div>`
+}
+function taskSheet(n){
+ const href='theory/task-'+n+'.pdf?v=5',title='Задание № '+n+' · '+lessons[n-1][0];
+ return `<div class="schoolFile"><a href="${href}"${ext}>${icon('file')}<span>${esc(title)}<small>${n===27?'Критерии и структура сочинения':n===5?'Словарь паронимов':'Теория'} · PDF</small></span></a><a href="${href}" download="${esc(title)}.pdf" aria-label="Скачать PDF к заданию ${n}">Скачать ${icon('down')}</a></div>`;
 }
 function handouts(n){
- const group=topics[n];
- if(!group)return `<div class="handout"><a href="theory/task-${n}.pdf"${ext}>${icon('file')}Слово · PDF</a><a href="theory/task-${n}.pdf" download="Слово — Задание ${n}.pdf">Скачать ${icon('down')}</a></div>`;
- return `<div class="schoolSheet"><b>100балльный репетитор · PDF</b>${lessonFile(group[0])}${group.length>1?`<details><summary>Другие уроки по теме · ${group.length-1}</summary>${group.slice(1).map(lessonFile).join('')}</details>`:''}</div>`
+ const group=topics[n]||[];
+ const extra=group.length?`<details><summary>Уроки школы и материалы · ${group.length}</summary>${group.map(i=>lessonFile(i)+moreFiles(i)).join('')}</details>`:'';
+ return '<div class="schoolSheet">'+taskSheet(n)+extra+'</div>';
 }
 function moreFiles(i){
  const list=coursePDF[i].extras;
  return list.length?`<details><summary>Ещё материалы · ${list.length}</summary>${list.map(([title,url])=>`<a href="${url}"${ext}>${esc(title)} · PDF</a>`).join('')}</details>`:'';
 }
 function pdfLibrary(){
- modal('Конспекты и материалы',`<p>100балльный репетитор · Маша Птипца</p>
- <div class="resources"><a href="theory/all.pdf?v=5"${ext}>Сборник по 27 заданиям · PDF</a></div>
- <p class="muted">В сборнике по одному основному файлу на тему. Для тем без уроков школы оставлены конспекты «Слова».</p>
- ${Object.keys(coursePDF).map(i=>'<div class="schoolSheet">'+lessonFile(i)+moreFiles(i)+'</div>').join('')}`)
+ modal('PDF по заданиям ЕГЭ',`<div class="resources"><a href="theory/all.pdf?v=5"${ext}>Сборник по 27 заданиям · PDF</a></div>
+ <p class="muted">Выбери номер задания ЕГЭ. Под конспектом можно открыть связанные уроки школы и дополнительные материалы.</p>
+ ${numbers.map(handouts).join('')}`);
 }

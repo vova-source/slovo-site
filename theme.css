@@ -42,3 +42,6 @@
 .letterKeys.spellKeys{display:flex;flex-wrap:wrap;gap:14px}
 .letterKeys.spellKeys button{width:auto;padding:10px 16px;height:auto;font-size:1.1rem;border-radius:12px}
 :is(.spelling,.doubleN) .missedWords span{white-space:pre-line;overflow-wrap:anywhere;max-width:100%}
+.dark .schoolSheet a,.dark .schoolSheet details a{color:var(--blue)}
+.dark .schoolFile small{color:var(--muted)}
+.schoolFile span{overflow-wrap:anywhere}
