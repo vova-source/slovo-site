@@ -100,7 +100,7 @@ function restoreView(v){
  $('query').value=v.query;$('section').value=v.section;draw();
  if(!v.route)return;
  const r=v.round;
- const route=r?r.id+(r.review?'-retry':''):v.route==='letters'?'letters':'games';
+ const route=r?r.id+(r.review?'-retry':''):['letters','spelling-modes'].includes(v.route)?v.route:'games';
  history.replaceState(null,'','#'+(r?'games':route));gameRoute();
  if(!r)return;
  history.replaceState(null,'','#'+route);

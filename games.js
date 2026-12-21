@@ -65,13 +65,27 @@ function gamePoster(id){
  </svg>`;
 }
 const spellingModes={
+ '13':{topics:[13],title:'№ 13 · НЕ и НИ'},
+ '14':{topics:[14],title:'№ 14 · Слитно, раздельно, через дефис'},
  spelling:{topics:[13,14],title:'Слитно или раздельно?',hint:'№ 13–14 · Выбери слитное, раздельное или дефисное написание.',tiles:['по','-','моему']},
  doubleN:{topics:[15],title:'Н или НН?',hint:'№ 15 · Определи, сколько букв Н нужно вставить.',tiles:['н','?','нн']}
 };
 for(const [id,mode] of Object.entries(spellingModes)){
  gameNames[id]=mode.title;
  wordLists[id]=mode.topics.flatMap(dictations).map(String);
- gameIds.push(id);
+ if(mode.tiles)gameIds.push(id);
+}
+function spellingMenu(){
+ const entry=id=>{
+  const stats=gameStats(id),errors=missedFor(id).length;
+  const label=id==='spelling'?'№ 13 + 14 · Вперемешку':gameNames[id];
+  const subtitle=id==='spelling'?'По 5 примеров каждого номера':'10 примеров';
+  return `<div class="modeEntry"><a href="#${id}"><b>${label}</b><small>${subtitle}${stats.played?' · Рекорд '+stats.best+' из 10':''}</small></a>
+  ${errors?`<a class="retryLink" href="#${id}-retry">Повторить ошибки · ${errors}</a>`:''}</div>`;
+ };
+ return `<section class="arena spelling"><div class="gameTitle"><a href="#games">${icon('again')}Мини-игры</a></div>
+ <div class="board modes"><h1>Слитно или раздельно?</h1><h3>По номеру ЕГЭ</h3>
+ <div class="modeGrid">${entry('13')}${entry('14')}</div><h3>Смешанный раунд</h3>${entry('spelling')}</div></section>`;
 }
 function spellingDeck(id){
  const groups=spellingModes[id].topics,seen=covered();
@@ -82,9 +96,9 @@ function gameMenu(){
  <div class="gameCards">${gameIds.map(id=>{
  const stat=gameStats(id),mode=spellingModes[id],missed=missedFor(id);
  return `<div class="gameCard ${mode?id:id==='stress'?id:'words'}"><div class="gameArt">${gamePoster(id)}</div>
- <div class="gameInfo"><div class="gameMeta"><span>${mode?wordLists[id].length+' примеров':(id==='letters'?wordLists.mix.length+wordLists.words.length:180)+' слов'}</span><span>${id==='letters'?'3 режима':stat.played?'Рекорд · '+stat.best+' / 10':'Первый раунд'}</span></div>
+ <div class="gameInfo"><div class="gameMeta"><span>${mode?wordLists[id].length+' примеров':(id==='letters'?wordLists.mix.length+wordLists.words.length:180)+' слов'}</span><span>${['letters','spelling'].includes(id)?'3 режима':stat.played?'Рекорд · '+stat.best+' / 10':'Первый раунд'}</span></div>
  <h2>${gameNames[id]}</h2><p>${mode?mode.hint:id==='stress'?'Нажми на гласную, на которую падает ударение.':'Задания № 9–12, смешанный раунд или словарные слова.'}</p>
- <div class="row"><a href="#${id}" class="primary">${icon('play')}${id==='letters'?'Выбрать режим':'Играть'}</a>
+ <div class="row"><a href="#${id==='spelling'?'spelling-modes':id}" class="primary">${icon('play')}${['letters','spelling'].includes(id)?'Выбрать режим':'Играть'}</a>
  ${missed.length?`<button class="outline" data-retry="${id}">Повторить ошибки · ${missed.length}</button>`:''}</div></div></div>`
  }).join('')}</div><button class="repeatItem" data-dictmenu>Диктанты <small>№ 9–15 · до 10 примеров</small></button>`;
 }
@@ -124,7 +138,7 @@ function questionFor(id,word){
  if(!options.includes(letter))options[2]=letter;return {correct,choices:shuffle(options)};
 }
 function gameTop(id=round.id){
- return `<div class="gameTitle"><a href="#games">${icon('again')}Мини-игры</a><span>${gameIds.includes(id)?gameNames[id]:'<a href="#letters">Режимы</a> · '+gameNames[id]} ${round?.review?'· Повторение':''}</span></div>`;
+ return `<div class="gameTitle"><a href="#games">${icon('again')}Мини-игры</a><span>${['13','14','spelling'].includes(id)?'<a href="#spelling-modes">Режимы</a> · '+(id==='spelling'?'№ 13 + 14':'№ '+id):gameIds.includes(id)?gameNames[id]:'<a href="#letters">Режимы</a> · '+gameNames[id]} ${round?.review?'· Повторение':''}</span></div>`;
 }
 function highlighted(word){
  return [...word].map(c=>c===c.toUpperCase()?'<strong>'+c+'</strong>':c).join('');
@@ -135,7 +149,7 @@ function spellingQuestion(){
  const choices=d.n===15?['Н','НН']:d.n===13?['Слитно','Раздельно']:['Слитно','Раздельно','Через дефис'];
  round.q={choices,correct:choices.find(c=>matches(d.n,c,d.key))};
  const meter=deck.map((w,i)=>`<span class="${i<index?answers[i]?'hit':'miss':i===index?'now':''}"></span>`).join('');
- $('games').innerHTML=`<section class="arena ${id}">${gameTop()}<div class="board">
+ $('games').innerHTML=`<section class="arena ${id==='doubleN'?id:'spelling'}">${gameTop()}<div class="board">
  <div class="gameMeta"><span>№ ${d.n} · ${index+1} из ${deck.length}</span><span id="combo">Серия · ${streak}</span></div>
  <div class="meter" aria-hidden="true">${meter}</div>
  <h1>${esc(heading)}</h1>
@@ -215,7 +229,7 @@ function advanceGame(){
  if(++r.index<r.deck.length)return showQuestion();
  const {id,answers,deck,longest,review}=r,stats=gameStats(id);
  const wrong=deck.filter((w,i)=>!answers[i]),score=answers.length-wrong.length;
- $('games').innerHTML=`<section class="arena ${spellingModes[id]?id:id==='stress'?id:'words'}">${gameTop()}<div class="board finalBoard">
+ $('games').innerHTML=`<section class="arena ${spellingModes[id]?(id==='doubleN'?id:'spelling'):id==='stress'?id:'words'}">${gameTop()}<div class="board finalBoard">
  <div class="medal">${score} / ${deck.length}</div>
  <h1>${score===deck.length?'Всё верно!':'Раунд завершён'}</h1>
  <p>Лучшая серия · ${longest}${review?'':' &nbsp; Рекорд · '+stats.best+' из 10'}</p>
@@ -227,7 +241,7 @@ function advanceGame(){
 }
 function gameRoute(){
  const route=location.hash.slice(1),id=route.replace('-retry','');
- const inGames=route==='games'||Object.hasOwn(gameNames,id);
+ const inGames=route==='games'||route==='spelling-modes'||Object.hasOwn(gameNames,id);
  $('catalog').hidden=inGames;$('games').hidden=!inGames;
  document.querySelectorAll('[data-page]').forEach(b=>{
  const active=b.dataset.page===(inGames?'games':page);
@@ -237,6 +251,7 @@ function gameRoute(){
  if(inGames){
  if(panel.open)panel.close();
  if(route==='games')$('games').innerHTML=gameMenu();
+ else if(route==='spelling-modes')$('games').innerHTML=spellingMenu();
  else if(id==='letters')$('games').innerHTML=letterMenu();
  else startGame(id,route.endsWith('-retry'));
  }else draw();
