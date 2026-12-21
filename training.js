@@ -200,9 +200,7 @@ function essayPart(k=0,show=false){
 }
 function studyAction(d,b){
  if(extraAction(d,b))return true;
- if('basics'in d)foundationMenu();
- else if('basicid'in d)foundationTask(+d.basicid);
- else if('buildexam'in d)variantBuilder(); else if('position'in d)customTask(+d.position); else if('endcustom'in d)customEnd(); else if('resultcustom'in d)customReport(); else if('pair'in d)pairTest();
+ if('buildexam'in d)variantBuilder(); else if('position'in d)customTask(+d.position); else if('endcustom'in d)customEnd(); else if('resultcustom'in d)customReport(); else if('pair'in d)pairTest();
  else if('nn'in d)pairAnswer(d.nn);
  else if('pairnext'in d)pairNext();
  else if('pairreview'in d)pairSummary(state.lastPair);
@@ -317,37 +315,4 @@ function customReport(){
   const d=dataFor(x.id);
   return `<details><summary>${i+1}. № ${d.n} · ${!x.raw.trim()?'Пропуск':d.n===27?'Самопроверка':x.ok?'Верно':'Ошибка'}</summary>${taskBody(d)}<p class="question">Твой ответ — ${esc(x.raw||'—')}</p>${d.n===27?checkList.map(c=>'<p>• '+esc(c)+'</p>').join(''):feedbackFor(d,x,true)}</details>`;
  }).join('')}<button class="primary" data-buildexam>Составить ещё</button>`);
-}
-
-function foundationMenu(){
- const names={5:'Выбор паронима',7:'Части речи',8:'Поиск грамматической ошибки',9:'Корень и морфемы',11:'Суффиксы'};
- modal('Основы',`<p>Разбери отдельные навыки перед заданиями ЕГЭ. Эти упражнения не входят в варианты, тренировки и статистику ЕГЭ.</p>
- ${numbers.map(n=>{
-  const list=allIds(n).filter(id=>foundationIds.has(id));
-  if(!list.length)return '';
-  const next=list.find(id=>!state.done.includes(id))||list[0];
-  return `<button class="repeatItem" data-basicid="${next}"><span>№ ${n} · ${names[n]}</span><small>${list.filter(id=>state.done.includes(id)).length} / ${list.length}</small></button>`;
- }).join('')}`);
-}
-function foundationTask(id){
- if(!foundationIds.has(id))return;
- const d=dataFor(id),list=allIds(d.n).filter(j=>foundationIds.has(j)),pos=list.indexOf(id);
- modal('Основы · № '+d.n,`<button class="soft" data-basics>← Все темы</button>
- <details class="mockNav"><summary>Упражнение ${pos+1} из ${list.length}</summary><div class="numbergrid">${list.map((j,i)=>`<button data-basicid="${j}" class="${state.done.includes(j)?'entered':''}" aria-pressed="${j===id}">${i+1}</button>`).join('')}</div></details>
- ${taskBody(d)}
- <form id="basicForm"><div class="row"><input class="field" id="basicAnswer" aria-label="Ответ" required placeholder="Твой ответ" autocomplete="off" value="${esc(state.answers[id]||'')}"><button class="primary">Проверить</button></div></form>
- <div id="basicResult" aria-live="polite"></div>
- <div class="row mockButtons">${pos?`<button class="outline" data-basicid="${list[pos-1]}">Назад</button>`:''}${pos+1<list.length?`<button class="soft" data-basicid="${list[pos+1]}">Дальше</button>`:'<button class="soft" data-basics>К темам</button>'}</div>`);
- const input=$('basicAnswer');
- input.oninput=()=>{state.answers[id]=input.value;$('basicResult').replaceChildren()};
- $('basicForm').onsubmit=e=>{
-  e.preventDefault();e.stopPropagation();
-  const raw=input.value.trim();
-  if(!raw||$('basicResult').childElementCount)return;
-  const ok=matches(d.n,raw,d.key);
-  studyDay();state.done=toggle(state.done,id,ok);state.wrong=toggle(state.wrong,id,!ok);
-  delete state.answers[id];persist();draw();
-  panel.querySelector('[data-basicid="'+id+'"]').classList.toggle('entered',ok);
-  $('basicResult').innerHTML=feedbackFor(d,{ok},true);
- };
 }

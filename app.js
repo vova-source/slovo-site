@@ -75,6 +75,9 @@ function cardProgress(n){
  const bad=options.some(j=>state.wrong.includes(j)),completed=count===options.length;
  return '<small class="'+(bad?'red':completed?'':'partial')+'" aria-label="Выполнено '+count+' из '+options.length+'">'+(bad?icon('again'):completed?icon('check'):'')+count+' / '+options.length+'</small>';
 }
+function hasPracticeVariant(n,index){
+ return allIds(n).includes(n+27*index)&&!isDictation(n+27*index);
+}
 function chooser(n){
  const hw=homeworkTask(n),home=!!hw;
  const groups=practiceGroups(n),group=groups.find(g=>g.ids.includes(activeId())),list=group.ids;
@@ -200,7 +203,7 @@ function practice(n){
  const hw=homeworkTask(n),bank=hw?.mock?schoolMocks[hw.mock-1]:activeBank(),source=hw?.fipi?-1:n<4?0:n>=23?1:-1;
  const note=hw?sourceNote(hw):bank.custom.includes(n)?'Авторское упражнение · Слово':'ФИПИ · Демоверсия ЕГЭ '+bank.year;
  const prompt=hw?.q??bank.questions[n-1];
- const placeholder=[8,22].includes(n)?'Цифры в порядке А–Д':/^\d/.test(keyFor(n))?(keyFor(n).length===1?'Введи цифру':'Цифры без пробелов'):n===25||n===6||n===7?'Слово или сочетание':'Введи слово';
+ const placeholder=[8,22].includes(n)&&!foundationIds.has(activeId())?'Цифры в порядке А–Д':/^\d/.test(keyFor(n))?(keyFor(n).length===1?'Введи цифру':'Цифры без пробелов'):n===25||n===6||n===7?'Слово или сочетание':'Введи слово';
  return `${taskShortcuts(n)}${chooser(n)}<div class="muted">${note}</div>
  ${source<0?'':'<details '+(n===1?'open':'')+'><summary>Исходный текст · '+bank.names[source]+'</summary><div tabindex="0" class="passage">'+rich(bank.passages[source])+'</div></details>'}
  <div class="question">${rich(prompt)}</div>
@@ -208,7 +211,7 @@ function practice(n){
  <div id="result" aria-live="polite"></div>`;
 }
 function openTask(n,tab,index=firstVariant(n)){
- variant=ids(n).includes(n+27*index)?index:firstVariant(n);
+ variant=hasPracticeVariant(n,index)?index:firstVariant(n);
  current=n;modal(lessons[n-1][0],{practice,theory,video}[tab](n),true,tab);
 }
 function matches(n,raw,key=keyFor(n)){
@@ -219,6 +222,19 @@ function matches(n,raw,key=keyFor(n)){
 }
 function score(ok){
  const n=current,id=activeId();
+ if(foundationIds.has(id)){
+  studyDay();
+  state.done=toggle(state.done,id,ok);
+  state.wrong=toggle(state.wrong,id,!ok);
+  delete state.answers[id];persist();draw();
+  panel.querySelector('.variants').outerHTML=chooser(n);
+  const list=allIds(n).filter(j=>foundationIds.has(j)),next=list[list.indexOf(id)+1];
+  $('result').innerHTML=feedbackFor(dataFor(id),{ok},true)+(next?
+   '<button class="primary" data-variant="'+versionOf(next)+'">Следующее упражнение</button>':
+   '<button class="primary" data-variant="'+firstVariant(n)+'">К заданиям ЕГЭ</button>');
+  $('result').scrollIntoView({block:'nearest'});
+  return;
+ }
  logResult(id,ok,false,"practice",n===27?"":$("answer").value.trim());delete state.answers[id];persist();draw();
  const row=panel.querySelector('.variants');
  if(row)row.outerHTML=chooser(n);
@@ -280,7 +296,7 @@ panel.onclick=e=>{
  if(studyAction(d,e.target.closest('button')))return;
  if('close'in d)panel.close();
  if(d.tab)openTask(current,d.tab,variant);
- if('variant'in d&&+d.variant!==variant&&ids(current).includes(current+27*Number(d.variant)))openTask(current,'practice',+d.variant);
+ if('variant'in d&&+d.variant!==variant&&hasPracticeVariant(current,+d.variant))openTask(current,'practice',+d.variant);
  if(d.next)start(+d.next);
  if('remove'in d){delete state.clips[current];persist();openTask(current,'video',variant)}
  if('export'in d){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('bulk').value],{type:'text/plain;charset=utf-8'}));a.download='Видеоуроки.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}

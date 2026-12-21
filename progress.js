@@ -53,6 +53,7 @@ function practiceGroups(n){
   const x=homework[n]?.[versionOf(j)-standardCount];
   groups[!x?0:x.fipi?3:x.mock?2:1].ids.push(j);
  }
+ groups.push({name:'Основы',ids:allIds(n).filter(id=>foundationIds.has(id))});
  return groups.filter(g=>g.ids.length);
 }
 function sourceNote(hw){
