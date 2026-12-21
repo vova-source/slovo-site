@@ -160,12 +160,20 @@ function recordFollowup(id,word,ok,wasMissed,review){
  if(ok&&!wasMissed&&review)return;
  const left=!ok||wasMissed?followupCount:i<0?0:queue[i].remaining-1;
  if(i>=0)queue.splice(i,1);
- if(left>0)queue.push({group,word,remaining:left});
+ if(left>0)queue.push({group,word,remaining:left,skip:followupCount-left});
 }
 function addFollowups(id,deck,missed){
  const pool=wordLists[id],pending=new Set(missed);
  const eligible=gameFollowups().filter(x=>pool.includes(x.word)&&reviewGroup(id,x.word)===x.group);
- const picks=eligible.filter(x=>!pending.has(x.word)).slice(0,2).map(x=>x.word);
+ // Keep scheduled words out of the random draw during the interval.
+ const waiting=new Set(eligible.filter(x=>x.skip>0).map(x=>x.word));
+ for(let j=0;j<deck.length;j++){
+  if(!waiting.has(deck[j]))continue;
+  const group=reviewGroup(id,deck[j]);
+  const alternatives=pool.filter(w=>!waiting.has(w)&&!deck.includes(w)&&reviewGroup(id,w)===group);
+  if(alternatives.length)deck[j]=alternatives[Math.floor(Math.random()*alternatives.length)];
+ }
+ const picks=eligible.filter(x=>!x.skip&&!pending.has(x.word)).slice(0,2).map(x=>x.word);
  if(missed.length)picks.push(missed[0]);
  const fixed=new Set();
  for(const [i,word] of picks.entries()){
@@ -269,7 +277,12 @@ function answerGame(choice){
   stats.seen=toggle(stats.seen,word,true);
  }
  const last=index===deck.length-1;
- if(last&&!r.review){stats.played++;stats.best=Math.max(stats.best,r.answers.filter(Boolean).length)}
+ if(last&&!r.review){
+  // Only completed, relevant rounds count. Do not count the round that set the interval.
+  for(const x of gameFollowups()){
+   if(x.skip>0&&!deck.includes(x.word)&&wordLists[id].includes(x.word)&&reviewGroup(id,x.word)===x.group)x.skip--;
+  }
+  stats.played++;stats.best=Math.max(stats.best,r.answers.filter(Boolean).length)}
  r.choice=choice;
  persist();
  showGameFeedback(r,choice,key,ok,last);
