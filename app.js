@@ -24,7 +24,7 @@ const labels=['Анализ текста','Орфоэпия','Лексика','�
 const categories=[0,2,0,1,2,2,3,3,4,4,4,4,4,4,4,5,5,5,5,5,5,6,0,0,2,0,7];
 const colors=[0,1,2,3,0,1,4,5];
 const storageKey='slovo-ru-2027-v1';
-let state={saved:[],done:[],wrong:[],clips:{},draft:'',checks:[],attempts:0,answers:{}};
+let state={saved:[],done:[],wrong:[],clips:{},attempts:0,answers:{}};
 try{Object.assign(state,JSON.parse(localStorage.getItem(storageKey))||{})}catch{}
 function persist(){try{localStorage.setItem(storageKey,JSON.stringify(state))}catch{$('stats').title='Сохранение в браузере недоступно'}}
 const toggle=(arr,n,on)=>on?[...new Set([...arr,n])]:arr.filter(x=>x!==n);
@@ -55,7 +55,7 @@ const homeworkTask=n=>homework[n]?.[variant-standardCount];
 const keyFor=n=>homeworkTask(n)?.key??activeBank().answers[n-1];
 const paper=()=>state.papers[variant];
 if(!state.papers){
- state.papers=banks.map((_,i)=>({draft:i?'':state.draft,checks:i?[]:state.checks}));
+ state.papers=banks.map((_,i)=>({draft:i?'':(state.draft??''),checks:i?[]:(state.checks??[])}));
  delete state.draft;delete state.checks;
 }
 function firstVariant(n,options=poolFor(n)){

@@ -148,6 +148,10 @@ function showQuestion(){
  const {id,deck,index,answers,streak}=round;
  const word=deck[index],lower=word.toLowerCase(),accent=id==='stress';
  const q=round.q=questionFor(id,word);
+ if(round.savedChoices){
+  if(round.savedChoices.length===q.choices.length&&q.choices.every(c=>round.savedChoices.includes(c)))q.choices=round.savedChoices;
+  delete round.savedChoices;
+ }
  const size=word.length;
  const letters=[...lower].map((c,i)=>{
   if(accent&&vowel.test(c))return `<button class="vowel" data-index="${q.choices.indexOf(i)+1}" data-answer="${i}" aria-label="Ударение на ${c}, слог ${q.choices.indexOf(i)+1}">${c}</button>`;
@@ -185,7 +189,12 @@ function answerGame(choice){
  }
  const last=index===deck.length-1;
  if(last&&!r.review){stats.played++;stats.best=Math.max(stats.best,r.answers.filter(Boolean).length)}
+ r.choice=choice;
  persist();
+ showGameFeedback(r,choice,key,ok,last);
+}
+function showGameFeedback(r,choice,key,ok,last){
+ const {id,deck,index,q}=r,word=deck[index];
  $('games').querySelectorAll('[data-answer]').forEach(b=>{
   b.disabled=true;
   if(b.dataset.answer===key)b.classList.add('right');
