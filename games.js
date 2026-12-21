@@ -73,7 +73,7 @@ function gameMenu(){
  <h2>${gameNames[id]}</h2><p>${id==='stress'?'Нажми на гласную, на которую падает ударение.':'Задания № 9–12, смешанный раунд или словарные слова.'}</p>
  <div class="row"><a href="#${id}" class="primary">${icon('play')}${id==='stress'?'Играть':'Выбрать режим'}</a>
  ${stat.missed.length?`<button class="outline" data-retry="${id}">Повторить ошибки · ${stat.missed.length}</button>`:''}</div></div></div>`
- }).join('')}</div>`;
+ }).join('')}</div><button class="repeatItem" data-dictmenu>Диктанты <small>№ 9–15 · до 10 примеров</small></button>`;
 }
 const missedFor=id=>id==='mix'?letterTopics.flatMap(k=>gameStats(k).missed):gameStats(id).missed;
 function letterMenu(){

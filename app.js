@@ -37,7 +37,9 @@ let page='all',current=1;
 const banks=[{year:2027,names:['К. Г. Паустовский','В. М. Шукшин'],passages:texts,questions,answers:keys,custom:[],why:lessons.map(l=>l[4])},...sets];
 // Preserve the original exercise IDs. Each additional row in a topic uses the next block of 27.
 const standardCount=banks.length;
-const ids=n=>Array.from({length:standardCount+(homework[n]?.length||0)},(_,i)=>n+i*27);
+const allIds=n=>Array.from({length:standardCount+(homework[n]?.length||0)},(_,i)=>n+i*27);
+const isDictation=id=>homework[(id-1)%27+1]?.[Math.floor((id-1)/27)-standardCount]?.dictation!=null;
+const ids=n=>allIds(n).filter(id=>!isDictation(id));
 const exerciseIds=numbers.flatMap(ids);
 const total=exerciseIds.length;
 const topicOf=id=>(id-1)%27+1;
@@ -47,7 +49,7 @@ const isSchoolPractice=id=>isHW(id)&&!dataFor(id).hw.mock&&!dataFor(id).hw.fipi;
 const hwIds=exerciseIds.filter(isSchoolPractice);
 const poolFor=n=>page==='hw'?ids(n).filter(isSchoolPractice):page==='wrong'?reviewIds().filter(j=>topicOf(j)===n):ids(n);
 let variant=0;
-const activeId=()=>ids(current)[variant];
+const activeId=()=>current+27*variant;
 const activeBank=()=>banks[variant];
 const homeworkTask=n=>homework[n]?.[variant-standardCount];
 const keyFor=n=>homeworkTask(n)?.key??activeBank().answers[n-1];
@@ -98,13 +100,14 @@ function draw(){
  drawStudy();
  $('heading').textContent={all:'Все задания',hw:'Темы домашних работ',saved:'Избранное',wrong:'Мои задания на повторение'}[page];
  $('count').textContent=shown.length;
- $('progress').textContent=covered().size+' из '+total;
- $('ring').style.setProperty('--p',(100*covered().size/total)+'%');
+ const seenTasks=covered(),completedCount=exerciseIds.filter(id=>seenTasks.has(id)).length;
+ $('progress').textContent=completedCount+' из '+total;
+ $('ring').style.setProperty('--p',(100*completedCount/total)+'%');
  const studying=page==='hw';
  $('introTitle').textContent=studying?'Домашки':'Русский язык';
  const hwDone=hwIds.filter(id=>state.done.includes(id)).length;
  $('subtitle').textContent=studying?'100балльный репетитор · Решено '+hwDone+' из '+hwIds.length:'27 тем · '+total+' '+plural(total,['упражнение','упражнения','упражнений']);
- $('begin').querySelector('span').textContent=studying?(hwDone===hwIds.length?'Повторить домашки':hwDone?'Продолжить домашку':'Начать домашку'):state.done.length===total?'Повторить задания':state.attempts||state.papers.some(p=>p.draft)?'Продолжить тренировку':'Начать тренировку';
+ $('begin').querySelector('span').textContent=studying?(hwDone===hwIds.length?'Повторить домашки':hwDone?'Продолжить домашку':'Начать домашку'):state.done.filter(id=>!isDictation(id)).length===total?'Повторить задания':state.attempts||state.papers.some(p=>p.draft)?'Продолжить тренировку':'Начать тренировку';
  document.querySelectorAll('[data-page]').forEach(b=>{b.classList.toggle('active',b.dataset.page===page);b.setAttribute('aria-pressed',b.dataset.page===page)});
  $('grid').innerHTML=shown.map(n=>{
  const saved=state.saved.includes(n);
@@ -197,7 +200,7 @@ function practice(n){
  <div id="result" aria-live="polite"></div>`;
 }
 function openTask(n,tab,index=firstVariant(n)){
- variant=index;
+ variant=ids(n).includes(n+27*index)?index:firstVariant(n);
  current=n;modal(lessons[n-1][0],{practice,theory,video}[tab](n),true,tab);
 }
 function matches(n,raw,key=keyFor(n)){
@@ -269,7 +272,7 @@ panel.onclick=e=>{
  if(studyAction(d,e.target.closest('button')))return;
  if('close'in d)panel.close();
  if(d.tab)openTask(current,d.tab,variant);
- if('variant'in d&&+d.variant!==variant&&ids(current)[+d.variant])openTask(current,'practice',+d.variant);
+ if('variant'in d&&+d.variant!==variant&&ids(current).includes(current+27*Number(d.variant)))openTask(current,'practice',+d.variant);
  if(d.next)start(+d.next);
  if('remove'in d){delete state.clips[current];persist();openTask(current,'video',variant)}
  if('export'in d){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('bulk').value],{type:'text/plain;charset=utf-8'}));a.download='Видеоуроки.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}

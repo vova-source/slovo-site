@@ -58,11 +58,11 @@ function logResult(id,ok,guess=false,source='practice',raw=''){
  const due=state.due??={};
  if(!ok||guess)due[id]=state.attempts+2;else delete due[id];
 }
-function reviewIds(){return [...new Set([...state.wrong,...(state.guesses||[])])].filter(id=>topicOf(id)!==27)}
+function reviewIds(dict=false){return [...new Set([...state.wrong,...(state.guesses||[])])].filter(id=>topicOf(id)!==27&&isDictation(id)===dict)}
 function dueReview(skip){return reviewIds().find(id=>id!==skip&&(state.due?.[id]??0)<=state.attempts)}
 function dailyPlan(){
  const pool=exerciseIds.filter(j=>topicOf(j)<27);
- const pending=reviewIds().sort((a,b)=>(state.due?.[a]||0)-(state.due?.[b]||0)),hist=state.history||[];
+ const pending=reviewIds().sort((a,b)=>(state.due?.[a]||0)-(state.due?.[b]||0)),hist=(state.history||[]).filter(a=>!isDictation(a.id));
  const weights=n=>{
  const recent=hist.filter(a=>topicOf(a.id)===n).slice(-10);
  const prior=recent.filter(a=>!a.ok||a.guess).length;
@@ -97,6 +97,7 @@ function feedbackFor(d,a,full=false){
  return `<div class="feedback ${a.ok?'ok':'bad'}"><b>${a.ok?'Верно!':'Ответ — '+esc(d.key.split('|').join(' / '))}</b><p>${esc(full?d.why:shortWhy(d.why))}</p>${a.guess?'<small>Отмечено для повторения</small>':''}</div>${punctuation(d)}`;
 }
 function daily(reset=false){
+ if(state.daily?.plan.some(x=>isDictation(x.id)))reset=true;
  if(!state.daily||reset||(state.daily.pos===state.daily.plan.length&&new Date(state.daily.started).toDateString()!==new Date().toDateString()))state.daily={plan:dailyPlan(),pos:0,started:Date.now()};
  const {plan,pos}=state.daily;
  if(pos<plan.length&&!plan[pos].raw&&!('ok' in plan[pos])){
@@ -234,6 +235,14 @@ function studyInput(el){
 
 function variantBuilder(){
  const old=state.customExam;
+ if(old&&!old.finished&&old.items.some(x=>isDictation(x.id))){
+  const current=old.items[old.pos];
+  old.items=old.items.filter(x=>!isDictation(x.id));
+  old.pos=Math.max(0,old.items.indexOf(current));
+  if(!old.items.length)delete state.customExam;
+  persist();
+  return variantBuilder();
+ }
  modal('Конструктор вариантов',`
  ${old?`<button class="repeatItem" ${old.finished?'data-resultcustom':'data-position="'+old.pos+'"'}>${old.finished?'Последний результат':'Продолжить вариант'} · ${old.items.length} зад.</button>`:''}
  <p>Выбери количество для каждого номера. Ноль — пропустить. Задания выбираются случайно без повторов. № 27 — самопроверка.</p>

@@ -48,10 +48,10 @@ function streakPanel(){
  return `<section class="week"><b>${dayText(current)} подряд</b> · Рекорд — ${dayText(best)}<div>${week}</div><small>${done?'Сегодняшнее занятие засчитано.':current?'Ответь сегодня, чтобы сохранить серию.':'Начни серию с одного ответа.'} Засчитываем задания, игры, работу над сочинением и сданные пробники с ответами.</small></section>`;
 }
 function practiceGroups(n){
- const groups=['Варианты','Домашка','Диктанты','Пробники','ФИПИ'].map(name=>({name,ids:[]}));
+ const groups=['Варианты','Домашка','Пробники','ФИПИ'].map(name=>({name,ids:[]}));
  for(const j of ids(n)){
   const x=homework[n]?.[versionOf(j)-standardCount];
-  groups[!x?0:x.fipi?4:x.mock?3:x.dictation!=null?2:1].ids.push(j);
+  groups[!x?0:x.fipi?3:x.mock?2:1].ids.push(j);
  }
  return groups.filter(g=>g.ids.length);
 }
@@ -133,7 +133,7 @@ function focusStart(k,again,caption){
 function focusQuestion(){
  const {title,pos,plan,k}=focusRun;
  if(pos>=plan.length){
-  const retry=plan.filter(x=>(!x.ok||x.guess)&&reviewIds().includes(x.id));
+  const retry=plan.filter(x=>(!x.ok||x.guess)&&reviewIds(k==='dict').includes(x.id));
   modal(title,`<h3>Верно · ${plan.filter(x=>x.ok).length} из ${plan.length}</h3><p>На повторение — ${retry.length}</p><div class="row">${retry.length?'<button class="primary" data-redo>Повторить ошибки</button>':''}${k==='dict'?'<button class="soft" data-dictmenu>К диктантам</button>':k==='rule'?'<button class="soft" data-rule="'+plan[0].id+'">Ещё примеры</button>':k!=='personal'||reviewIds().length?`<button class="soft" data-focus="${k}">Ещё тренировка</button>`:''}<button class="outline" data-close>Закрыть</button></div>`);return;
  }
  const x=plan[pos],d=dataFor(x.id);
@@ -156,7 +156,7 @@ function extraAction(d,b){
  else if('dicterr' in d)dictationStart(+d.dicterr,true);
  else if('library' in d)fileLibrary();
  else if('focus' in d)focusStart(d.focus);
- else if('redo' in d)focusStart(focusRun.k,[...new Set(focusRun.plan.filter(x=>!x.ok||x.guess).map(x=>x.id))].filter(id=>reviewIds().includes(id)),focusRun.title);
+ else if('redo' in d)focusStart(focusRun.k,[...new Set(focusRun.plan.filter(x=>!x.ok||x.guess).map(x=>x.id))].filter(id=>reviewIds(focusRun.k==='dict').includes(id)),focusRun.title);
  else if('focusnext' in d){focusRun.pos++;focusQuestion()}
  else if('range' in d){openTask(current,'practice',+d.range);panel.querySelector('.pick').open=true}
  else if('fill' in d){
