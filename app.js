@@ -313,3 +313,38 @@ initDays();setupReviews();draw();
 
 $('study').onclick=e=>{const b=e.target.closest('button');if(b)studyAction(b.dataset,b)};
 $('reviewCount').onclick=reviewQueue;
+
+// Swipe through the same sections, in the same order, as the navigation bar.
+{
+ const tabs=[...document.querySelectorAll('nav [data-page]')];
+ let gesture=null;
+ const cancelSwipe=()=>{gesture=null};
+ const blocked=()=>panel.open||(!$('games').hidden&&round)||window.visualViewport?.scale>1.01;
+ document.addEventListener('touchstart',e=>{
+  cancelSwipe();
+  if(e.touches.length!==1||blocked()||e.target.closest('input,textarea,select,[contenteditable],dialog,video,iframe'))return;
+  const t=e.touches[0];
+  if(t.clientX<24||t.clientX>innerWidth-24||getSelection()?.toString())return;
+  for(let el=e.target;el&&el!==document.body;el=el.parentElement){
+   if(el.scrollWidth>el.clientWidth+1&&['auto','scroll'].includes(getComputedStyle(el).overflowX))return;
+  }
+  gesture={x:t.clientX,y:t.clientY,start:e.timeStamp,scroll:scrollY};
+ },{passive:true});
+ document.addEventListener('touchmove',e=>{
+  if(!gesture)return;
+  const t=e.touches[0];
+  if(e.touches.length!==1||Math.abs(t.clientY-gesture.y)>Math.max(16,Math.abs(t.clientX-gesture.x)*0.65))cancelSwipe();
+ },{passive:true});
+ document.addEventListener('touchcancel',cancelSwipe,{passive:true});
+ document.addEventListener('touchend',e=>{
+  const g=gesture;cancelSwipe();
+  if(!g||blocked()||e.touches.length||e.timeStamp-g.start>850||Math.abs(scrollY-g.scroll)>8)return;
+  const t=e.changedTouches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;
+  if(Math.abs(dx)<Math.max(55,Math.min(100,innerWidth*0.16))||Math.abs(dx)<2*Math.abs(dy))return;
+  const index=tabs.findIndex(b=>b.classList.contains('active'));
+  const next=tabs[index+(dx<0?1:-1)];
+  if(index<0||!next)return;
+  switchPage(next.dataset.page);
+  window.scrollTo({top:0,behavior:'instant'});
+ },{passive:true});
+}

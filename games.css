@@ -210,3 +210,4 @@ nav{gap:4px}nav button{padding:11px 13px}
 #customAnswer{width:100%;box-sizing:border-box}
 textarea#customAnswer{min-height:240px}
 
+@media(pointer:coarse){html{overscroll-behavior-x:contain}}
