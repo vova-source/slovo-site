@@ -31,6 +31,10 @@ for(const n of [9,10,11,12])for(const id of dictations(n)){
  const d=dataFor(id),key=d.key.toLowerCase();
  if(!/^[а-яё]+$/.test(key))continue;
  const gap=d.q.split('\n').pop().match(/([а-яё]*)\.{2,}([а-яё]*)/i);
+ if(gap&&n===10&&['партячейка','спецотдел'].includes(key)){
+  rulesByWord[gap[1]+'∅'+gap[2]]={topic:'10',why:d.why,exercise:id};
+  continue;
+ }
  if(!gap||key.length!==gap[1].length+gap[2].length+1)continue;
  const pos=gap[1].length,word=key.slice(0,pos)+key[pos].toUpperCase()+key.slice(pos+1);
  const prior=Object.keys(rulesByWord).find(w=>w.toLowerCase()===key);
@@ -131,9 +135,10 @@ function startGame(id,retry=false){
 }
 const vowel=/[аеёиоуыэюя]/i;
 function questionFor(id,word){
- const correct=word.search(/[А-ЯЁ]/),lower=word.toLowerCase();
+ const correct=word.search(/[А-ЯЁ∅]/),lower=word.toLowerCase();
  if(id==='stress')return {correct,choices:[...lower].map((c,i)=>vowel.test(c)?i:-1).filter(i=>i>=0)};
  const letter=lower[correct];
+ if(letter==='∅'||letter==='ъ')return {correct,choices:shuffle(['ъ','ь','∅'])};
  const options=['з','с'].includes(letter)?['з','с','ц']:['я','ю','у'].includes(letter)?['я','ю','у']:letter==='ы'?['и','ы','е']:['а','о'].includes(letter)?['а','о','е']:['и','е','я'];
  if(!options.includes(letter))options[2]=letter;return {correct,choices:shuffle(options)};
 }
@@ -141,6 +146,7 @@ function gameTop(id=round.id){
  return `<div class="gameTitle"><a href="#games">${icon('again')}Мини-игры</a><span>${['13','14','spelling'].includes(id)?'<a href="#spelling-modes">Режимы</a> · '+(id==='spelling'?'№ 13 + 14':'№ '+id):gameIds.includes(id)?gameNames[id]:'<a href="#letters">Режимы</a> · '+gameNames[id]} ${round?.review?'· Повторение':''}</span></div>`;
 }
 function highlighted(word){
+ word=word.replace('∅','');
  return [...word].map(c=>c===c.toUpperCase()?'<strong>'+c+'</strong>':c).join('');
 }
 function spellingQuestion(){
@@ -178,7 +184,7 @@ function showQuestion(){
  <div class="board"><div class="gameMeta"><span>Слово ${index+1} из ${deck.length}</span><span id="combo">Серия · ${streak}</span></div>
  <div class="meter" aria-hidden="true">${meter}</div>
  <h1>${accent?'Где ударение?':'Какая буква пропущена?'}</h1>
- <p>${accent?'Нажми на ударную гласную':lower==='касатка'?'Ласточка':lower==='косатка'?'Морское млекопитающее':'Выбери одну из трёх букв'}</p>
+ <p>${accent?'Нажми на ударную гласную':q.choices.includes('∅')?'Выбери знак или ∅, если вставлять ничего не нужно':lower==='касатка'?'Ласточка':lower==='косатка'?'Морское млекопитающее':'Выбери одну из трёх букв'}</p>
  <div class="wordLine" role="group" aria-label="${accent?lower:lower.slice(0,q.correct)+' пропуск '+lower.slice(q.correct+1)}" style="--size:${Math.min(62,Math.floor(820/width))}px;--fluid:${(113/width).toFixed(2)}vw">${letters}</div>
  ${accent?'':`<div class="letterKeys">${q.choices.map((c,i)=>`<button data-index="${i+1}" data-answer="${c}">${c}</button>`).join('')}</div>`}
  <div id="judgement" role="status"></div></div>
@@ -215,7 +221,7 @@ function showGameFeedback(r,choice,key,ok,last){
   else if(b.dataset.answer===choice)b.classList.add('incorrect');
  });
  if(!spellingModes[id]&&id!=='stress'){
- const hole=$('games').querySelector('.hole');hole.textContent=key;hole.classList.add('filled');
+ const hole=$('games').querySelector('.hole');hole.textContent=key==='∅'?'':key;if(key==='∅')hole.style.display='none';hole.classList.add('filled');
  }
  $('combo').textContent='Серия · '+r.streak;
  $('games').querySelector('.now').classList.add(ok?'hit':'miss');
