@@ -37,7 +37,7 @@ function showStats(mode='day',day=dayNumber()){
  const date=n=>new Date(n*86400000).toLocaleDateString('ru-RU',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'});
  const caption=mode==='all'?'За всё время':mode==='day'?(day===today?'Сегодня · ':day===today-1?'Вчера · ':'')+date(day):date(start)+' — '+date(day);
  const hist=(state.history||[]).filter(a=>{
-  if(a.source==='letters'||isDictation(a.id)||topicOf(a.id)===27||typeof a.ok!=='boolean')return false;
+  if(a.source==='letters'||!isExamExercise(a.id)||topicOf(a.id)===27||typeof a.ok!=='boolean')return false;
   if(mode==='all')return true;
   const d=dayNumber(a.time);
   return d>=start&&d<=day;
@@ -83,8 +83,8 @@ function setupReviews(){
  if(!state.revisions){
  state.revisions={};
  const history=state.history||[];
- history.forEach((x,i)=>{if(!x.ok&&state.wrong.includes(x.id))planRule(x.id,dayNumber(x.time),state.attempts-history.length+i+1)});
- for(const id of state.wrong)if(!state.revisions[ruleOf(id)])planRule(id,dayNumber(),state.attempts);
+ history.forEach((x,i)=>{if(isExamExercise(x.id)&&!x.ok&&state.wrong.includes(x.id))planRule(x.id,dayNumber(x.time),state.attempts-history.length+i+1)});
+ for(const id of state.wrong)if(isExamExercise(id)&&!state.revisions[ruleOf(id)])planRule(id,dayNumber(),state.attempts);
  persist();
  }
 }
@@ -102,7 +102,7 @@ function ready(rule){
  return r?.jobs.filter(j=>j.date<=dayNumber()&&state.attempts>=j.at).sort((a,b)=>a.date-b.date)[0];
 }
 function processReview(id,ok){
- if(isDictation(id))return;
+ if(!isExamExercise(id))return;
  if(topicOf(id)===27)return;
  const key=ruleOf(id),r=state.revisions[key],job=ready(key);
  if(job&&!r.seen.includes(id)){
@@ -139,8 +139,8 @@ function journal(){
  if(!map.has(k))map.set(k,{k,id,times:0,pending:[],dates:[]});
  return map.get(k);
  }
- for(const x of state.history||[])if(!x.ok&&!isDictation(x.id)&&topicOf(x.id)!==27){const g=group(x.id);g.times++;g.dates.push(x)}
- for(const id of state.wrong)if(!isDictation(id)&&topicOf(id)!==27){const g=group(id);g.pending.push(id);if(!g.times)g.times=1}
+ for(const x of state.history||[])if(!x.ok&&isExamExercise(x.id)&&topicOf(x.id)!==27){const g=group(x.id);g.times++;g.dates.push(x)}
+ for(const id of state.wrong)if(isExamExercise(id)&&topicOf(id)!==27){const g=group(id);g.pending.push(id);if(!g.times)g.times=1}
  if(!map.size)return '';
  return '<section class="journal"><h2>Журнал ошибок</h2>'+[...map.values()].sort((a,b)=>b.times-a.times).map(({k,id,times,pending,dates})=>{
  const jobs=state.revisions[k]?.jobs||[],due=ready(k),date=Math.min(...jobs.filter(j=>j.gap).map(j=>j.date));

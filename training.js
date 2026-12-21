@@ -58,11 +58,11 @@ function logResult(id,ok,guess=false,source='practice',raw=''){
  const due=state.due??={};
  if(!ok||guess)due[id]=state.attempts+2;else delete due[id];
 }
-function reviewIds(dict=false){return [...new Set([...state.wrong,...(state.guesses||[])])].filter(id=>topicOf(id)!==27&&isDictation(id)===dict)}
+function reviewIds(dict=false){return [...new Set([...state.wrong,...(state.guesses||[])])].filter(id=>topicOf(id)!==27&&(dict?isDictation(id):isExamExercise(id)))}
 function dueReview(skip){return reviewIds().find(id=>id!==skip&&(state.due?.[id]??0)<=state.attempts)}
 function dailyPlan(){
  const pool=exerciseIds.filter(j=>topicOf(j)<27);
- const pending=reviewIds().sort((a,b)=>(state.due?.[a]||0)-(state.due?.[b]||0)),hist=(state.history||[]).filter(a=>!isDictation(a.id));
+ const pending=reviewIds().sort((a,b)=>(state.due?.[a]||0)-(state.due?.[b]||0)),hist=(state.history||[]).filter(a=>isExamExercise(a.id));
  const weights=n=>{
  const recent=hist.filter(a=>topicOf(a.id)===n).slice(-10);
  const prior=recent.filter(a=>!a.ok||a.guess).length;
@@ -76,7 +76,7 @@ function dailyPlan(){
  const lastRun=state.daily?.plan?.filter(x=>x.guess||x.ok===false).map(x=>x.id)??[];
  const previous=lastRun.filter(id=>pending.includes(id));
  const due=scheduled();
- const review=item(due?'По правилу':pending.length?'На повторение':state.done.length?'Повторение':'Разминка',[...(due?[due]:[]),...previous,...pending,...shuffle(state.done.filter(j=>topicOf(j)<27)),...fresh.filter(j=>topicOf(j)!==weak)]);
+ const review=item(due?'По правилу':pending.length?'На повторение':state.done.length?'Повторение':'Разминка',[...(due?[due]:[]),...previous,...pending,...shuffle(state.done.filter(j=>isExamExercise(j)&&topicOf(j)<27)),...fresh.filter(j=>topicOf(j)!==weak)]);
  const weakPool=shuffle(ids(weak)).sort((a,b)=>Number(state.done.includes(a))-Number(state.done.includes(b)));
  const name=pending.length||hist.some(x=>!x.ok||x.guess)?'Слабая тема':'Тема дня';
  const a=item(name,weakPool),b=item(name,weakPool);
@@ -97,7 +97,7 @@ function feedbackFor(d,a,full=false){
  return `<div class="feedback ${a.ok?'ok':'bad'}"><b>${a.ok?'Верно!':'Ответ — '+esc(d.key.split('|').join(' / '))}</b><p>${esc(full?d.why:shortWhy(d.why))}</p>${a.guess?'<small>Отмечено для повторения</small>':''}</div>${punctuation(d)}`;
 }
 function daily(reset=false){
- if(state.daily?.plan.some(x=>isDictation(x.id)))reset=true;
+ if(state.daily?.plan.some(x=>!isExamExercise(x.id)))reset=true;
  if(!state.daily||reset||(state.daily.pos===state.daily.plan.length&&new Date(state.daily.started).toDateString()!==new Date().toDateString()))state.daily={plan:dailyPlan(),pos:0,started:Date.now()};
  const {plan,pos}=state.daily;
  if(pos<plan.length&&!plan[pos].raw&&!('ok' in plan[pos])){
@@ -200,7 +200,9 @@ function essayPart(k=0,show=false){
 }
 function studyAction(d,b){
  if(extraAction(d,b))return true;
- if('buildexam'in d)variantBuilder(); else if('position'in d)customTask(+d.position); else if('endcustom'in d)customEnd(); else if('resultcustom'in d)customReport(); else if('pair'in d)pairTest();
+ if('basics'in d)foundationMenu();
+ else if('basicid'in d)foundationTask(+d.basicid);
+ else if('buildexam'in d)variantBuilder(); else if('position'in d)customTask(+d.position); else if('endcustom'in d)customEnd(); else if('resultcustom'in d)customReport(); else if('pair'in d)pairTest();
  else if('nn'in d)pairAnswer(d.nn);
  else if('pairnext'in d)pairNext();
  else if('pairreview'in d)pairSummary(state.lastPair);
@@ -235,9 +237,9 @@ function studyInput(el){
 
 function variantBuilder(){
  const old=state.customExam;
- if(old&&!old.finished&&old.items.some(x=>isDictation(x.id))){
+ if(old&&!old.finished&&old.items.some(x=>!isExamExercise(x.id))){
   const current=old.items[old.pos];
-  old.items=old.items.filter(x=>!isDictation(x.id));
+  old.items=old.items.filter(x=>isExamExercise(x.id));
   old.pos=Math.max(0,old.items.indexOf(current));
   if(!old.items.length)delete state.customExam;
   persist();
@@ -315,4 +317,37 @@ function customReport(){
   const d=dataFor(x.id);
   return `<details><summary>${i+1}. № ${d.n} · ${!x.raw.trim()?'Пропуск':d.n===27?'Самопроверка':x.ok?'Верно':'Ошибка'}</summary>${taskBody(d)}<p class="question">Твой ответ — ${esc(x.raw||'—')}</p>${d.n===27?checkList.map(c=>'<p>• '+esc(c)+'</p>').join(''):feedbackFor(d,x,true)}</details>`;
  }).join('')}<button class="primary" data-buildexam>Составить ещё</button>`);
+}
+
+function foundationMenu(){
+ const names={5:'Выбор паронима',7:'Части речи',8:'Поиск грамматической ошибки',9:'Корень и морфемы',11:'Суффиксы'};
+ modal('Основы',`<p>Разбери отдельные навыки перед заданиями ЕГЭ. Эти упражнения не входят в варианты, тренировки и статистику ЕГЭ.</p>
+ ${numbers.map(n=>{
+  const list=allIds(n).filter(id=>foundationIds.has(id));
+  if(!list.length)return '';
+  const next=list.find(id=>!state.done.includes(id))||list[0];
+  return `<button class="repeatItem" data-basicid="${next}"><span>№ ${n} · ${names[n]}</span><small>${list.filter(id=>state.done.includes(id)).length} / ${list.length}</small></button>`;
+ }).join('')}`);
+}
+function foundationTask(id){
+ if(!foundationIds.has(id))return;
+ const d=dataFor(id),list=allIds(d.n).filter(j=>foundationIds.has(j)),pos=list.indexOf(id);
+ modal('Основы · № '+d.n,`<button class="soft" data-basics>← Все темы</button>
+ <details class="mockNav"><summary>Упражнение ${pos+1} из ${list.length}</summary><div class="numbergrid">${list.map((j,i)=>`<button data-basicid="${j}" class="${state.done.includes(j)?'entered':''}" aria-pressed="${j===id}">${i+1}</button>`).join('')}</div></details>
+ ${taskBody(d)}
+ <form id="basicForm"><div class="row"><input class="field" id="basicAnswer" aria-label="Ответ" required placeholder="Твой ответ" autocomplete="off" value="${esc(state.answers[id]||'')}"><button class="primary">Проверить</button></div></form>
+ <div id="basicResult" aria-live="polite"></div>
+ <div class="row mockButtons">${pos?`<button class="outline" data-basicid="${list[pos-1]}">Назад</button>`:''}${pos+1<list.length?`<button class="soft" data-basicid="${list[pos+1]}">Дальше</button>`:'<button class="soft" data-basics>К темам</button>'}</div>`);
+ const input=$('basicAnswer');
+ input.oninput=()=>{state.answers[id]=input.value;$('basicResult').replaceChildren()};
+ $('basicForm').onsubmit=e=>{
+  e.preventDefault();e.stopPropagation();
+  const raw=input.value.trim();
+  if(!raw||$('basicResult').childElementCount)return;
+  const ok=matches(d.n,raw,d.key);
+  studyDay();state.done=toggle(state.done,id,ok);state.wrong=toggle(state.wrong,id,!ok);
+  delete state.answers[id];persist();draw();
+  panel.querySelector('[data-basicid="'+id+'"]').classList.toggle('entered',ok);
+  $('basicResult').innerHTML=feedbackFor(d,{ok},true);
+ };
 }

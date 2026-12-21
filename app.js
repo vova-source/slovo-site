@@ -39,7 +39,15 @@ const banks=[{year:2027,names:['К. Г. Паустовский','В. М. Шук�
 const standardCount=banks.length;
 const allIds=n=>Array.from({length:standardCount+(homework[n]?.length||0)},(_,i)=>n+i*27);
 const isDictation=id=>homework[(id-1)%27+1]?.[Math.floor((id-1)/27)-standardCount]?.dictation!=null;
-const ids=n=>allIds(n).filter(id=>!isDictation(id));
+// Preserve the original IDs so saved answers still point to the same exercises.
+const foundationIds=new Set(numbers.flatMap(allIds).filter(id=>{
+ const n=(id-1)%27+1,hw=homework[n]?.[Math.floor((id-1)/27)-standardCount];
+ if(!hw||hw.mock||hw.fipi||isDictation(id))return false;
+ return hw.intro||(n===5&&/^Выберите верный пароним/i.test(hw.q))||
+  (n===8&&/^(Укажите грамматически|В каком предложении|Под какой цифрой)/i.test(hw.q));
+}));
+const isExamExercise=id=>!foundationIds.has(id)&&!isDictation(id);
+const ids=n=>allIds(n).filter(isExamExercise);
 const exerciseIds=numbers.flatMap(ids);
 const total=exerciseIds.length;
 const topicOf=id=>(id-1)%27+1;
@@ -107,7 +115,7 @@ function draw(){
  $('introTitle').textContent=studying?'Домашки':'Русский язык';
  const hwDone=hwIds.filter(id=>state.done.includes(id)).length;
  $('subtitle').textContent=studying?'100балльный репетитор · Решено '+hwDone+' из '+hwIds.length:'27 тем · '+total+' '+plural(total,['упражнение','упражнения','упражнений']);
- $('begin').querySelector('span').textContent=studying?(hwDone===hwIds.length?'Повторить домашки':hwDone?'Продолжить домашку':'Начать домашку'):state.done.filter(id=>!isDictation(id)).length===total?'Повторить задания':state.attempts||state.papers.some(p=>p.draft)?'Продолжить тренировку':'Начать тренировку';
+ $('begin').querySelector('span').textContent=studying?(hwDone===hwIds.length?'Повторить домашки':hwDone?'Продолжить домашку':'Начать домашку'):state.done.filter(isExamExercise).length===total?'Повторить задания':state.attempts||state.papers.some(p=>p.draft)?'Продолжить тренировку':'Начать тренировку';
  document.querySelectorAll('[data-page]').forEach(b=>{b.classList.toggle('active',b.dataset.page===page);b.setAttribute('aria-pressed',b.dataset.page===page)});
  $('grid').innerHTML=shown.map(n=>{
  const saved=state.saved.includes(n);
