@@ -199,7 +199,7 @@ function essayPart(k=0,show=false){
 }
 function studyAction(d,b){
  if(extraAction(d,b))return true;
- if('pair'in d)pairTest();
+ if('buildexam'in d)variantBuilder(); else if('position'in d)customTask(+d.position); else if('endcustom'in d)customEnd(); else if('resultcustom'in d)customReport(); else if('pair'in d)pairTest();
  else if('nn'in d)pairAnswer(d.nn);
  else if('pairnext'in d)pairNext();
  else if('pairreview'in d)pairSummary(state.lastPair);
@@ -220,7 +220,7 @@ function studyAction(d,b){
  return true;
 }
 function studyInput(el){
- if(el.id==='mockInput'){
+ if(el.id==='customAnswer')state.customExam.items[state.customExam.pos].raw=el.value; else if(el.id==='mockInput'){
  const m=state.mock;m.raw[m.pos]=el.value;
  if(m.pos===26)$('mockWords').textContent='Слов · '+wordCount(el.value);
  }
@@ -230,4 +230,80 @@ function studyInput(el){
  const part=state.parts[el.dataset.k];part.checks=toggle(part.checks,+el.dataset.check,el.checked)
  }else return false;
  persist();return true
+}
+
+function variantBuilder(){
+ const old=state.customExam;
+ modal('Конструктор вариантов',`
+ ${old?`<button class="repeatItem" ${old.finished?'data-resultcustom':'data-position="'+old.pos+'"'}>${old.finished?'Последний результат':'Продолжить вариант'} · ${old.items.length} зад.</button>`:''}
+ <p>Выбери количество для каждого номера. Ноль — пропустить. Задания выбираются случайно без повторов. № 27 — самопроверка.</p>
+ <form id="builder">
+ <div class="buildBar"><strong id="sumTasks" aria-live="polite"></strong><button type="submit" class="primary">Начать</button></div>
+ <button type="button" class="outline" id="oneEach">По одному</button><button type="reset" class="ghost">Сбросить</button>
+ ${numbers.map(n=>`<div class="qty"><label for="qty${n}">№ ${n} · ${esc(lessons[n-1][0])}<small>Доступно ${ids(n).length}</small></label><button type="button" aria-label="Убавить № ${n}">−</button><input type="number" id="qty${n}" inputmode="numeric" min="0" max="${ids(n).length}" value="0"><button type="button" aria-label="Добавить № ${n}">+</button></div>`).join('')}</form>`);
+ const form=$('builder'),fields=[...form.querySelectorAll('input')];
+ function update(){
+  const total=fields.reduce((s,f)=>s+Number(f.value),0);
+  $('sumTasks').textContent=form.matches(':invalid')?'Проверь количество':'Всего заданий — '+total;
+  form.querySelector('[type=submit]').disabled=!total;
+  for(const f of fields){
+   f.previousElementSibling.disabled=+f.value<=0;
+   f.nextElementSibling.disabled=+f.value>=+f.max;
+   f.parentElement.classList.toggle('picked',+f.value>0);
+  }
+ }
+ for(const f of fields){
+  f.previousElementSibling.onclick=()=>{f.stepDown();update()};
+  f.nextElementSibling.onclick=()=>{f.stepUp();update()};
+  f.onfocus=()=>f.select();
+ }
+ $('oneEach').onclick=()=>{fields.forEach(f=>f.value=1);update()};
+ form.style.setProperty('--builder-top',panel.querySelector('.top').offsetHeight+'px');
+ form.onreset=()=>queueMicrotask(update);
+ form.oninput=update;
+ form.onsubmit=e=>{
+  e.preventDefault();e.stopPropagation();
+  const items=[];
+  fields.forEach((f,i)=>{
+   const pool=ids(i+1);
+   for(let j=0;j<+f.value;j++){
+    const id=pool.splice(Math.floor(Math.random()*pool.length),1)[0];
+    items.push({id,raw:''});
+   }
+  });
+  if(!items.length||old&&!old.finished&&!confirm('Заменить незавершённый вариант? Его ответы будут потеряны.'))return;
+  state.customExam={items,pos:0};
+  customTask(0);
+ };
+ update();
+}
+function customTask(pos){
+ const m=state.customExam;
+ if(m.finished||!m.items[pos])return;
+ m.pos=pos;persist();
+ const item=m.items[pos],d=dataFor(item.id),size=m.items.length;
+ modal('Свой вариант · '+(pos+1)+' из '+size,`
+ <details class="mockNav"><summary>Перейти к заданию · заполнено ${m.items.filter(x=>x.raw.trim()).length} из ${size}</summary><div class="numbergrid">${m.items.map((x,i)=>`<button data-position="${i}" class="${x.raw.trim()?'entered':''}" aria-pressed="${pos===i}">${i+1}</button>`).join('')}</div></details>
+ <h3>№ ${d.n} · ${esc(lessons[d.n-1][0])}</h3>${taskBody(d,true)}
+ ${d.n===27?`<textarea id="customAnswer" aria-label="Сочинение">${esc(item.raw)}</textarea>`:`<input class="field" id="customAnswer" placeholder="Твой ответ" autocomplete="off" value="${esc(item.raw)}">`}
+ <div class="row mockButtons">${pos?`<button class="outline" data-position="${pos-1}">Назад</button>`:''}${pos+1<size?`<button class="primary" data-position="${pos+1}">Дальше</button>`:''}<button class="outline" data-endcustom>Завершить</button></div>`);
+}
+function customEnd(){
+ const m=state.customExam;
+ if(m.finished||!confirm('Без ответа — '+m.items.filter(x=>!x.raw.trim()).length+'. Сдать работу?'))return;
+ for(const x of m.items){
+  const d=dataFor(x.id),raw=x.raw.trim();
+  if(d.n===27){if(raw)studyDay();continue}
+  x.ok=!!raw&&matches(d.n,raw,d.key);
+  if(raw)logResult(x.id,x.ok,false,'custom',raw);
+ }
+ m.finished=true;persist();draw();customReport();
+}
+function customReport(){
+ const items=state.customExam.items,graded=items.filter(x=>topicOf(x.id)!==27);
+ modal('Свой вариант · итоги',`<p>${graded.length?'Верно — '+graded.filter(x=>x.ok).length+' из '+graded.length+'. ':''}Без ответа — ${items.filter(x=>!x.raw.trim()).length}.</p>
+ ${items.map((x,i)=>{
+  const d=dataFor(x.id);
+  return `<details><summary>${i+1}. № ${d.n} · ${!x.raw.trim()?'Пропуск':d.n===27?'Самопроверка':x.ok?'Верно':'Ошибка'}</summary>${taskBody(d)}<p class="question">Твой ответ — ${esc(x.raw||'—')}</p>${d.n===27?checkList.map(c=>'<p>• '+esc(c)+'</p>').join(''):feedbackFor(d,x,true)}</details>`;
+ }).join('')}<button class="primary" data-buildexam>Составить ещё</button>`);
 }
