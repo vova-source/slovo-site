@@ -133,18 +133,60 @@ function mixedDeck(){
  const pool=shuffle(letterTopics).map(k=>shuffle(wordLists[k]));
  return shuffle(Array.from({length:10},(_,j)=>pool[j%4].pop()));
 }
+// Mixed rounds share a queue with their individual topics.
+function reviewGroup(id,word){
+ if(id==='mix')return rulesByWord[word].topic;
+ if(id==='spelling')return String(topicOf(+word));
+ return String(id);
+}
+const followupCount=3;
+function gameFollowups(){
+ if(!Array.isArray(state.gameFollowups)){
+  state.gameFollowups=[];
+  const seen=new Set();
+  for(const [,id,word] of [...(state.gameHistory||[])].reverse()){
+   if(!Object.hasOwn(wordLists,id)||!wordLists[id].includes(word))continue;
+   const group=reviewGroup(id,word),key=group+':'+word;
+   if(seen.has(key))continue;
+   seen.add(key);
+   state.gameFollowups.push({group,word,remaining:followupCount});
+  }
+ }
+ return state.gameFollowups;
+}
+function recordFollowup(id,word,ok,wasMissed,review){
+ const group=reviewGroup(id,word),queue=gameFollowups();
+ const i=queue.findIndex(x=>x.group===group&&x.word===word);
+ if(ok&&!wasMissed&&review)return;
+ const left=!ok||wasMissed?followupCount:i<0?0:queue[i].remaining-1;
+ if(i>=0)queue.splice(i,1);
+ if(left>0)queue.push({group,word,remaining:left});
+}
+function addFollowups(id,deck,missed){
+ const pool=wordLists[id],pending=new Set(missed);
+ const eligible=gameFollowups().filter(x=>pool.includes(x.word)&&reviewGroup(id,x.word)===x.group);
+ const picks=eligible.filter(x=>!pending.has(x.word)).slice(0,2).map(x=>x.word);
+ if(missed.length)picks.push(missed[0]);
+ const fixed=new Set();
+ for(const [i,word] of picks.entries()){
+  const group=reviewGroup(id,word);
+  const slots=deck.map((w,j)=>j).filter(j=>!fixed.has(j)&&reviewGroup(id,deck[j])===group);
+  if(!slots.length)continue;
+  const slot=slots.reduce((a,b)=>Math.abs(b-(2+i*3))<Math.abs(a-(2+i*3))?b:a);
+  const old=deck.indexOf(word);
+  if(old>=0)deck[old]=deck[slot];
+  deck[slot]=word;
+  fixed.add(slot);
+ }
+}
 let round=null;
 function startGame(id,retry=false){
  const stats=gameStats(id),all=wordLists[id];
  const fresh=all.filter(w=>!stats.seen.includes(w));
  const missed=shuffle(missedFor(id).filter(w=>all.includes(w)));
  const deck=retry&&missed.length?missed:spellingModes[id]?spellingDeck(id):id==='mix'?mixedDeck():shuffle(fresh).concat(shuffle(all.filter(w=>stats.seen.includes(w))));
- if(!spellingModes[id]&&!retry&&missed.length){
-  const due=missed[0],i=deck.indexOf(due);
-  if(i>=0)deck.splice(i,1);
-  else if(id==='mix')deck.splice(deck.findIndex(w=>rulesByWord[w].topic===rulesByWord[due].topic),1);
-  deck.splice(3,0,due)
- }
+ deck.length=Math.min(deck.length,sessionSize);
+ if(!retry||!missed.length)addFollowups(id,deck,missed);
  round={id,review:retry&&!!missed.length,deck:deck.slice(0,sessionSize),answers:[],streak:0,longest:0,index:0};
  showQuestion();
 }
@@ -215,6 +257,7 @@ function answerGame(choice){
  const key=spellingModes[id]?q.correct:id==='stress'?String(q.correct):lower[q.correct];
  if(!q.choices.map(String).includes(choice))return;
  studyDay();const ok=choice===key,stats=gameStats(id);
+ recordFollowup(id,word,ok,missedFor(id).includes(word),r.review);
  const exercise=spellingModes[id]?+word:id!=='stress'&&id!=='words'&&rulesByWord[word]?.exercise;if(exercise)logResult(exercise,ok,false,'letters',choice);
  r.answers.push(ok);r.streak=ok?r.streak+1:0;r.longest=Math.max(r.longest,r.streak);
  const owner=id==='words'?stats:gameStats(rulesByWord[word]?.topic||id);

@@ -41,7 +41,7 @@ function parseProgress(text,full=false){
  for(const k of ['saved','done','wrong'])if(!Array.isArray(s[k])||!s[k].every(id))fail();
  if(!num(s.attempts)||!obj(s.clips)||!obj(s.answers))fail();
  for(const k of ['clips','answers'])if(!Object.values(s[k]).every(x=>typeof x==='string'))fail();
- const arrays={guesses:id,essaySeen:id,studyDays:Number.isInteger,checks:Number.isInteger,
+ const arrays={gameFollowups:x=>obj(x)&&typeof x.group==='string'&&typeof x.word==='string'&&Number.isInteger(x.remaining)&&x.remaining>0&&x.remaining<=3,guesses:id,essaySeen:id,studyDays:Number.isInteger,checks:Number.isInteger,
   history:x=>obj(x)&&id(x.id)&&typeof x.ok==='boolean'&&num(x.time)&&(x.raw===undefined||typeof x.raw==='string'),
   papers:x=>obj(x)&&typeof x.draft==='string'&&Array.isArray(x.checks),
   mockHistory:obj,gameHistory:Array.isArray,pairLog:Array.isArray,pairErrors:Number.isInteger};
