@@ -211,3 +211,4 @@ nav{gap:4px}nav button{padding:11px 13px}
 textarea#customAnswer{min-height:240px}
 
 @media(pointer:coarse){html{overscroll-behavior-x:contain}}
+@media (pointer:coarse){body{overflow-x:clip}}
