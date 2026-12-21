@@ -43,6 +43,21 @@ for(const n of [9,10,11,12])for(const id of dictations(n)){
 }
 wordLists.mix=Object.keys(rulesByWord);
 for(const n of letterTopics)wordLists[n]=wordLists.mix.filter(w=>rulesByWord[w].topic===n);
+// Keep existing game keys for records and retries. Add one card per distinct spelling.
+const vocabularyInfo=new Map();
+const vocabularyKey=word=>word.toLowerCase().replace('∅','');
+const vocabularyWords=new Map(wordLists.words.map(w=>[vocabularyKey(w),w]));
+for(const id of [9,10].flatMap(dictations)){
+ const d=dataFor(id),key=d.key.toLowerCase(),prompt=d.q.split('\n').pop();
+ const mask=prompt.match(/[а-яё]*(?:\.{2,}[а-яё]*)+/i)?.[0];
+ if(!mask)continue;
+ const pos=mask.indexOf('..');
+ const empty=mask.replaceAll('..','').length===key.length;
+ const card=empty?key.slice(0,pos)+'∅'+key.slice(pos):key.slice(0,pos)+key[pos].toUpperCase()+key.slice(pos+1);
+ if(!vocabularyWords.has(key))vocabularyWords.set(key,card);
+ if(!vocabularyInfo.has(key))vocabularyInfo.set(key,{why:d.why,context:prompt.replace(mask,'…')});
+}
+wordLists.words=[...vocabularyWords.values()];
 const sessionSize=10;
 const gameStats=id=>(state.games??={})[id]??={best:0,played:0,missed:[],seen:[]};
 function shuffle(list){
@@ -138,7 +153,9 @@ function questionFor(id,word){
  const correct=word.search(/[А-ЯЁ∅]/),lower=word.toLowerCase();
  if(id==='stress')return {correct,choices:[...lower].map((c,i)=>vowel.test(c)?i:-1).filter(i=>i>=0)};
  const letter=lower[correct];
- if(letter==='∅'||letter==='ъ')return {correct,choices:shuffle(['ъ','ь','∅'])};
+ if(letter==='∅'||letter==='ъ'||letter==='ь')return {correct,choices:shuffle(['ъ','ь','∅'])};
+ if(id==='words'&&['д','т'].includes(letter))return {correct,choices:shuffle(['д','т','с'])};
+ if(id==='words'&&['и','ы'].includes(letter))return {correct,choices:shuffle(['и','ы','е'])};
  const options=['з','с'].includes(letter)?['з','с','ц']:['я','ю','у'].includes(letter)?['я','ю','у']:letter==='ы'?['и','ы','е']:['а','о'].includes(letter)?['а','о','е']:['и','е','я'];
  if(!options.includes(letter))options[2]=letter;return {correct,choices:shuffle(options)};
 }
@@ -172,6 +189,7 @@ function showQuestion(){
   if(round.savedChoices.length===q.choices.length&&q.choices.every(c=>round.savedChoices.includes(c)))q.choices=round.savedChoices;
   delete round.savedChoices;
  }
+ const context=id==='words'?vocabularyInfo.get(vocabularyKey(word))?.context:'';
  const size=word.length;
  const letters=[...lower].map((c,i)=>{
   if(accent&&vowel.test(c))return `<button class="vowel" data-index="${q.choices.indexOf(i)+1}" data-answer="${i}" aria-label="Ударение на ${c}, слог ${q.choices.indexOf(i)+1}">${c}</button>`;
@@ -184,7 +202,7 @@ function showQuestion(){
  <div class="board"><div class="gameMeta"><span>Слово ${index+1} из ${deck.length}</span><span id="combo">Серия · ${streak}</span></div>
  <div class="meter" aria-hidden="true">${meter}</div>
  <h1>${accent?'Где ударение?':'Какая буква пропущена?'}</h1>
- <p>${accent?'Нажми на ударную гласную':q.choices.includes('∅')?'Выбери знак или ∅, если вставлять ничего не нужно':lower==='касатка'?'Ласточка':lower==='косатка'?'Морское млекопитающее':'Выбери одну из трёх букв'}</p>
+ <p>${accent?'Нажми на ударную гласную':q.choices.includes('∅')?'Выбери знак или ∅, если вставлять ничего не нужно':lower==='касатка'?'Ласточка':lower==='косатка'?'Морское млекопитающее':context&&context!=='…'?esc(context):'Выбери одну из трёх букв'}</p>
  <div class="wordLine" role="group" aria-label="${accent?lower:lower.slice(0,q.correct)+' пропуск '+lower.slice(q.correct+1)}" style="--size:${Math.min(62,Math.floor(820/width))}px;--fluid:${(113/width).toFixed(2)}vw">${letters}</div>
  ${accent?'':`<div class="letterKeys">${q.choices.map((c,i)=>`<button data-index="${i+1}" data-answer="${c}">${c}</button>`).join('')}</div>`}
  <div id="judgement" role="status"></div></div>
@@ -197,9 +215,9 @@ function answerGame(choice){
  const key=spellingModes[id]?q.correct:id==='stress'?String(q.correct):lower[q.correct];
  if(!q.choices.map(String).includes(choice))return;
  studyDay();const ok=choice===key,stats=gameStats(id);
- const exercise=spellingModes[id]?+word:id!=='stress'&&rulesByWord[word]?.exercise;if(exercise)logResult(exercise,ok,false,'letters',choice);
+ const exercise=spellingModes[id]?+word:id!=='stress'&&id!=='words'&&rulesByWord[word]?.exercise;if(exercise)logResult(exercise,ok,false,'letters',choice);
  r.answers.push(ok);r.streak=ok?r.streak+1:0;r.longest=Math.max(r.longest,r.streak);
- const owner=gameStats(rulesByWord[word]?.topic||id);
+ const owner=id==='words'?stats:gameStats(rulesByWord[word]?.topic||id);
 
  if(!spellingModes[id])owner.missed=toggle(owner.missed,word,!ok);
  if(!ok)(state.gameHistory??=[]).push([Date.now(),id,word,choice,false]);
@@ -225,8 +243,9 @@ function showGameFeedback(r,choice,key,ok,last){
  }
  $('combo').textContent='Серия · '+r.streak;
  $('games').querySelector('.now').classList.add(ok?'hit':'miss');
+ const dictionaryHint=id==='words'?vocabularyInfo.get(vocabularyKey(word))?.why:null;
  const expl=id==='stress'?'Ударение на '+(q.choices.indexOf(q.correct)+1)+'-й слог':'Пишется «'+key+'»';
- $('judgement').innerHTML=`<div class="judged ${ok?'correct':'incorrect'}"><b>${ok?'Верно!':'Запомни'} ${spellingModes[id]?key:highlighted(word)}</b><span>${spellingModes[id]?esc(dataFor(+word).why):rulesByWord[word]?.why||expl}</span>${memoryNote(id,word)}</div>
+ $('judgement').innerHTML=`<div class="judged ${ok?'correct':'incorrect'}"><b>${ok?'Верно!':'Запомни'} ${spellingModes[id]?key:highlighted(word)}</b><span>${spellingModes[id]?esc(dataFor(+word).why):dictionaryHint?esc(dictionaryHint):rulesByWord[word]?.why||expl}</span>${memoryNote(id,word)}</div>
  <button class="primary" data-advance>${last?'Итоги раунда':'Дальше'} →</button>`;
  $('judgement').querySelector('button').focus({preventScroll:true});
 }
