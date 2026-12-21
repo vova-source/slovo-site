@@ -1,14 +1,6 @@
 #themeToggle{width:38px;height:38px;flex:none;border-radius:50%;color:var(--blue);background:var(--pale)}
 #themeToggle g,.dark #themeToggle svg>path{display:none}
 .dark #themeToggle g{display:inline}
-.spellGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 24px}
-.spellGrid>div{border:1px solid var(--line);border-radius:16px;background:var(--pale);overflow:hidden}
-.spellGrid button{display:grid;text-align:left;justify-content:start;width:100%;padding:16px;gap:6px;font-weight:750}
-.spellGrid small,.spellRetry{color:var(--blue)}
-.spellGrid button:hover{background:#6797ff22}
-.spellGrid .spellRetry{font-size:.88rem;border-top:1px solid var(--line);padding-block:10px}
-.gameCards+h3{margin-top:26px}
-@media(max-width:650px){.spellGrid{grid-template-columns:1fr;gap:8px}.spellGrid button{display:flex;padding:13px;gap:10px}.spellGrid small{flex:none}}
 @media(max-width:380px){#ring{display:none}}
 :root.dark{color-scheme:dark;--ink:#ecf1ff;--muted:#afbed6;--blue:#95baff;--line:#36445e;--pale:#24395d;--surface:#172237;--raised:#202e46;background:#0e1626;color:var(--ink)}
 .dark :is(header,article,dialog,.top,.buildBar,.gameCard,.board,.search,.filter,.journal,.metrics,.dictCard,.revision>div,.focusGrid button,.schoolSheet details),.dark #ring:after{background:var(--surface);border-color:var(--line);color:var(--ink)}
@@ -40,3 +32,13 @@
 .dark .metrics td:nth-child(4){color:#72deb6}
 .dark .metrics td:nth-child(5){color:#ffab9b}
 .dark .week .attended b{background:#315fcc;color:white}
+
+.spelling{--tone:#087764;--wash:#dcf7ef;--edge:#a9e4d5}
+.doubleN{--tone:#ac4921;--wash:#ffebdb;--edge:#ffcfab}
+.dark .spelling{--tone:#82e7cd;--wash:#163e3c;--edge:#2d605e}
+.dark .doubleN{--tone:#ffc69e;--wash:#492e27;--edge:#704535}
+.dark :is(.spelling,.doubleN) .primary{background:var(--tone);color:#101a2d}
+.spellPrompt{white-space:pre-line;margin:30px auto;line-height:1.55;font-size:clamp(1rem,2vw,1.35rem);overflow-wrap:anywhere}
+.letterKeys.spellKeys{display:flex;flex-wrap:wrap;gap:14px}
+.letterKeys.spellKeys button{width:auto;padding:10px 16px;height:auto;font-size:1.1rem;border-radius:12px}
+:is(.spelling,.doubleN) .missedWords span{white-space:pre-line;overflow-wrap:anywhere;max-width:100%}
