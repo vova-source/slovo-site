@@ -1,0 +1,11 @@
+.subjects{display:flex;justify-content:center;background:#edf2fc;border-bottom:1px solid #dfe6f4;padding:7px 12px}
+.subjects>div{display:flex;gap:4px;max-width:100%}
+.subjects a,.subjects span{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:7px 18px;border-radius:10px;font:700 14px/1.4 Manrope,Arial,sans-serif;color:#42557b;text-decoration:none;white-space:nowrap}
+.subjects b{font:700 17px/1 Georgia,serif;color:inherit}
+.subjects a:hover{background:#dde7fc;color:#174fc3}
+.subjects [aria-current]{background:white;color:#2457cf;box-shadow:0 1px 5px #1b35641a}
+.dark .subjects{background:#101a2d;border-color:#2f405a}
+.dark .subjects a{color:#c0cde3}
+.dark .subjects [aria-current],.dark .subjects a:hover{background:#263c60;color:#b4ceff}
+@media(max-width:540px){.subjects>div{width:100%}.subjects a,.subjects span{flex:1;padding:8px 2px;font-size:13px;gap:5px}.subjects{padding:6px 8px}}
+@media print{.subjects{display:none}}

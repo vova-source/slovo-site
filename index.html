@@ -10,14 +10,14 @@
 <script defer src="fipi.js"></script><script defer src="lessons.js"></script><script defer src="practice.js"></script><script defer src="homework.js"></script><script defer src="school.js"></script><script defer src="extra-fipi.js"></script><script defer src="dictation10.js"></script><script defer src="learning.js?v=basics1"></script><script defer src="course.js?v=ege27"></script>
 <link rel="stylesheet" href="games.css?v=smooth2">
 <script defer src="punctuation.js"></script><script defer src="training.js?v=practiceBasics"></script><script defer src="letters.js"></script><script defer src="progress.js?v=practiceBasics"></script><script defer src="app.js?v=smooth2"></script><script defer src="games.js?v=intervals1"></script>
-<script defer src="transfer.js?v=intervals1"></script>
+<script defer src="transfer.js?v=subjects1"></script>
 <link rel="stylesheet" href="theme.css?v=memory9">
 <script>
 try{document.documentElement.classList.toggle('dark',localStorage.getItem('slovo-theme')==='dark')}catch{}
 </script>
-</head>
+<link rel="stylesheet" href="subjects.css"></head>
 <body>
-<header><div class="wrap bar">
+<div class="subjects" role="navigation" aria-label="Выбор предмета"><div><span aria-current="page"><b aria-hidden="true">Аа</b>Русский язык</span><a href="math/index.html"><b aria-hidden="true">√x</b>Математика</a></div></div><header><div class="wrap bar">
 <a class="brand" href="./"><img width="38" height="38" src="logo.svg" alt="">Слово</a>
 <nav aria-label="Разделы">
 <button data-page="all" class="active"><i data-i="grid"></i>Задания</button>
@@ -30,6 +30,9 @@ try{document.documentElement.classList.toggle('dark',localStorage.getItem('slovo
 <script>
 {
  const root=document.documentElement,button=document.getElementById('themeToggle');
+ window.addEventListener('pageshow',()=>{
+  try{root.classList.toggle('dark',localStorage.getItem('slovo-theme')==='dark');syncTheme()}catch{}
+ });
  function syncTheme(){
   const dark=root.classList.contains('dark');
   button.setAttribute('aria-pressed',String(dark));
@@ -78,7 +81,7 @@ try{document.documentElement.classList.toggle('dark',localStorage.getItem('slovo
 <a href="https://fipi.ru/ege/demoversii-specifikacii-kodifikatory" target="_blank" rel="noopener">Демоверсия ФИПИ 2027</a>
 <a href="sotochka.pdf#page=2" target="_blank" rel="noopener">Соточка 2026 · PDF</a>
 <button id="links">Видеоуроки</button>
-<button id="transfer">Перенести данные</button>
+<button id="transfer">Перенести русский язык</button>
 </footer>
 </main>
 <dialog id="panel" aria-labelledby="modalTitle"></dialog>
