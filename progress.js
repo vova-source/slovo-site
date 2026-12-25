@@ -30,7 +30,10 @@ function streakInfo(today=dayNumber()){
  return {today,days,current,best,done:days.has(today)};
 }
 function showStreak(){
- const {current,done}=streakInfo();
+ const {current,done,days}=streakInfo();
+ showStudyWeek(d=>days.has(dayNumber(d)));
+ $('streak').dataset.streak=current;
+ $('streak').setAttribute('aria-label',dayText(current)+' подряд. Открыть прогресс');
  $('streak').querySelector('span').textContent=dayText(current)+' подряд';
  $('streak').classList.toggle('lit',done);
  $('streak').title=done?'Сегодня уже занимались':current?'Ответь сегодня, чтобы продолжить серию':'Ответь на задание, чтобы начать серию';
@@ -111,7 +114,7 @@ const focusTypes={
 function drawStudy(){
  showStreak();
  const errors=page==='wrong';
- document.querySelector('.hero').hidden=errors;$('study').hidden=errors;
+ document.querySelector('.hero').hidden=errors||page==='saved';$('study').hidden=page!=='all';
  const box=$('mistakes');box.hidden=!errors;
  if(!errors){box.innerHTML='';return}
  const tasks=reviewIds(),pair=state.pairErrors?.length||0;

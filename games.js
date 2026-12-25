@@ -323,6 +323,7 @@ function advanceGame(){
 function gameRoute(){
  const route=location.hash.slice(1),id=route.replace('-retry','');
  const inGames=route==='games'||route==='spelling-modes'||Object.hasOwn(gameNames,id);
+ rememberCatalog();
  $('catalog').hidden=inGames;$('games').hidden=!inGames;
  document.querySelectorAll('[data-page]').forEach(b=>{
  const active=b.dataset.page===(inGames?'games':page);
@@ -335,8 +336,11 @@ function gameRoute(){
  else if(route==='spelling-modes')$('games').innerHTML=spellingMenu();
  else if(id==='letters')$('games').innerHTML=letterMenu();
  else startGame(id,route.endsWith('-retry'));
- }else draw();
- window.scrollTo(0,0);
+   window.scrollTo(0,0);
+ }else{
+   if(panel.open)panel.close();
+   showCatalog(['hw','saved','wrong','all'].includes(route)?route:'all');
+ }
 }
 $('games').onclick=e=>{
  const d=e.target.closest('button')?.dataset;if(!d)return;

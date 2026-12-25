@@ -1,0 +1,167 @@
+// Shared controls for both subjects. The course scripts supply their own study dates.
+(() => {
+  const paths = {
+    video:'M5 5h14q3 0 3 3v8q0 3-3 3H5q-3 0-3-3V8q0-3 3-3Zm5 4v6l5-3Z',
+    file:'M6 2h8l5 5v13q0 2-2 2H6q-2 0-2-2V4q0-2 2-2Zm7 0v6h6M8 12h7m-7 4h5',
+    folder:'M2 7V6a2 2 0 0 1 2-2h6l2.5 3H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7ZM2 10h20',
+    pen:'M4 16 17 3q1-1 2 0l2 2q1 1 0 2L8 20l-5 1Zm10-10 4 4M13 21h8',
+    print:'M6 8V3h12v5M6 17H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6zM18 11h.1',
+    transfer:'M3 7h17l-4-4m5 14H4l4 4M20 7l-4 4M4 17l4-4',
+    sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.4 1.4m13.2 13.2L20 20M4 20l1.4-1.4M18.6 5.4 20 4',
+    timer:'M20.5 13.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0ZM12 9v4.5l3 1.5M9 2h6M12 2v3m7 2 1.5-1.5',
+    mix:'M3 7h3m6 0h9M3 17h9m6 0h3M12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM18 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
+    next:'M9 5l7 7-7 7',
+    close:'m6 6 12 12M18 6 6 18',
+    tiles:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+    list:'M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5',
+    check:'m5 12 5 5 9-10'
+  };
+  const icon = key => '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[key]+'"/></svg>';
+  document.querySelectorAll('[data-ui]').forEach(el => { el.innerHTML=icon(el.dataset.ui) });
+
+  const materials=document.getElementById('materials');
+  const mobile=matchMedia('(max-width: 959px)');
+  // Older mobile browsers can still open the materials panel without native popovers.
+  const toggle=document.querySelector('.materialToggle');
+  if(!materials.showPopover){
+    toggle.onclick=()=>materials.classList.toggle('expanded');
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')materials.classList.remove('expanded')});
+    document.addEventListener('click',e=>{
+      if(!e.target.closest('.materialToggle'))materials.classList.remove('expanded');
+    });
+  }
+  function updateMenu(){
+    if(mobile.matches)materials.setAttribute('popover','auto');
+    else materials.removeAttribute('popover');
+  }
+  updateMenu();
+  mobile.addEventListener('change',updateMenu);
+  materials.addEventListener('click',e=>{
+    if(e.target.closest('button:not(.dismiss)') && materials.popover)materials.hidePopover();
+  },true);
+
+  if(!document.getElementById('toTop')){
+    const up=document.createElement('button');
+    up.id='toTop';
+    up.setAttribute('aria-label','Наверх');
+    up.innerHTML=icon('next');
+    up.onclick=()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    document.body.append(up);
+    const sync=()=>{up.hidden=scrollY<690};
+    window.addEventListener('scroll',sync,{passive:true});
+    sync();
+  }
+  const week=document.getElementById('studyWeek');
+  week.onclick=()=>document.querySelector('.bar #stats, .bar #progress').click();
+  window.showStudyWeek=isStudied=>{
+    const now=new Date(), today=(now.getDay()+6)%7;
+    let count=0;
+    const days=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map((label,i)=>{
+      const d=new Date(now);
+      d.setDate(d.getDate()+i-today);
+      const done=isStudied(d);
+      if(done)count++;
+      const title=d.toLocaleDateString('ru',{day:'numeric',month:'long'})+(done?' · Занимались':'');
+      return '<span title="'+title+'">'+label+'<b class="'+(done?'attended':i===today?'today':'')+'">'+(done?icon('check'):d.getDate())+'</b></span>';
+    }).join('');
+    week.innerHTML='<strong>Эта неделя'+icon('next')+'</strong><span>'+days+'</span>';
+    week.setAttribute('aria-label','На этой неделе дней занятий — '+count+'. Открыть прогресс');
+  };
+
+  let layout='tiles';
+  try{if(localStorage.getItem('slovo-layout')==='list')layout='list'}catch{}
+  window.setupLayout=()=>{
+    const group=document.querySelector('.layoutChoice');
+    if(!group)return;
+    group.setAttribute('role','group');
+    group.setAttribute('aria-label','Вид заданий');
+    if(!group.childElementCount){
+      for(const [mode,label] of [['tiles','Карточки'],['list','Список']]){
+        const b=document.createElement('button');
+        b.title=label;
+        b.setAttribute('aria-label',label);
+        b.dataset.layout=mode;
+        b.innerHTML=icon(mode);
+        b.onclick=()=>{
+          layout=mode;
+          try{localStorage.setItem('slovo-layout',mode)}catch{}
+          window.setupLayout();
+        };
+        group.append(b);
+      }
+    }
+    group.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.layout===layout)));
+    document.body.classList.toggle('listMode',layout==='list');
+  };
+  window.setupLayout();
+  window.addEventListener('pageshow',()=>{
+    try{layout=localStorage.getItem('slovo-layout')==='list'?'list':'tiles'}catch{}
+    window.setupLayout();
+  });
+})();
+
+// Swipe through the same sections, in the same order, as the navigation bar.
+window.enableSectionSwipe=(inGame=()=>false)=>{
+ let tabs;
+ let gesture=null;
+ const main=document.querySelector('main');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ let slide;
+ function releaseDrag(g,returning=true){
+  if(!g?.drag)return;
+  main.style.translate='';
+  if(returning&&!reduced.matches){
+   slide=main.animate([{translate:g.drag+'px 0'},{translate:'0 0'}],{duration:200,easing:'ease-out'});
+  }
+ }
+ function cancelSwipe(){releaseDrag(gesture);gesture=null}
+ function changeSection(next,dx,g){
+  const direction=dx<0?1:-1;
+  function enter(){
+   releaseDrag(g,false);
+   next.click();
+   if(!reduced.matches)slide=main.animate([{translate:direction*56+'px 0',opacity:0},{translate:'0 0',opacity:1}],{duration:220,easing:'cubic-bezier(.2,.75,.3,1)'});
+  }
+  if(reduced.matches){enter();return}
+  slide=main.animate([{translate:(g.drag||0)+'px 0',opacity:1},{translate:-direction*78+'px 0',opacity:0}],{duration:75,easing:'ease-in',fill:'forwards'});
+  const exit=slide;
+  exit.onfinish=()=>{exit.onfinish=null;exit.cancel();enter()};
+ }
+ const blocked=()=>document.querySelector('dialog[open]')||inGame()||document.querySelector('#materials[popover]')?.offsetHeight||window.visualViewport?.scale>1.01;
+ document.addEventListener('touchstart',e=>{
+  cancelSwipe();
+  if(slide?.onfinish)slide.onfinish();
+  slide?.cancel();
+  if(e.touches.length!==1||blocked()||e.target.closest('input,textarea,select,[contenteditable],dialog,video,iframe'))return;
+  tabs=[...document.querySelectorAll('nav button')];
+  if(!tabs.some(b=>b.classList.contains('active'))||e.target.closest('header'))return;
+  const t=e.touches[0];
+  if(t.clientX<24||t.clientX>innerWidth-24||getSelection()?.toString())return;
+  for(let el=e.target;el&&el!==document.body;el=el.parentElement){
+   if(el.scrollWidth>el.clientWidth+1&&['auto','scroll'].includes(getComputedStyle(el).overflowX))return;
+  }
+  gesture={x:t.clientX,y:t.clientY,start:e.timeStamp,scroll:scrollY};
+ },{passive:true});
+ document.addEventListener('touchmove',e=>{
+  if(!gesture)return;
+  const t=e.touches[0];
+  if(e.touches.length!==1||Math.abs(t.clientY-gesture.y)>Math.max(16,Math.abs(t.clientX-gesture.x)*0.65))return cancelSwipe();
+  const dx=t.clientX-gesture.x;
+  if(reduced.matches||Math.abs(dx)<8&&!gesture.drag)return;
+  const index=tabs.findIndex(b=>b.classList.contains('active'));
+  const limit=tabs[index+(dx<0?1:-1)]?60:18;
+  gesture.drag=limit*Math.tanh(dx/120);
+  main.style.translate=gesture.drag+'px 0';
+ },{passive:true});
+ document.addEventListener('touchcancel',cancelSwipe,{passive:true});
+ document.addEventListener('touchend',e=>{
+  const g=gesture;gesture=null;
+  if(!g||blocked()||e.touches.length||e.timeStamp-g.start>850||Math.abs(scrollY-g.scroll)>8)return releaseDrag(g);
+  const t=e.changedTouches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;
+  if(Math.abs(dx)<Math.max(55,Math.min(100,innerWidth*0.16))||Math.abs(dx)<2*Math.abs(dy))return releaseDrag(g);
+  const index=tabs.findIndex(b=>b.classList.contains('active'));
+  const next=tabs[index+(dx<0?1:-1)];
+  if(index<0||!next)return releaseDrag(g);
+  changeSection(next,dx,g);
+ },{passive:true});
+};

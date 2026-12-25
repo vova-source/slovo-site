@@ -70,10 +70,10 @@ function firstVariant(n,options=poolFor(n)){
  const id=options.find(j=>state.wrong.includes(j))??options.find(j=>!state.done.includes(j))??options[0]??n;
  return versionOf(id);
 }
-function cardProgress(n){
- const options=poolFor(n),seen=covered(),count=options.filter(j=>seen.has(j)).length;
+function cardProgress(n,seen){
+ const options=poolFor(n),count=options.filter(j=>seen.has(j)).length;
  const bad=options.some(j=>state.wrong.includes(j)),completed=count===options.length;
- return '<small class="'+(bad?'red':completed?'':'partial')+'" aria-label="Выполнено '+count+' из '+options.length+'">'+(bad?icon('again'):completed?icon('check'):'')+count+' / '+options.length+'</small>';
+ return '<small '+(count?'style="--solved:'+100*count/options.length+'%" ':'')+'class="'+(bad?'red':completed?'':'partial')+'" aria-label="Выполнено '+count+' из '+options.length+'">'+(bad?icon('again'):completed?icon('check'):'')+count+' / '+options.length+'</small>';
 }
 function hasPracticeVariant(n,index){
  return allIds(n).includes(n+27*index)&&!isDictation(n+27*index);
@@ -104,8 +104,23 @@ function filterNumbers(){
  const q=clean($('query').value).replace(/^(?:задание\s*)?№?\s*/,'');
  return numbers.filter(n=>(page==='all'||(page==='hw'?!!poolFor(n).length:page==='wrong'?poolFor(n).length>0:state.saved.includes(n)))&&(!$('section').value||categories[n-1]===+$('section').value)&&(!q||(/^\d+$/.test(q)?n===+q:clean(lessons[n-1][0]+' '+labels[categories[n-1]]+' '+lessons[n-1][1]).includes(q))));
 }
+function unfinishedTask(list){
+ const id=state.lastEdited;
+ if(!id||!list.includes(id))return;
+ const paperTask=topicOf(id)===27&&!isHW(id);
+ if(paperTask?(!state.done.includes(id)&&state.papers[versionOf(id)]?.draft?.trim()):(typeof state.answers[id]==='string'&&state.answers[id].trim()))return id;
+}
+function refreshShortcuts(){
+ const last=unfinishedTask(page==='hw'?hwIds:exerciseIds);
+ if(last)$('begin').querySelector('span').textContent='Продолжить № '+topicOf(last);
+ const run=state.daily;
+ $('hint-sun').textContent=run&&run.pos<run.plan.length?'Задание '+(run.pos+1)+' из '+run.plan.length:'4 задания · 10 мин';
+ $('hint-timer').textContent=state.mock&&!state.mock.finished?'Продолжить № '+(state.mock.pos+1):'27 заданий';
+ $('hint-mix').textContent=state.customExam&&!state.customExam.finished?'Есть черновик':'Выбрать задания';
+}
 function draw(){
  const shown=filterNumbers();
+ $('clearSearch').hidden=!shown.length||(!$('query').value&&!$('section').value);
  $('reviewCount').textContent='Повторить · '+reviewIds().length;
  $('reviewCount').hidden=page==='wrong'||!reviewIds().length;
  drawStudy();
@@ -119,10 +134,11 @@ function draw(){
  const hwDone=hwIds.filter(id=>state.done.includes(id)).length;
  $('subtitle').textContent=studying?'100балльный репетитор · Решено '+hwDone+' из '+hwIds.length:'27 тем · '+total+' '+plural(total,['упражнение','упражнения','упражнений']);
  $('begin').querySelector('span').textContent=studying?(hwDone===hwIds.length?'Повторить домашки':hwDone?'Продолжить домашку':'Начать домашку'):state.done.filter(isExamExercise).length===total?'Повторить задания':state.attempts||state.papers.some(p=>p.draft)?'Продолжить тренировку':'Начать тренировку';
+ refreshShortcuts();
  document.querySelectorAll('[data-page]').forEach(b=>{b.classList.toggle('active',b.dataset.page===page);b.setAttribute('aria-pressed',b.dataset.page===page)});
  $('grid').innerHTML=shown.map(n=>{
  const saved=state.saved.includes(n);
- return `<article><div class="cardtop">${numberBadge(n)}${cardProgress(n)}
+ return `<article><div class="cardtop">${numberBadge(n)}${cardProgress(n,seenTasks)}
  ${hasClip(n)?'<button class="clip" data-watch="'+n+'" title="Открыть видео" aria-label="Видео к заданию '+n+'">'+icon('video')+'</button>':''}<button class="bookmark ${saved?'on':''}" data-save="${n}" aria-label="${saved?'Убрать из избранного':'В избранное'} · задание ${n}" aria-pressed="${saved}">${icon('save')}</button></div>
  <h3><button data-theory="${n}">${lessons[n-1][0]}</button></h3>
  <div class="actions"><a class="pdfQuick" href="theory/task-${n}.pdf?v=5" target="_blank" rel="noopener" title="Конспект к заданию ${n}" aria-label="Открыть PDF к заданию ${n}">PDF</a><button class="outline" data-theory="${n}">${icon('book')}Теория</button><button class="soft" data-solve="${n}">${icon('pen')}${n===27?'Писать':'Решать'}</button></div></article>`
@@ -132,11 +148,42 @@ function draw(){
  $('grid').innerHTML='<div class="empty"><h3>'+(filter?'Ничего не найдено':page==='saved'?'Здесь будут избранные задания':'Пока нет ошибок')+'</h3>'+(filter?'Попробуй изменить номер или тему.':page==='saved'?'Нажми на закладку в карточке задания.':'Задания с неверным ответом попадут сюда для повторения.')+'<br><button class="soft" data-reset>'+(filter?'Сбросить фильтры':'Все задания')+'</button></div>';
  }
 }
+// Preserve a separate search and scroll position for each catalog tab.
+const catalogViews=new Map();
+function rememberCatalog(){
+ if(!$('catalog').hidden)catalogViews.set(page,{query:$('query').value,section:$('section').value,y:scrollY});
+}
+function showCatalog(next){
+ const view=catalogViews.get(next);
+ page=next;
+ $('query').value=view?.query||'';
+ $('section').value=view?.section||'';
+ draw();
+ window.scrollTo({top:view?.y||0,behavior:'instant'});
+}
 function switchPage(next){
- if(next==='games'){location.hash='games';return}
- if($('catalog').hidden){$('games').hidden=true;$('catalog').hidden=false;round=null;history.pushState(null,'',location.pathname+location.search)}
- page=next;$('query').value='';$('section').value='';draw()}
+ if(next===page&&!$('catalog').hidden){
+   catalogViews.delete(next);
+   showCatalog(next);
+   return;
+ }
+ rememberCatalog();
+ if(next==='games'){
+   if(location.hash==='#games')window.scrollTo(0,0);
+   else location.hash='games';
+   return;
+ }
+ $('games').hidden=true;$('catalog').hidden=false;round=null;
+ history.pushState(null,'','#'+next);
+ showCatalog(next);
+}
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)switchPage(b.dataset.page)};
+$('clearSearch').onclick=()=>{$('query').value='';$('section').value='';draw();$('query').focus()};
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing||panel.open||$('catalog').hidden||e.target.closest('input,select,textarea,[contenteditable]'))return;
+ if(e.key==='/'){e.preventDefault();$('query').focus();$('query').select()}
+});
+$('query').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();const choices=document.querySelectorAll('#grid [data-solve]');if(choices.length===1)choices[0].click();else e.target.blur()}};
 $('query').oninput=draw;$('section').onchange=draw;
 $('grid').onclick=e=>{
  const button=e.target.closest('button');if(!button)return;
@@ -258,6 +305,7 @@ function score(ok){
 }
 panel.oninput=e=>{
  if(studyInput(e.target))return;
+ if(['answer','draft'].includes(e.target.id))state.lastEdited=activeId();
  if(e.target.id==='answer'){delete e.target.form.dataset.checked;state.answers[activeId()]=e.target.value;$('result').innerHTML=''}
  if(e.target.id==='draft'){paper().draft=e.target.value;$('words').textContent=wordCount(paper().draft)}
  if(e.target.hasAttribute('data-idx'))paper().checks=toggle(paper().checks,+e.target.dataset.idx,e.target.checked);
@@ -305,76 +353,16 @@ panel.onclick=e=>{
 };
 $('begin').onclick=()=>{
  const list=page==='hw'?hwIds:exerciseIds;
- start(list.find(id=>!state.done.includes(id))||list[0]);
+ start(unfinishedTask(list)||list.find(id=>!state.done.includes(id))||list[0]);
 };
 $('stats').onclick=()=>showStats();
 $('links').onclick=()=>modal('Видеоуроки',`<p class="muted">Новый русский с Машей Птипцей · 28 видео и 30 PDF школы</p><details><summary>Добавить свои ссылки списком</summary><p>Добавь ссылки на краткие версии с RuTube. В каждой строке укажи номер задания и через пробел ссылку на видео.</p><form id="batch"><textarea aria-label="Список видео" id="bulk" placeholder="1 https://rutube.ru/video/…">${numbers.filter(n=>clip(n)).map(n=>n+' '+esc(clip(n))).join('\n')}</textarea><p class="muted">Сохранятся только указанные изменения в этом браузере. Убрать ссылку можно во вкладке «Видео» конкретного задания.</p><div class="row"><button class="primary">Сохранить</button><button type="button" class="outline" data-export>Скачать список</button></div><p class="error" role="alert"></p></form></details>${library(0)}`);
 initDays();setupReviews();draw();
 
-$('study').onclick=e=>{const b=e.target.closest('button');if(b)studyAction(b.dataset,b)};
+panel.addEventListener('close',()=>{if(!$('catalog').hidden)draw()});
+for(const box of [$('study'),$('materials')]){
+ box.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.id&&!b.classList.contains('dismiss'))studyAction(b.dataset,b)});
+}
 $('reviewCount').onclick=reviewQueue;
 
-// Swipe through the same sections, in the same order, as the navigation bar.
-{
- const tabs=[...document.querySelectorAll('nav [data-page]')];
- let gesture=null;
- const main=document.querySelector('main');
- const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- let slide;
- function releaseDrag(g,returning=true){
-  if(!g?.drag)return;
-  main.style.translate='';
-  if(returning&&!reduced.matches){
-   slide=main.animate([{translate:g.drag+'px 0'},{translate:'0 0'}],{duration:200,easing:'ease-out'});
-  }
- }
- function cancelSwipe(){releaseDrag(gesture);gesture=null}
- function changeSection(next,dx,g){
-  const direction=dx<0?1:-1;
-  function enter(){
-   releaseDrag(g,false);
-   switchPage(next);
-   window.scrollTo({top:0,behavior:'instant'});
-   if(!reduced.matches)slide=main.animate([{translate:direction*56+'px 0',opacity:0},{translate:'0 0',opacity:1}],{duration:220,easing:'cubic-bezier(.2,.75,.3,1)'});
-  }
-  if(reduced.matches){enter();return}
-  slide=main.animate([{translate:(g.drag||0)+'px 0',opacity:1},{translate:-direction*78+'px 0',opacity:0}],{duration:75,easing:'ease-in',fill:'forwards'});
-  const exit=slide;
-  exit.onfinish=()=>{exit.onfinish=null;exit.cancel();enter()};
- }
- const blocked=()=>panel.open||(!$('games').hidden&&round)||window.visualViewport?.scale>1.01;
- document.addEventListener('touchstart',e=>{
-  cancelSwipe();
-  if(slide?.onfinish)slide.onfinish();
-  slide?.cancel();
-  if(e.touches.length!==1||blocked()||e.target.closest('input,textarea,select,[contenteditable],dialog,video,iframe'))return;
-  const t=e.touches[0];
-  if(t.clientX<24||t.clientX>innerWidth-24||getSelection()?.toString())return;
-  for(let el=e.target;el&&el!==document.body;el=el.parentElement){
-   if(el.scrollWidth>el.clientWidth+1&&['auto','scroll'].includes(getComputedStyle(el).overflowX))return;
-  }
-  gesture={x:t.clientX,y:t.clientY,start:e.timeStamp,scroll:scrollY};
- },{passive:true});
- document.addEventListener('touchmove',e=>{
-  if(!gesture)return;
-  const t=e.touches[0];
-  if(e.touches.length!==1||Math.abs(t.clientY-gesture.y)>Math.max(16,Math.abs(t.clientX-gesture.x)*0.65))return cancelSwipe();
-  const dx=t.clientX-gesture.x;
-  if(reduced.matches||Math.abs(dx)<8&&!gesture.drag)return;
-  const index=tabs.findIndex(b=>b.classList.contains('active'));
-  const limit=tabs[index+(dx<0?1:-1)]?60:18;
-  gesture.drag=limit*Math.tanh(dx/120);
-  main.style.translate=gesture.drag+'px 0';
- },{passive:true});
- document.addEventListener('touchcancel',cancelSwipe,{passive:true});
- document.addEventListener('touchend',e=>{
-  const g=gesture;gesture=null;
-  if(!g||blocked()||e.touches.length||e.timeStamp-g.start>850||Math.abs(scrollY-g.scroll)>8)return releaseDrag(g);
-  const t=e.changedTouches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;
-  if(Math.abs(dx)<Math.max(55,Math.min(100,innerWidth*0.16))||Math.abs(dx)<2*Math.abs(dy))return releaseDrag(g);
-  const index=tabs.findIndex(b=>b.classList.contains('active'));
-  const next=tabs[index+(dx<0?1:-1)];
-  if(index<0||!next)return releaseDrag(g);
-  changeSection(next.dataset.page,dx,g);
- },{passive:true});
-}
+enableSectionSwipe(()=>!$('games').hidden&&round);

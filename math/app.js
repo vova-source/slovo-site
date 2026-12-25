@@ -20,7 +20,7 @@ btn=(a,t,c='outline',i='',label='')=>`<button class="${c}" data-do="${a}" ${labe
 link=(u,t,c='link')=>`<a class="${c}" target="_blank" rel="noopener noreferrer" href="${esc(u)}">${esc(t)}</a>`,
 sel=(id,values,label)=>`<label class="select">${ic('sliders')}<select id="${id}" aria-label="${label}">${values.map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join('')}</select>${ic('down')}</label>`;
 const titles=['','Планиметрия','Векторы','Стереометрия','Начала теории вероятностей','Вероятности сложных событий','Простейшие уравнения','Вычисления и преобразования','Производная функции и её график','Задачи с прикладным содержанием','Текстовые задачи','Графики функций','Исследование функции с помощью производной','Уравнения','Стереометрическая задача','Неравенства','Финансовая математика','Планиметрическая задача','Задача с параметром','Числа и их свойства'];
-const cats=['Все разделы','Геометрия','Алгебра','Вероятность','Функции','Задачи'],cat=[0,1,1,1,3,3,2,2,4,5,5,4,4,2,1,2,5,1,2,2],ns=titles.map((_,i)=>i).slice(1),sections=[['all','Задания','grid'],['videos','Видео','video'],['hw','Домашки','book'],['saved','Избранное','save'],['wrong','Ошибки','again']];
+const cats=['Все разделы','Геометрия','Алгебра','Вероятность','Функции','Задачи'],cat=[0,1,1,1,3,3,2,2,4,5,5,4,4,2,1,2,5,1,2,2],ns=titles.map((_,i)=>i).slice(1),sections=[['all','Задания','grid'],['hw','Домашки','book'],['games','Игры','game'],['saved','Избранное','save'],['wrong','Ошибки','again']];
 let db=[],ids=new Map(),byN=[],tab='all',filter='',query='',timer,quiz,topicList=[],sheet=[],toastTimer;
 let state={done:[],wrong:[],fav:[],pinned:[],hw:[],attempts:0,correct:0,days:[],papers:[],records:{},dark:false};
 try{Object.assign(state,JSON.parse(localStorage.getItem(storeKey))||{})}catch{}
@@ -50,7 +50,13 @@ function update(){
  $('#theme').innerHTML=ic(state.dark?'sun':'moon');$('#theme').title=state.dark?'Светлая тема':'Тёмная тема';$('#theme').setAttribute('aria-label',$('#theme').title);
  let n=state.done.length;
  $('#progress').innerHTML=`<span class="ring" style="--p:${100*n/(db.length||1)}%"></span><span>Прогресс<b>${n.toLocaleString('ru')} / ${db.length.toLocaleString('ru')}</b></span>`;
- $('#days').innerHTML=ic('fire')+plural(streak(),['день','дня','дней']);$('#days').title='Дни занятий подряд';
+ showStudyWeek(d=>state.days.includes(d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()));
+ $('#hint-timer').textContent=state.draft?'Продолжить · '+(state.draft.pos+1)+' из '+state.draft.list.length:'19 заданий';
+ const series=streak(),label=plural(series,['день','дня','дней'])+' подряд';
+ $('#days').dataset.streak=series;
+ $('#days').innerHTML=ic('fire')+'<span>'+label+'</span>';
+ $('#days').setAttribute('aria-label',label+'. Открыть прогресс');
+ $('#days').title='Дни занятий подряд';
  $('#year').innerHTML=ic('cap')+'ЕГЭ 2027';$('#meta').textContent='19 тем · '+db.length.toLocaleString('ru')+' задания';
  $('#begin').innerHTML=ic('play')+(state.practice?'Продолжить':'Начать тренировку');
  $('#drafts').innerHTML=state.practice?btn('drafts','Мои тренировки · '+drafts().length,'outline'):'';
@@ -294,14 +300,14 @@ window.addEventListener('popstate',e=>{
 function navBar(){
  $('nav').innerHTML=sections.map(([k,l,i])=>btn('tab:'+k,l+(k==='wrong'&&state.wrong.length?'<span class="dotcount">'+state.wrong.length+'</span>':''),k===tab?'active':'',i)).join('');
  $('nav .active')?.setAttribute('aria-current','page');
+ document.querySelectorAll('#materials [data-do]').forEach(b=>b.classList.toggle('active',b.dataset.do==='tab:'+tab));
 }
 const chip=(name,value,text,selected)=>`<button class="chip" data-do="${name}:${value}" aria-pressed="${String(value===selected)}">${text}</button>`;
 function render(){
  setup();update();navBar();
  $('.hero').classList.toggle('compact',tab!=='all');
  const all=tab==='all',lib=libraryPage(),area=$('#area');
- $('#quick').innerHTML=all?btn('daily','На сегодня <span>5 задач</span>','primary','play')+btn('exam',state.draft?'Продолжить пробник':'Пробник','outline','clock')+btn('build','Свой вариант','outline','sliders')+btn('tab:pdf','Материалы PDF','outline','file')+btn('tab:games','Игры','outline','game'):'';
- $('#quick').hidden=!all;
+ $('#study').hidden=!all;
  $('#area').classList.toggle('inner',!all);
  $('#area').classList.toggle('lib',lib);
  if(tab==='games'){games();return}
@@ -311,13 +317,14 @@ function render(){
  area.innerHTML=`${!all?btn('home','К заданиям','home','grid'):''}
  <div class="tools"><h2>${title} <span class="count" id="count" aria-live="polite"></span></h2>
  ${lib?(tab==='pdf'?btn('print','Собрать лист','soft','file'):btn('tab:pdf','Материалы PDF','soft','file')):''}
- ${lib?'</div><div class="tools libfilters">':''}
+ ${lib?'</div><div class="tools libfilters">':'<div class="layoutChoice"></div>'}
  <label class="field">${ic('search')}<input type="search" id="search" aria-label="Поиск" autocomplete="off" placeholder="${lib?'Номер урока или тема':tab==='saved'?'Тема, урок или ID':'Номер, тема или ID'}" value="${esc(query)}"></label>
  ${sel('filter',choices,lib?'Номер задания':'Раздел')}
  ${lib?sel('block',[['','Все блоки'],['1','Блок 1'],['2','Блок 2'],['3','Блок 3'],['4','Блок 4'],['5','Планиметрия']],'Блок курса')+btn('sort',sort==='new'?'Сначала новые':'Сначала старые','outline sorter','sort'):''}</div>
  <div class="strips"><div id="chips" class="tags">${groups.map(([v,name])=>chip('group',v,name,group)).join('')}</div>
- ${all?btn('tab:videos','Видеоуроки','link videosShortcut','video'):''}<button id="resetSearch" data-do="reset" class="link" hidden>Сбросить</button></div>
+ <button id="resetSearch" data-do="reset" class="link" hidden>Сбросить</button></div>
  <div id="extra"></div><div id="${lib?'library':'grid'}" class="${lib?'list':''}"></div><div id="tails"></div>`;
+ setupLayout();
  const input=$('#search');
  input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const hits=document.querySelectorAll('.taskLink, #grid article h3 button');if(hits.length===1)hits[0].click();else input.blur()}};
  input.oninput=()=>{query=input.value;results()};
@@ -370,7 +377,7 @@ function results(){
  $('#grid').innerHTML=nums.map(n=>{
  const total=byN[n].length,k=byN[n].filter(t=>done.has(t[0])).length,wrong=state.wrong.filter(id=>ids.get(id)?.[1]===n).length;
  const clips=lessons.filter(l=>l.clip&&l.topics.includes(n)).length;
- return `<article><div class="row">${badge(n)}<small class="${wrong?'bad':k===total?'ok':''}">${tab==='wrong'?plural(wrong,['ошибка','ошибки','ошибок']):k+' / '+total}</small>${favBtn(n)}</div>
+ return `<article><div class="row">${badge(n)}<small class="${wrong?'bad':k===total?'ok':''}" ${k&&tab!=='wrong'?'style="--solved:'+100*k/total+'%"':''}>${tab==='wrong'?plural(wrong,['ошибка','ошибки','ошибок']):k+' / '+total}</small>${favBtn(n)}</div>
  <h3>${btn('theory:'+n,titles[n],'')}</h3>
  <div class="actions">${btn('theory:'+n,'Теория','outline','book')}${btn((tab==='wrong'?'retry:':'choose:')+n,'Решать','soft','pen')}</div>
  <div class="cardlinks">${clips?btn('clips:'+n,'Видео · '+clips,'','video','Видеоуроки к заданию '+n):''}${btn('sheet:'+n,'PDF','','file','PDF к заданию '+n)}${wrong&&tab!=='wrong'?btn('mistakes:'+n,plural(wrong,['ошибка','ошибки','ошибок']),'bad right'):''}</div></article>`
@@ -683,3 +690,4 @@ const guides=['',
 'В задаче на максимум сначала докажи верхнюю границу. Затем приведи пример, который её достигает. Для задач о цифрах полезна запись двузначного числа в виде ~10a+b¤.'
 ];
 
+enableSectionSwipe();

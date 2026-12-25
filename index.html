@@ -9,24 +9,33 @@
 <link rel="stylesheet" href="style.css">
 <script defer src="fipi.js"></script><script defer src="lessons.js"></script><script defer src="practice.js"></script><script defer src="homework.js"></script><script defer src="school.js"></script><script defer src="extra-fipi.js"></script><script defer src="dictation10.js"></script><script defer src="learning.js?v=basics1"></script><script defer src="course.js?v=ege27"></script>
 <link rel="stylesheet" href="games.css?v=smooth2">
-<script defer src="punctuation.js"></script><script defer src="training.js?v=practiceBasics"></script><script defer src="letters.js"></script><script defer src="progress.js?v=practiceBasics"></script><script defer src="app.js?v=smooth2"></script><script defer src="games.js?v=intervals1"></script>
+<script defer src="punctuation.js"></script><script defer src="training.js?v=practiceBasics"></script><script defer src="letters.js"></script><script defer src="progress.js?v=desk1"></script><script defer src="app.js?v=desk1"></script><script defer src="games.js?v=desk1"></script>
 <script defer src="transfer.js?v=subjects1"></script>
 <link rel="stylesheet" href="theme.css?v=memory9">
 <script>
 try{document.documentElement.classList.toggle('dark',localStorage.getItem('slovo-theme')==='dark')}catch{}
 </script>
-<link rel="stylesheet" href="subjects.css"></head>
-<body>
-<div class="subjects" role="navigation" aria-label="Выбор предмета"><div><span aria-current="page"><b aria-hidden="true">Аа</b>Русский язык</span><a href="math/index.html"><b aria-hidden="true">√x</b>Математика</a></div></div><header><div class="wrap bar">
-<a class="brand" href="./"><img width="38" height="38" src="logo.svg" alt="">Слово</a>
-<nav aria-label="Разделы">
+<link rel="stylesheet" href="subjects.css?v=desk1"></head>
+<body class="ruSite">
+<header><div class="wrap bar">
+<aside class="rail">
+<a class="brand" href="./index.html"><img width="36" height="36" src="logo.svg" alt="">Слово</a>
+<div class="railCaption">Меню</div><nav aria-label="Разделы">
 <button data-page="all" class="active"><i data-i="grid"></i>Задания</button>
 <button data-page="hw"><i data-i="book"></i>Домашки</button>
 <button data-page="games"><i data-i="pad"></i>Игры</button>
 <button data-page="saved"><i data-i="save"></i>Избранное</button>
 <button data-page="wrong"><i data-i="again"></i>Ошибки</button>
 </nav>
-<button id="themeToggle" aria-label="Тёмная тема" title="Тёмная тема"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/><g><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg></button>
+<div class="materials" id="materials"><div class="railCaption">Материалы<button class="dismiss" aria-label="Закрыть" popovertarget="materials" popovertargetaction="hide"><i data-ui="close"></i></button></div>
+<button id="links"><i data-ui="video"></i>Видеоуроки</button>
+<button data-pdfs><i data-ui="file"></i>PDF по заданиям</button>
+<button data-library><i data-ui="folder"></i>Практика PDF</button>
+<button data-piece="0"><i data-ui="pen"></i>Сочинение</button>
+<button class="moveData" id="transfer" title="Экспорт и импорт данных по предмету"><i data-ui="transfer"></i>Перенос данных</button></div>
+<button id="studyWeek" aria-label="Занятия за неделю. Посмотреть прогресс"></button></aside>
+<div class="subjects" role="navigation" aria-label="Выбор предмета"><div><span aria-current="page"><b aria-hidden="true">Аа</b><strong>Русский<em class="language"> язык</em></strong></span><a href="math/index.html"><b aria-hidden="true">√x</b>Математика</a></div></div><button class="materialToggle" aria-label="Материалы и перенос данных" popovertarget="materials"><i data-ui="folder"></i>Материалы</button>
+<button id="streak" title="Дни занятий подряд" class="tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1c.6 5-5 7-4 12-2-1-2.4-2.7-2.2-4.4C-.2 16 6.2 23 12 23c6 0 10.5-5.3 8.3-11.1-.5-1.5-1.4-2.6-2.6-3.8.4 2-.3 3.3-1.1 4C17 8 16 4 12 1Z"/><path fill="white" d="M12 21c-4 0-4-4-1-6 .3 1 .6 1.4 1 1.5.9-.9 1.1-2.1 1-3.2 4.5 4.3 2.5 7.7-1 7.7"/></svg><span></span></button><button id="themeToggle" aria-label="Тёмная тема" title="Тёмная тема"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/><g><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg></button>
 <script>
 {
  const root=document.documentElement,button=document.getElementById('themeToggle');
@@ -53,25 +62,24 @@ try{document.documentElement.classList.toggle('dark',localStorage.getItem('slovo
 <div id="games" hidden></div>
 <div id="catalog">
 <section class="hero">
-<div><span class="tag"><i data-i="cap"></i>ЕГЭ 2027</span><button id="streak" title="Дни занятий подряд" class="tag"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1c.6 5-5 7-4 12-2-1-2.4-2.7-2.2-4.4C-.2 16 6.2 23 12 23c6 0 10.5-5.3 8.3-11.1-.5-1.5-1.4-2.6-2.6-3.8.4 2-.3 3.3-1.1 4C17 8 16 4 12 1Z"/><path fill="white" d="M12 21c-4 0-4-4-1-6 .3 1 .6 1.4 1 1.5.9-.9 1.1-2.1 1-3.2 4.5 4.3 2.5 7.7-1 7.7"/></svg><span></span></button>
+<div><span class="tag"><i data-i="cap"></i>ЕГЭ 2027</span>
 <h1 id="introTitle">Русский язык</h1>
 <p id="subtitle">27 тем</p>
 <button id="begin" class="primary"><i data-i="play"></i><span>Начать тренировку</span></button></div>
-<img src="art.svg" alt="" class="art">
-</section>
-<div class="studyBar" id="study">
-<button data-daily><i data-i="play"></i>Что решать сегодня? <small>10 мин</small></button>
-<button data-exammenu>Пробник</button><button data-buildexam>Свой вариант</button>
-<button data-library>Практика PDF</button>
-<button data-piece="0">Сочинение по частям</button>
-<button data-pdfs><i data-i="file"></i>PDF по заданиям</button>
+<img class="heroArt" src="notebook.svg" alt=""></section>
+<div class="shortcuts" id="study">
+<button data-daily><i data-ui="sun"></i><span>На сегодня<small id="hint-sun">4 задания · 10 мин</small></span><i data-ui="next"></i></button>
+<button data-exammenu><i data-ui="timer"></i><span>Пробник<small id="hint-timer">27 заданий</small></span><i data-ui="next"></i></button>
+<button data-buildexam><i data-ui="mix"></i><span>Свой вариант<small id="hint-mix">Выбрать задания</small></span><i data-ui="next"></i></button>
 </div>
 <section id="mistakes" hidden></section>
 <section>
 <div class="tools"><h2><span id="heading">Все задания</span> <span id="count">27</span></h2>
 <label class="search"><i data-i="search"></i><input type="search" autocomplete="off" id="query" placeholder="Номер или тема" aria-label="Поиск по номеру или теме"></label>
 <label class="filter"><i data-i="sliders"></i><select id="section" aria-label="Фильтр по разделу"><option value="">Все разделы</option></select><i data-i="down"></i></label>
+<div class="layoutChoice"></div>
 </div>
+<button id="clearSearch" class="soft" hidden>Сбросить фильтры</button>
 <button class="soft" id="reviewCount" hidden></button><div id="grid" aria-live="polite"></div>
 </section>
 </div>
@@ -80,11 +88,11 @@ try{document.documentElement.classList.toggle('dark',localStorage.getItem('slovo
 <a href="https://fipi.ru/ege/otkrytyy-bank-zadaniy-ege" target="_blank" rel="noopener">Открытый банк ФИПИ</a>
 <a href="https://fipi.ru/ege/demoversii-specifikacii-kodifikatory" target="_blank" rel="noopener">Демоверсия ФИПИ 2027</a>
 <a href="sotochka.pdf#page=2" target="_blank" rel="noopener">Соточка 2026 · PDF</a>
-<button id="links">Видеоуроки</button>
-<button id="transfer">Перенести русский язык</button>
+
 </footer>
 </main>
 <dialog id="panel" aria-labelledby="modalTitle"></dialog>
+<script src="study-ui.js?v=desk1"></script>
 </body>
 </html>
 
