@@ -83,7 +83,43 @@ function dailyPlan(){
  const last=item(fresh.some(j=>!used.includes(j))?'Новое':'Закрепление',[...fresh.filter(j=>topicOf(j)!==weak),...fresh,...shuffle(pool)]);
  return [a,b,last,review];
 }
+const bankExercises=new Set(Object.values(bankLookup));
+const bankIds=n=>ids(n).filter(id=>dataFor(id).hw?.bankId);
+function bankMenu(){
+ const groups=numbers.map(n=>bankIds(n));
+ const size=groups.flat().length;
+ modal('Банк 100Б',`<p class="muted">Русский язык · ${size.toLocaleString('ru')} новых заданий из <a class="link" href="https://100points.ru/bank/ege/russian/" ${ext}>банка «100балльного репетитора» ↗</a></p>
+ <p class="muted bankInfo">Все ${Object.keys(bankLookup).length.toLocaleString('ru')} ID доступны в поиске. У повторяющихся заданий общий прогресс.</p>
+ <form class="bankFind" id="bankFind">
+ <input class="field" id="bankFindInput" aria-label="ID задания из банка 100Б" autocomplete="off" type="search" placeholder="ID задания или ссылка из банка" required>
+ <button class="soft" type="submit">Открыть</button>
+ <small class="error" role="alert"></small></form>
+ <div class="bankShortcuts"><button data-bankbuild class="primary">Свой вариант</button><button data-exammenu class="soft">Пробники</button></div>
+ <div class="bankTopics">${groups.map((list,i)=>{
+   const done=list.filter(id=>state.done.includes(id)).length;
+   return `<button data-next="${i+1+27*firstVariant(i+1,list)}"><b>${i+1}</b><span>${esc(lessons[i][0])}</span><small title="Решено">${done} / ${list.length}</small></button>`;
+ }).join('')}</div>`);
+ const form=$('bankFind'),input=$('bankFindInput'),error=form.querySelector('.error');
+ form.oninput=()=>{error.textContent=''};
+ form.onsubmit=e=>{
+   e.preventDefault();e.stopPropagation();
+   const match=input.value.trim().match(/^(?:(?:ID|№|#)\s*|https?:\/\/(?:www\.)?100points\.ru\/bank\/ege\/russian\/task-)?(\d+)\/?(?:[?#].*)?$/i);
+   const source=match&&Number(match[1]),local=bankLookup[source];
+   if(!local){error.textContent='Не нашёл задание. Введи его ID или ссылку из банка 100Б.';return}
+   start(local);
+   if(dataFor(local).hw?.bankId!==source){
+     const note=document.createElement('p');note.className='muted';
+     note.textContent='Задание 100Б с ID '+source+' уже есть в этой карточке. Прогресс общий.';
+     panel.querySelector('.variants').after(note);
+   }
+ }
+}
+function bankQuestion(hw,open){
+ const text=hw.passage?`<details class="bankPassage" ${open?'open':''}><summary>Исходный текст</summary><div tabindex="0" class="passage">${rich(hw.passage)}</div></details>`:'';
+ return text+'<div class="question">'+rich(hw.q)+'</div>';
+}
 function taskBody(d,passageOpen=false){
+ if(d.hw?.bankId)return '<div class="muted">'+sourceNote(d.hw)+'</div>'+bankQuestion(d.hw,passageOpen);
  const ix=d.hw?.fipi?-1:d.n<4?0:d.n>=23?1:-1;
  return (d.hw?.fipi?'<div class="muted">'+originLink(d.hw)+'</div>':'')+(ix<0?'':`<details ${passageOpen?'open':''}><summary>Исходный текст · ${esc(d.b.names[ix])}</summary><div tabindex="0" class="passage">${rich(d.b.passages[ix])}</div></details>`)+`<div class="question">${rich(d.q)}</div>`;
 }
@@ -93,8 +129,23 @@ function shortWhy(s){
  const stop=one.slice(0,270).lastIndexOf('. ');
  return stop>70?one.slice(0,stop+1):one.slice(0,260).replace(/\s\S*$/,'')+'…'
 }
+function solutionText(d,full=false){
+ if(d.hw?.bankId&&!d.why){
+   if(d.n>=17&&d.n<=20){
+     const correct=d.key.split('|')[0];
+     const sentence=d.q.replace(/\*\*/g,'').split('\n').slice(1).join('\n');
+     const marked=sentence.replace(/\(\s*(\d+)\s*\)/g,(_,n)=>correct.includes(n)?',':'').replace(/ +,/g,',').replace(/ {2,}/g,' ');
+     if(marked.length>40&&sentence.includes('(1)')&&[...correct].every(n=>sentence.includes('('+n+')')))return '<details class="bankSolution"><summary>Предложение со знаками препинания</summary><div class="question bankWhy">'+esc(marked)+'</div></details>';
+   }
+   return '<p class="muted">В банке к этому заданию есть только ключ. Правило можно посмотреть во вкладке «Теория».</p>';
+ }
+ if(!d.hw?.bankId)return '<p>'+esc(full?d.why:shortWhy(d.why))+'</p>';
+ const answer='<div class="question bankWhy">'+rich(d.why)+'</div>';
+ if(full||d.why.length<=330)return answer;
+ return '<details class="bankSolution"><summary>Показать разбор</summary>'+answer+'</details>';
+}
 function feedbackFor(d,a,full=false){
- return `<div class="feedback ${a.ok?'ok':'bad'}"><b>${a.ok?'Верно!':'Ответ — '+esc(d.key.split('|').join(' / '))}</b><p>${esc(full?d.why:shortWhy(d.why))}</p>${a.guess?'<small>Отмечено для повторения</small>':''}</div>${punctuation(d)}`;
+ return `<div class="feedback ${a.ok?'ok':'bad'}"><b>${a.ok?'Верно!':'Ответ — '+esc(d.key.split('|').join(' / '))}</b>${solutionText(d,full)}${a.guess?'<small>Отмечено для повторения</small>':''}</div>${punctuation(d)}`;
 }
 function daily(reset=false){
  if(state.daily?.plan.some(x=>!isExamExercise(x.id)))reset=true;
@@ -137,6 +188,9 @@ function mockMenu(){
  modal('Пробник',`<p>27 заданий. Вернуться и изменить ответы можно до завершения. Разбор откроется после сдачи.</p>
  ${m&&!m.finished?`<button class="repeatItem" data-jump="${m.pos}">Продолжить · ${examTitle(m)} →</button>`:m?`<button class="repeatItem" data-summary>Последний результат · ${m.score} из 26 →</button>`:''}
  ${Object.values(state.examDrafts||{}).map(d=>`<button class="repeatItem" data-mock="${d.variant}">Продолжить · ${examTitle(d)} →</button>`).join('')}
+ <h3>Из банка 100Б</h3>
+ <p class="muted">Собрано в «Слове» из заданий банка. В каждом пробнике по 27 заданий.</p>
+ <div class="bankExamGrid">${bankExams.map((_,i)=>`<button class="soft" data-mock="${bankMockStart+i}">№ ${i+1}</button>`).join('')}</div>
  <h3>100балльный репетитор</h3>
  ${schoolMocks.map((b,i)=>`<div class="examChoice"><button class="repeatItem" data-mock="${i+3}">Пробник № ${i+1}<small>${b.author?'Ключи «Слова»':'Ключи школы'}</small></button><a href="${esc(b.pdf)}" ${ext} aria-label="PDF пробника № ${i+1}">PDF</a></div>`).join('')}
  <h3>Варианты ФИПИ и «Слова»</h3>${banks.map((b,i)=>`<button class="repeatItem" data-mock="${i}">Вариант ${i+1} · ${b.year}${b.custom.length?' с авторскими заданиями':''}</button>`).join('')}
@@ -165,7 +219,7 @@ function submitExam(){
  m.results.push({ok,guess});if(ok)m.score++;
  if(raw)logResult(d.id,ok,guess,'mock',raw)
  }
- if(m.raw[26].trim()){studyDay();if(m.variant<standardCount)state.essaySeen=toggle(state.essaySeen||[],27*(m.variant+1),true)}
+ if(m.raw[26].trim()){studyDay();const id=examData(m,27).id;if(id)state.essaySeen=toggle(state.essaySeen||[],id,true)}
  (state.mockHistory??=[]).push(m);persist();draw();examReport()
 }
 function examReport(){
@@ -178,7 +232,7 @@ function examReport(){
  ${taskBody(d)}<p>Твой ответ — ${esc(m.raw[pos]||'—')}</p>${feedbackFor(d,a,true)}
  ${!a.ok||a.guess?`<button class="outline" data-next="${d.id}">Решить ещё раз</button>`:''}</details>`
  }).join('')}
- <details><summary>№ 27 · Самопроверка</summary><p class="question">${esc(m.raw[26]||'Нет текста')}</p><p>${esc(examData(m,27).why)}</p>${checkList.map(c=>'<p>• '+c+'</p>').join('')}</details>
+ <details><summary>№ 27 · Самопроверка</summary>${taskBody(examData(m,27))}<p class="question">${esc(m.raw[26]||'Нет текста')}</p><p>${esc(examData(m,27).why)}</p>${checkList.map(c=>'<p>• '+c+'</p>').join('')}</details>
  <button class="primary" data-exammenu>К вариантам</button>`)
 }
 const essayPieces=[
@@ -200,7 +254,7 @@ function essayPart(k=0,show=false){
 }
 function studyAction(d,b){
  if(extraAction(d,b))return true;
- if('buildexam'in d)variantBuilder(); else if('position'in d)customTask(+d.position); else if('endcustom'in d)customEnd(); else if('resultcustom'in d)customReport(); else if('pair'in d)pairTest();
+ if('bankmenu'in d)bankMenu(); else if('bankbuild'in d)variantBuilder(true); else if('buildexam'in d)variantBuilder(); else if('position'in d)customTask(+d.position); else if('endcustom'in d)customEnd(); else if('resultcustom'in d)customReport(); else if('pair'in d)pairTest();
  else if('nn'in d)pairAnswer(d.nn);
  else if('pairnext'in d)pairNext();
  else if('pairreview'in d)pairSummary(state.lastPair);
@@ -233,7 +287,7 @@ function studyInput(el){
  persist();return true
 }
 
-function variantBuilder(){
+function variantBuilder(onlyBank=false){
  const old=state.customExam;
  if(old&&!old.finished&&old.items.some(x=>!isExamExercise(x.id))){
   const current=old.items[old.pos];
@@ -241,16 +295,27 @@ function variantBuilder(){
   old.pos=Math.max(0,old.items.indexOf(current));
   if(!old.items.length)delete state.customExam;
   persist();
-  return variantBuilder();
+  return variantBuilder(onlyBank);
  }
  modal('Конструктор вариантов',`
  ${old?`<button class="repeatItem" ${old.finished?'data-resultcustom':'data-position="'+old.pos+'"'}>${old.finished?'Последний результат':'Продолжить вариант'} · ${old.items.length} зад.</button>`:''}
  <p>Выбери количество для каждого номера. Ноль — пропустить. Задания выбираются случайно без повторов. № 27 — самопроверка.</p>
  <form id="builder">
  <div class="buildBar"><strong id="sumTasks" aria-live="polite"></strong><button type="submit" class="primary">Начать</button></div>
+ <label class="onlyBank"><input type="checkbox" id="onlyBank" ${onlyBank?'checked':''}> Только задания из банка 100Б</label>
  <button type="button" class="outline" id="oneEach">По одному</button><button type="reset" class="ghost">Сбросить</button>
  ${numbers.map(n=>`<div class="qty"><label for="qty${n}">№ ${n} · ${esc(lessons[n-1][0])}<small>Доступно ${ids(n).length}</small></label><button type="button" aria-label="Убавить № ${n}">−</button><input type="number" id="qty${n}" inputmode="numeric" min="0" max="${ids(n).length}" value="0"><button type="button" aria-label="Добавить № ${n}">+</button></div>`).join('')}</form>`);
- const form=$('builder'),fields=[...form.querySelectorAll('input')];
+ const form=$('builder'),fields=[...form.querySelectorAll('input[type=number]')];
+ const regular=numbers.map(n=>ids(n)),fromBank=regular.map(list=>list.filter(id=>bankExercises.has(id)));
+ const pools=()=>$('onlyBank').checked?fromBank:regular;
+ function limits(){
+  fields.forEach((f,i)=>{
+   const max=pools()[i].length;
+   f.max=max;
+   f.closest('.qty').querySelector('small').textContent='Доступно '+max;
+  });
+ }
+ limits();
  function update(){
   const total=fields.reduce((s,f)=>s+Number(f.value),0);
   $('sumTasks').textContent=form.matches(':invalid')?'Проверь количество':'Всего заданий — '+total;
@@ -268,13 +333,13 @@ function variantBuilder(){
  }
  $('oneEach').onclick=()=>{fields.forEach(f=>f.value=1);update()};
  form.style.setProperty('--builder-top',panel.querySelector('.top').offsetHeight+'px');
- form.onreset=()=>queueMicrotask(update);
- form.oninput=update;
+ form.onreset=()=>queueMicrotask(()=>{limits();update()});
+ form.oninput=e=>{if(e.target.id==='onlyBank')limits();update()};
  form.onsubmit=e=>{
   e.preventDefault();e.stopPropagation();
   const items=[];
   fields.forEach((f,i)=>{
-   const pool=ids(i+1);
+   const pool=pools()[i].slice();
    for(let j=0;j<+f.value;j++){
     const id=pool.splice(Math.floor(Math.random()*pool.length),1)[0];
     items.push({id,raw:''});
@@ -313,6 +378,6 @@ function customReport(){
  modal('Свой вариант · итоги',`<p>${graded.length?'Верно — '+graded.filter(x=>x.ok).length+' из '+graded.length+'. ':''}Без ответа — ${items.filter(x=>!x.raw.trim()).length}.</p>
  ${items.map((x,i)=>{
   const d=dataFor(x.id);
-  return `<details><summary>${i+1}. № ${d.n} · ${!x.raw.trim()?'Пропуск':d.n===27?'Самопроверка':x.ok?'Верно':'Ошибка'}</summary>${taskBody(d)}<p class="question">Твой ответ — ${esc(x.raw||'—')}</p>${d.n===27?checkList.map(c=>'<p>• '+esc(c)+'</p>').join(''):feedbackFor(d,x,true)}</details>`;
+  return `<details><summary>${i+1}. № ${d.n} · ${!x.raw.trim()?'Пропуск':d.n===27?'Самопроверка':x.ok?'Верно':'Ошибка'}</summary>${taskBody(d)}<p class="question">Твой ответ — ${esc(x.raw||'—')}</p>${d.n===27?solutionText(d,true)+checkList.map(c=>'<p>• '+esc(c)+'</p>').join(''):feedbackFor(d,x,true)}</details>`;
  }).join('')}<button class="primary" data-buildexam>Составить ещё</button>`);
 }

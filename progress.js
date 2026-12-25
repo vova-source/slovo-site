@@ -51,15 +51,16 @@ function streakPanel(selected=dayNumber()){
  return `<section class="week"><b>${dayText(current)} подряд</b> · Рекорд — ${dayText(best)}<div>${week}</div><small>${done?'Сегодняшнее занятие засчитано.':current?'Ответь сегодня, чтобы сохранить серию.':'Начни серию с одного ответа.'} Засчитываем задания, игры, работу над сочинением и сданные пробники с ответами.</small></section>`;
 }
 function practiceGroups(n){
- const groups=['Варианты','Домашка','Пробники','ФИПИ'].map(name=>({name,ids:[]}));
+ const groups=['Варианты','Банк 100Б','Домашка','Пробники','ФИПИ'].map(name=>({name,ids:[]}));
  for(const j of ids(n)){
   const x=homework[n]?.[versionOf(j)-standardCount];
-  groups[!x?0:x.fipi?3:x.mock?2:1].ids.push(j);
+  groups[!x?0:x.bankId?1:x.fipi?4:x.mock?3:2].ids.push(j);
  }
  groups.push({name:'Основы',ids:allIds(n).filter(id=>foundationIds.has(id))});
  return groups.filter(g=>g.ids.length);
 }
 function sourceNote(hw){
+ if(hw.bankId)return `<a class="link" href="https://100points.ru/bank/ege/russian/task-${hw.bankId}/" ${ext}>100балльный репетитор · ID ${hw.bankId} ↗</a>${hw.own?' · Разбор «Слова»':''}`;
  if(hw.fipi)return originLink(hw);
  const {lesson:l,item:i,mock,dictation}=hw;
  const href=mock?schoolMocks[mock-1].pdf:dictation!=null?schoolFiles[l][dictation][1]:videos[l]?.source;
@@ -90,12 +91,16 @@ function fileLibrary(){
   });$('fileEmpty').hidden=found;
  };
 }
+// Reserve a separate key range so adding school PDFs cannot shift saved mocks.
+const bankMockStart=1000;
 function examData(m,n){
+ if(m.variant>=bankMockStart)return dataFor(bankExams[m.variant-bankMockStart][n-1]);
  if(m.variant<standardCount)return dataFor(n+27*m.variant);
  const b=schoolMocks[m.variant-standardCount];
  return n===27?{n,b,q:b.questions[26],why:b.why[26]}:dataFor(b.ids[n-1]);
 }
 function examTitle(m){
+ if(m.variant>=bankMockStart)return 'Слово · из банка 100Б · № '+(m.variant-bankMockStart+1);
  const i=m.variant-standardCount;
  return i<0?'Вариант '+(m.variant+1)+' · '+banks[m.variant].year:'100балльный репетитор · № '+(i+1)+(schoolMocks[i].author?' · Ключи «Слова»':'');
 }

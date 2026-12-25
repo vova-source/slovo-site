@@ -1,0 +1,34 @@
+/* Shared source picker in practice, themed for both display modes. */
+#panel .sources{display:grid;grid-template-columns:repeat(auto-fit,minmax(113px,1fr));gap:4px}
+#panel .sources button{padding:10px 5px;font-size:13px;min-height:42px}
+#panel .sources:has(button:nth-child(5)){grid-template-columns:repeat(3,1fr)}
+#panel .sources button[aria-pressed=true]{background:var(--paper);color:var(--accent)}
+#panel .bankPassage .passage{max-height:38vh;overscroll-behavior:contain}
+#panel .bankWhy{font-size:.96rem;line-height:1.66;margin:10px 0 0;white-space:pre-line}
+#panel .bankSolution{margin-top:13px;color:var(--ink);background:var(--paper)}
+.bankShortcuts,.bankTopics,.bankExamGrid{display:grid;gap:9px}
+.bankShortcuts{grid-template-columns:repeat(2,1fr);margin:18px 0}
+.bankTopics{gap:6px}
+.bankTopics button{border:1px solid var(--edge);border-radius:13px;display:grid;grid-template-columns:34px 1fr auto;text-align:left;gap:12px;align-items:center;padding:10px 14px;font-size:15px;color:var(--ink)}
+.bankTopics button:hover{background:var(--wash);color:var(--accent)}
+.bankTopics b{display:grid;place-items:center;border-radius:10px;width:34px;height:34px;background:var(--tint);color:var(--accent);font-weight:800}
+.bankTopics small{color:var(--hint);font-weight:600;white-space:nowrap}
+.bankExamGrid{grid-template-columns:repeat(5,1fr);margin:12px 0 22px}
+.bankExamGrid button{padding-inline:2px;min-width:0}
+.onlyBank{display:flex;align-items:center;gap:10px;font-size:.95rem;font-weight:700;background:var(--tint);color:var(--ink);padding:14px;border-radius:12px;cursor:pointer;margin:12px 0}
+#onlyBank{margin:0;width:19px;height:19px;accent-color:var(--accent)}
+@media(max-width:580px){
+ #panel .sources,#panel .sources:has(button:nth-child(5)){grid-template-columns:repeat(2,minmax(0,1fr))}
+ #panel .sources button:last-child:nth-child(odd){grid-column:1/-1}
+ #panel .bankTopics button{padding:9px;gap:8px;font-size:14px}
+ #panel .bankShortcuts button{padding:10px;font-size:14px}
+ .bankExamGrid{gap:5px}
+ .bankExamGrid button{font-size:14px}
+}
+.bankFind{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:15px 0}
+.bankFind input.field{width:100%;min-width:0;font-size:16px;padding:11px}
+.bankFind .error{grid-column:1/-1}
+.bankFind .error:empty{display:none}
+.bankFind .soft{padding:10px 14px}
+@media(max-width:500px){.bankFind input::placeholder{font-size:12px}.bankFind .soft{font-size:14px}}
+.bankInfo{font-size:.86rem;margin-top:9px;line-height:1.5}

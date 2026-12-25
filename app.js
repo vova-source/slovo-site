@@ -42,7 +42,7 @@ const isDictation=id=>homework[(id-1)%27+1]?.[Math.floor((id-1)/27)-standardCoun
 // Preserve the original IDs so saved answers still point to the same exercises.
 const foundationIds=new Set(numbers.flatMap(allIds).filter(id=>{
  const n=(id-1)%27+1,hw=homework[n]?.[Math.floor((id-1)/27)-standardCount];
- if(!hw||hw.mock||hw.fipi||isDictation(id))return false;
+ if(!hw||hw.bankId||hw.mock||hw.fipi||isDictation(id))return false;
  return hw.intro||(n===5&&/^Выберите верный пароним/i.test(hw.q))||
   (n===8&&/^(Укажите грамматически|В каком предложении|Под какой цифрой)/i.test(hw.q));
 }));
@@ -53,7 +53,7 @@ const total=exerciseIds.length;
 const topicOf=id=>(id-1)%27+1;
 const versionOf=id=>Math.floor((id-1)/27);
 const isHW=id=>versionOf(id)>=standardCount;
-const isSchoolPractice=id=>isHW(id)&&!dataFor(id).hw.mock&&!dataFor(id).hw.fipi;
+const isSchoolPractice=id=>{if(!isHW(id))return false;const {hw}=dataFor(id);return !hw.bankId&&!hw.mock&&!hw.fipi};
 const hwIds=exerciseIds.filter(isSchoolPractice);
 const poolFor=n=>page==='hw'?ids(n).filter(isSchoolPractice):page==='wrong'?reviewIds().filter(j=>topicOf(j)===n):ids(n);
 let variant=0;
@@ -66,6 +66,8 @@ if(!state.papers){
  state.papers=banks.map((_,i)=>({draft:i?'':(state.draft??''),checks:i?[]:(state.checks??[])}));
  delete state.draft;delete state.checks;
 }
+// A separate draft and checklist for each essay, including imports made before the bank was added.
+while(state.papers.length<allIds(27).length)state.papers.push({draft:'',checks:[]});
 function firstVariant(n,options=poolFor(n)){
  const id=options.find(j=>state.wrong.includes(j))??options.find(j=>!state.done.includes(j))??options[0]??n;
  return versionOf(id);
@@ -107,7 +109,7 @@ function filterNumbers(){
 function unfinishedTask(list){
  const id=state.lastEdited;
  if(!id||!list.includes(id))return;
- const paperTask=topicOf(id)===27&&!isHW(id);
+ const paperTask=topicOf(id)===27;
  if(paperTask?(!state.done.includes(id)&&state.papers[versionOf(id)]?.draft?.trim()):(typeof state.answers[id]==='string'&&state.answers[id].trim()))return id;
 }
 function refreshShortcuts(){
@@ -243,17 +245,17 @@ function essay(){
  return `<form id="essay"><label for="draft"><b>Черновик</b></label><textarea id="draft" placeholder="Начни писать здесь…">${esc(paper().draft)}</textarea>
  <div class="muted">Слов примерно <b id="words">${wordCount(paper().draft)}</b> из 150 · Черновик хранится в браузере</div>
  <div class="checks note"><h3>Самопроверка</h3>${checkList.map((s,i)=>'<label><input type="checkbox" data-idx="'+i+'" '+(paper().checks.includes(i)?'checked':'')+'>'+s+'</label>').join('')}</div>
- <details><summary>Подсказка к тексту</summary>${activeBank().why[26]}</details><p class="muted">Итоговый балл за сочинение определяет эксперт.</p>
+ <details><summary>Подсказка к тексту</summary>${rich(dataFor(activeId()).why)}</details><p class="muted">Итоговый балл за сочинение определяет эксперт.</p>
  <div class="row"><button class="primary">Отметить выполненным</button><button type="button" class="outline" data-download>Скачать текст</button></div><p class="error" role="alert"></p></form>`;
 }
 function practice(n){
- const hw=homeworkTask(n),bank=hw?.mock?schoolMocks[hw.mock-1]:activeBank(),source=hw?.fipi?-1:n<4?0:n>=23?1:-1;
+ const hw=homeworkTask(n),bank=hw?.mock?schoolMocks[hw.mock-1]:activeBank(),source=(hw?.fipi||hw?.bankId)?-1:n<4?0:n>=23?1:-1;
  const note=hw?sourceNote(hw):bank.custom.includes(n)?'Авторское упражнение · Слово':'ФИПИ · Демоверсия ЕГЭ '+bank.year;
  const prompt=hw?.q??bank.questions[n-1];
  const placeholder=[8,22].includes(n)&&!foundationIds.has(activeId())?'Цифры в порядке А–Д':/^\d/.test(keyFor(n))?(keyFor(n).length===1?'Введи цифру':'Цифры без пробелов'):n===25||n===6||n===7?'Слово или сочетание':'Введи слово';
  return `${taskShortcuts(n)}${chooser(n)}<div class="muted">${note}</div>
  ${source<0?'':'<details '+(n===1?'open':'')+'><summary>Исходный текст · '+bank.names[source]+'</summary><div tabindex="0" class="passage">'+rich(bank.passages[source])+'</div></details>'}
- <div class="question">${rich(prompt)}</div>
+ ${hw?.bankId?bankQuestion(hw,n===1||n===27):'<div class="question">'+rich(prompt)+'</div>'}
  ${n===27?essay():`<form id="practice">${quickChoices(dataFor(activeId()))}<div class="row"><input id="answer" class="field" required autocomplete="off" aria-label="Ответ" placeholder="${placeholder}" ${/^\d/.test(keyFor(n))?'inputmode="numeric"':''} value="${esc(state.answers[activeId()]||'')}"><button class="primary">Проверить</button></div><p role="alert" class="error"></p></form>`}
  <div id="result" aria-live="polite"></div>`;
 }
@@ -295,11 +297,10 @@ function score(ok){
  const more=(!home&&!other&&homework[n]&&page!=='wrong')?ids(n).find(j=>isHW(j)&&todo(j)):null;
  const order=exerciseIds.slice(exerciseIds.indexOf(id)+1).concat(exerciseIds.slice(0,exerciseIds.indexOf(id)));
  const next=(due&&(topicOf(due)!==n||!local.includes(due))?due:null)??order.find(j=>todo(j)&&topicOf(j)!==n&&isHW(j)===home&&(page!=='wrong'||reviewIds().includes(j)));
- const feedback=homeworkTask(n)?.why??activeBank().why[n-1];
  const answer=keyFor(n).split('|').map(k=>({'вконцеконцов':'в конце концов','можетбыть':'может быть','оставиливпокое':'оставили в покое','насвоёмместе':'на своём месте','всвоюочередь':'в свою очередь'}[k]||k)).join(' / ');
- $('result').innerHTML=`<div class="feedback ${ok?'ok':'bad'}"><h3>${ok?(n===27?'Сочинение отмечено':'Верно!'):'Есть ошибка'}</h3>${n<27?'<b>Ответ — '+esc(answer)+'</b>':''}<p>${esc(n===27?feedback:shortWhy(feedback))}</p></div>${punctuation(dataFor(id))}
+ $('result').innerHTML=`<div class="feedback ${ok?'ok':'bad'}"><h3>${ok?(n===27?'Сочинение отмечено':'Верно!'):'Есть ошибка'}</h3>${n<27?'<b>Ответ — '+esc(answer)+'</b>':''}${solutionText(dataFor(id),n===27)}</div>${punctuation(dataFor(id))}
  <div class="row">${ok?'':'<button class="outline" data-tab="theory">Повторить теорию</button>'}
- ${other?'<button class="primary" data-next="'+other+'">'+otherLabel+'</button>':more?'<button class="primary" data-next="'+more+'">Перейти к домашке</button>':''}
+ ${other?'<button class="primary" data-next="'+other+'">'+otherLabel+'</button>':more?'<button class="primary" data-next="'+more+'">Ещё по теме</button>':''}
  ${next?'<button class="'+(other||more?'outline':'primary')+'" data-next="'+next+'">К заданию '+topicOf(next)+'</button>':'<button class="outline" data-close>К заданиям</button>'}</div>`;
  $('result').scrollIntoView({block:'nearest'});
 }
