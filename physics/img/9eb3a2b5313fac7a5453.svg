@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="421" height="285" viewBox="0 0 421 285">
+<title>&#1048;&#1076;&#1077;&#1072;&#1083;&#1100;&#1085;&#1099;&#1081; LC-&#1082;&#1086;&#1085;&#1090;&#1091;&#1088;</title>
+<rect width="421" height="285" fill="#FFFFFF"/>
+<polyline points="130,91 130,46 289,46 289,133" fill="none" stroke="#151515" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="130,191 130,239 289,239 289,145" fill="none" stroke="#151515" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(130 91) rotate(90)"><path d="M0,0 c 0,-20 20.0,-20 20.0,0 c 0,-20 20.0,-20 20.0,0 c 0,-20 20.0,-20 20.0,0 c 0,-20 20.0,-20 20.0,0 c 0,-20 20.0,-20 20.0,0" fill="none" stroke="#6F5EF1" stroke-width="2.5"/></g>
+<polyline points="266,133 312,133" fill="none" stroke="#6F5EF1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="266,145 312,145" fill="none" stroke="#6F5EF1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="#151515" aria-label="L">
+<path transform="translate(79 146) scale(0.024 -0.024)" d="M100 0V700H194V82H550V0Z"/>
+</g>
+<g fill="#151515" aria-label="C">
+<path transform="translate(321 146) scale(0.024 -0.024)" d="M355 -10Q277 -10 210.0 27.0Q143 64 101.5 142.5Q60 221 60 345V365Q60 455 84.0 520.0Q108 585 149.0 627.0Q190 669 243.5 689.5Q297 710 355 710Q412 710 459.5 695.0Q507 680 543.0 652.0Q579 624 601.5 583.0Q624 542 630 490H530Q516 558 471.0 592.0Q426 626 355 626Q306 626 261.0 601.0Q216 576 188.0 518.5Q160 461 160 365V345Q160 269 177.5 217.0Q195 165 224.0 133.5Q253 102 287.5 88.0Q322 74 355 74Q433 74 477.0 112.0Q521 150 530 210H630Q622 152 598.0 110.0Q574 68 537.5 41.5Q501 15 454.5 2.5Q408 -10 355 -10Z"/>
+</g>
+</svg>

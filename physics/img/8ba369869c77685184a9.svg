@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-325 -325 13150 3650" width="540" height="150"><title>&#1069;&#1083;&#1077;&#1082;&#1090;&#1088;&#1086;&#1076;&#1080;&#1085;&#1072;&#1084;&#1080;&#1082;&#1072;. &#1051;&#1080;&#1085;&#1080;&#1103; 11 &#1045;&#1043;&#1069;</title><rect x="-325.0" y="-325.0" width="13150.0" height="3650.0" fill="#FFFFFF"/><defs>
+  <style type="text/css">
+   
+    @font-face { font-family:"Lato Light";font-variant:normal;font-style:normal;font-weight:300;src:url("#FontID0") format(svg)}
+    .str1 {stroke:#151515;stroke-width:75;stroke-miterlimit:22.9256}
+    .str0 {stroke:#151515;stroke-width:75;stroke-miterlimit:22.9256}
+    .fil0 {fill:none}
+    .fil2 {fill:#6F5EF1}
+    .fil1 {fill:#151515}
+    .fnt0 {font-weight:300;font-size:935.26px;font-family:'Lato Light'}
+   
+  </style>
+ </defs>
+ <g id="&#1057;&#1083;&#1086;&#1081;_x0020_1">
+  <circle class="fil0 str0" cx="517.98" cy="1867.63" r="307.85"/>
+  <line class="fil0 str0" x1="177.09" y1="2343.63" x2="876.99" y2="1290.65"/>
+  <g><g fill="#151515" aria-label="R"><path transform="translate(3480.91 829.86) scale(0.9353 -0.9353)" d="M100 0V700H345Q433 700 491.5 672.5Q550 645 580.0 597.5Q610 550 610 490Q610 420 568.5 367.5Q527 315 446 294L630 0H519L352 282H194V0ZM194 362H335Q432 362 474.0 397.5Q516 433 516 490Q516 547 474.0 582.5Q432 618 335 618H194Z"/></g></g><g><g fill="#151515" aria-label="&#8321;"><path transform="translate(4048.62 829.86) scale(0.9353 -0.9353)" d="M129 0V310L25 236V322L135 400H215V0Z"/></g></g><g><g fill="#151515" aria-label="R"><path transform="translate(8455.35 859.04) scale(0.9353 -0.9353)" d="M100 0V700H345Q433 700 491.5 672.5Q550 645 580.0 597.5Q610 550 610 490Q610 420 568.5 367.5Q527 315 446 294L630 0H519L352 282H194V0ZM194 362H335Q432 362 474.0 397.5Q516 433 516 490Q516 547 474.0 582.5Q432 618 335 618H194Z"/></g></g><g><g fill="#151515" aria-label="&#8322;"><path transform="translate(9023.08 859.04) scale(0.9353 -0.9353)" d="M30 0V64L179 192Q217 224 228.0 243.5Q239 263 239 285Q239 305 223.5 319.5Q208 334 180 334Q152 334 136.5 319.5Q121 305 121 285H35Q35 338 73.5 374.0Q112 410 180 410Q248 410 286.5 374.0Q325 338 325 285Q325 259 314.5 236.0Q304 213 282.0 190.5Q260 168 226 141L142 74H330V0Z"/></g></g><line class="fil0 str0" x1="831.29" y1="1840.08" x2="11762.42" y2="1827.5"/>
+  <rect class="fil2 str1" x="2351.16" y="1092.97" width="2997.08" height="1454.79"/>
+  <rect class="fil2 str1" x="7295.23" y="1103.52" width="2997.08" height="1454.79"/>
+  <circle class="fil0 str0" cx="12038.81" cy="1885.59" r="307.85"/>
+  <line class="fil0 str0" x1="11697.92" y1="2361.59" x2="12397.82" y2="1308.61"/>
+ </g>
+</svg>

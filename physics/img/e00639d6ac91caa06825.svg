@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="320" viewBox="0 0 560 320">
+<title>&#1044;&#1074;&#1077; &#1087;&#1072;&#1088;&#1072;&#1083;&#1083;&#1077;&#1083;&#1100;&#1085;&#1099;&#1077; &#1084;&#1077;&#1090;&#1072;&#1083;&#1083;&#1080;&#1095;&#1077;&#1089;&#1082;&#1080;&#1077; &#1087;&#1083;&#1072;&#1089;&#1090;&#1080;&#1085;&#1099;</title>
+<rect width="560" height="320" fill="#FFFFFF"/>
+<polyline points="106,86 106,220" fill="none" stroke="#6F5EF1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="106,55 106,80" fill="none" stroke="#7A7A7A" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="215,86 215,220" fill="none" stroke="#6F5EF1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="215,55 215,80" fill="none" stroke="#7A7A7A" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="106,68 215,68" fill="none" stroke="#151515" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="215,68 205,63.4 205,72.6" fill="#151515" stroke="none" stroke-width="0"/>
+<polygon points="106,68 114,71.68 114,64.32" fill="#151515" stroke="none" stroke-width="0"/>
+<g fill="#151515" aria-label="d">
+<path transform="translate(155.2725 56) scale(0.017 -0.017)" d="M265 -10Q200 -10 150.0 20.0Q100 50 72.5 110.0Q45 170 45 260V280Q45 364 73.5 422.0Q102 480 151.5 510.0Q201 540 265 540Q329 540 376.5 512.0Q424 484 447 435V700H535V0H453V100Q433 51 383.0 20.5Q333 -10 265 -10ZM285 68Q333 68 369.5 88.5Q406 109 426.5 145.5Q447 182 447 230V310Q447 353 426.5 387.5Q406 422 369.5 442.0Q333 462 285 462Q221 462 177.0 414.5Q133 367 133 280V260Q133 166 177.0 117.0Q221 68 285 68Z"/>
+</g>
+<polyline points="106,155 67,155 67,259 145.5,259" fill="none" stroke="#151515" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="215,155 254,155 254,259 175.5,259" fill="none" stroke="#151515" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="145.5" cy="259" r="4" fill="white" stroke="#151515" stroke-width="2.3"/>
+<g fill="#151515" aria-label="&#8722;">
+<path transform="translate(140.275 242) scale(0.019 -0.019)" d="M50 319V401H500V319Z"/>
+</g>
+<circle cx="175.5" cy="259" r="4" fill="white" stroke="#151515" stroke-width="2.3"/>
+<g fill="#151515" aria-label="+">
+<path transform="translate(170.275 242) scale(0.019 -0.019)" d="M231 135V319H50V401H231V585H319V401H500V319H319V135Z"/>
+</g>
+<g fill="#7A7A7A" aria-label="&#1056;&#1080;&#1089;. 1">
+<path transform="translate(137.74 297) scale(0.016 -0.016)" d="M100 0V700H340Q433 700 492.5 672.5Q552 645 581.0 596.5Q610 548 610 485Q610 423 581.0 374.0Q552 325 492.5 297.5Q433 270 340 270H194V0ZM194 352H335Q435 352 475.5 388.0Q516 424 516 485Q516 546 475.5 582.0Q435 618 335 618H194Z"/>
+<path transform="translate(148.22 297) scale(0.016 -0.016)" d="M80 0V530H168V130L442 530H530V0H442V400L168 0Z"/>
+<path transform="translate(157.98 297) scale(0.016 -0.016)" d="M285 -10Q217 -10 162.5 19.5Q108 49 76.5 109.0Q45 169 45 260V280Q45 366 79.0 424.0Q113 482 168.0 511.0Q223 540 285 540Q348 540 393.5 517.5Q439 495 467.0 456.5Q495 418 505 370H415Q399 408 370.5 434.0Q342 460 285 460Q246 460 212.0 441.5Q178 423 156.5 383.5Q135 344 135 280V260Q135 192 156.5 150.0Q178 108 212.0 89.0Q246 70 285 70Q334 70 367.5 94.0Q401 118 415 160H505Q493 108 462.0 69.5Q431 31 386.0 10.5Q341 -10 285 -10Z"/>
+<path transform="translate(166.7 297) scale(0.016 -0.016)" d="M150 -10Q131 -10 115.0 -0.5Q99 9 89.5 25.0Q80 41 80 60Q80 90 100.5 110.0Q121 130 150 130Q179 130 199.5 110.0Q220 90 220 60Q220 41 210.5 25.0Q201 9 185.5 -0.5Q170 -10 150 -10Z"/>
+<path transform="translate(175.5 297) scale(0.016 -0.016)" d="M55 0V82H222V597L55 478V580L224 700H318V82H455V0Z"/>
+</g>
+<polyline points="340,86 340,220" fill="none" stroke="#6F5EF1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="340,55 340,80" fill="none" stroke="#7A7A7A" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="449,86 449,220" fill="none" stroke="#6F5EF1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="449,55 449,80" fill="none" stroke="#7A7A7A" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="340,68 449,68" fill="none" stroke="#151515" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="449,68 439,63.4 439,72.6" fill="#151515" stroke="none" stroke-width="0"/>
+<polygon points="340,68 348,71.68 348,64.32" fill="#151515" stroke="none" stroke-width="0"/>
+<g fill="#151515" aria-label="d">
+<path transform="translate(389.2725 56) scale(0.017 -0.017)" d="M265 -10Q200 -10 150.0 20.0Q100 50 72.5 110.0Q45 170 45 260V280Q45 364 73.5 422.0Q102 480 151.5 510.0Q201 540 265 540Q329 540 376.5 512.0Q424 484 447 435V700H535V0H453V100Q433 51 383.0 20.5Q333 -10 265 -10ZM285 68Q333 68 369.5 88.5Q406 109 426.5 145.5Q447 182 447 230V310Q447 353 426.5 387.5Q406 422 369.5 442.0Q333 462 285 462Q221 462 177.0 414.5Q133 367 133 280V260Q133 166 177.0 117.0Q221 68 285 68Z"/>
+</g>
+<circle cx="386.87" cy="186" r="3.8" fill="#6F5EF1"/>
+<g fill="#151515" aria-label="A">
+<path transform="translate(389.17 175) scale(0.02 -0.02)" d="M20 0 288 700H382L650 0H548L481 174H185L118 0ZM216 256H450L333 580Z"/>
+</g>
+<circle cx="371.61" cy="127" r="3.8" fill="#6F5EF1"/>
+<g fill="#151515" aria-label="B">
+<path transform="translate(373.91 116) scale(0.02 -0.02)" d="M100 0V700H350Q475 700 532.5 647.5Q590 595 590 513Q590 459 560.0 420.5Q530 382 486 365Q548 351 584.0 308.5Q620 266 620 198Q620 141 595.0 96.5Q570 52 515.0 26.0Q460 0 370 0ZM194 82H370Q460 82 493.0 114.5Q526 147 526 201Q526 256 493.0 288.5Q460 321 369 321H194ZM194 399H350Q434 399 465.0 430.0Q496 461 496 509Q496 558 465.0 588.0Q434 618 350 618H194Z"/>
+</g>
+<circle cx="423.93" cy="151" r="3.8" fill="#6F5EF1"/>
+<g fill="#151515" aria-label="C">
+<path transform="translate(426.13 140) scale(0.02 -0.02)" d="M355 -10Q277 -10 210.0 27.0Q143 64 101.5 142.5Q60 221 60 345V365Q60 455 84.0 520.0Q108 585 149.0 627.0Q190 669 243.5 689.5Q297 710 355 710Q412 710 459.5 695.0Q507 680 543.0 652.0Q579 624 601.5 583.0Q624 542 630 490H530Q516 558 471.0 592.0Q426 626 355 626Q306 626 261.0 601.0Q216 576 188.0 518.5Q160 461 160 365V345Q160 269 177.5 217.0Q195 165 224.0 133.5Q253 102 287.5 88.0Q322 74 355 74Q433 74 477.0 112.0Q521 150 530 210H630Q622 152 598.0 110.0Q574 68 537.5 41.5Q501 15 454.5 2.5Q408 -10 355 -10Z"/>
+</g>
+<g fill="#7A7A7A" aria-label="&#1056;&#1080;&#1089;. 2">
+<path transform="translate(370.98 297) scale(0.016 -0.016)" d="M100 0V700H340Q433 700 492.5 672.5Q552 645 581.0 596.5Q610 548 610 485Q610 423 581.0 374.0Q552 325 492.5 297.5Q433 270 340 270H194V0ZM194 352H335Q435 352 475.5 388.0Q516 424 516 485Q516 546 475.5 582.0Q435 618 335 618H194Z"/>
+<path transform="translate(381.46 297) scale(0.016 -0.016)" d="M80 0V530H168V130L442 530H530V0H442V400L168 0Z"/>
+<path transform="translate(391.22 297) scale(0.016 -0.016)" d="M285 -10Q217 -10 162.5 19.5Q108 49 76.5 109.0Q45 169 45 260V280Q45 366 79.0 424.0Q113 482 168.0 511.0Q223 540 285 540Q348 540 393.5 517.5Q439 495 467.0 456.5Q495 418 505 370H415Q399 408 370.5 434.0Q342 460 285 460Q246 460 212.0 441.5Q178 423 156.5 383.5Q135 344 135 280V260Q135 192 156.5 150.0Q178 108 212.0 89.0Q246 70 285 70Q334 70 367.5 94.0Q401 118 415 160H505Q493 108 462.0 69.5Q431 31 386.0 10.5Q341 -10 285 -10Z"/>
+<path transform="translate(399.94 297) scale(0.016 -0.016)" d="M150 -10Q131 -10 115.0 -0.5Q99 9 89.5 25.0Q80 41 80 60Q80 90 100.5 110.0Q121 130 150 130Q179 130 199.5 110.0Q220 90 220 60Q220 41 210.5 25.0Q201 9 185.5 -0.5Q170 -10 150 -10Z"/>
+<path transform="translate(408.74 297) scale(0.016 -0.016)" d="M40 0V77L320 320Q363 356 386.0 383.5Q409 411 417.5 436.0Q426 461 426 490Q426 549 391.0 587.5Q356 626 295 626Q222 626 183.0 586.5Q144 547 144 475H50Q50 544 80.5 597.0Q111 650 166.5 680.0Q222 710 295 710Q366 710 416.5 681.5Q467 653 493.5 603.5Q520 554 520 490Q520 442 501.0 402.5Q482 363 448.5 328.0Q415 293 371 255L162 82H530V0Z"/>
+</g>
+</svg>

@@ -1,6 +1,7 @@
 
 'use strict';
-const $=s=>document.querySelector(s),dlg=$('dialog'),storeKey='profil2027.1',examUrl='https://100points.ru/bank/ege/math/',courseUrl='https://lk.100points.ru/student/',pdfUrl='https://storage.yandexcloud.net/topschool.backet/public/content_file/';
+const physics=document.body.classList.contains('physicsSite'),firstPart=physics?20:12,subject=physics?'physics':'math';
+const $=s=>document.querySelector(s),dlg=$('dialog'),storeKey=physics?'physics2027.1':'profil2027.1',examUrl='https://100points.ru/bank/ege/'+subject+'/',courseUrl='https://lk.100points.ru/student/',pdfUrl='https://storage.yandexcloud.net/topschool.backet/public/content_file/';
 const icons={
 circle:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0',sort:'M5 5h14M5 12h10M5 19h6',
 grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
@@ -19,8 +20,8 @@ esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('
 btn=(a,t,c='outline',i='',label='')=>`<button class="${c}" data-do="${a}" ${label?'aria-label="'+esc(label)+'" title="'+esc(label)+'"':''}>${i?ic(i):''}${t}</button>`,
 link=(u,t,c='link')=>`<a class="${c}" target="_blank" rel="noopener noreferrer" href="${esc(u)}">${esc(t)}</a>`,
 sel=(id,values,label)=>`<label class="select">${ic('sliders')}<select id="${id}" aria-label="${label}">${values.map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join('')}</select>${ic('down')}</label>`;
-const titles=['','Планиметрия','Векторы','Стереометрия','Начала теории вероятностей','Вероятности сложных событий','Простейшие уравнения','Вычисления и преобразования','Производная функции и её график','Задачи с прикладным содержанием','Текстовые задачи','Графики функций','Исследование функции с помощью производной','Уравнения','Стереометрическая задача','Неравенства','Финансовая математика','Планиметрическая задача','Задача с параметром','Числа и их свойства'];
-const cats=['Все разделы','Геометрия','Алгебра','Вероятность','Функции','Задачи'],cat=[0,1,1,1,3,3,2,2,4,5,5,4,4,2,1,2,5,1,2,2],ns=titles.map((_,i)=>i).slice(1),sections=[['all','Задания','grid'],['hw','Домашки','book'],['games','Игры','game'],['saved','Избранное','save'],['wrong','Ошибки','again']];
+const titles=physics?physicsTopics.titles:['','Планиметрия','Векторы','Стереометрия','Начала теории вероятностей','Вероятности сложных событий','Простейшие уравнения','Вычисления и преобразования','Производная функции и её график','Задачи с прикладным содержанием','Текстовые задачи','Графики функций','Исследование функции с помощью производной','Уравнения','Стереометрическая задача','Неравенства','Финансовая математика','Планиметрическая задача','Задача с параметром','Числа и их свойства'];
+const cats=physics?physicsTopics.cats:['Все разделы','Геометрия','Алгебра','Вероятность','Функции','Задачи'],cat=physics?physicsTopics.cat:[0,1,1,1,3,3,2,2,4,5,5,4,4,2,1,2,5,1,2,2],ns=titles.map((_,i)=>i).slice(1),sections=[['all','Задания','grid'],['hw','Домашки','book'],['games','Игры','game'],['saved','Избранное','save'],['wrong','Ошибки','again']];
 let db=[],ids=new Map(),byN=[],tab='all',filter='',query='',timer,quiz,topicList=[],sheet=[],toastTimer;
 let state={done:[],wrong:[],fav:[],pinned:[],hw:[],attempts:0,correct:0,days:[],papers:[],records:{},dark:false};
 try{Object.assign(state,JSON.parse(localStorage.getItem(storeKey))||{})}catch{}
@@ -43,7 +44,7 @@ function streak(){let s=0,i=state.days.includes(date())?0:1;while(state.days.inc
 const plural=(n,forms)=>n+' '+forms[n%100>=11&&n%100<=14?2:n%10==1?0:n%10>1&&n%10<5?1:2];
 const badge=n=>`<span class="num g${cat[n]}">Задание ${n}</span>`;
 const favBtn=(n,item=false)=>{let active=(item?state.pinned:state.fav).includes(n);return btn((item?'pin:':'fav:')+n,'','round star right'+(active?' on':''),'save',active?'Убрать из избранного':'Добавить в избранное')};
-const source=t=>link(examUrl+'task-'+t[0]+'/','№ '+t[0]+' · 100балльный репетитор');
+const source=t=>(t[8]?link(t[8],'Видеоразбор','rutube')+' ':'')+link(examUrl+'task-'+t[0]+'/','№ '+t[0]+' · 100балльный репетитор');
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function update(){
  document.documentElement.classList.toggle('dark',state.dark);
@@ -51,13 +52,13 @@ function update(){
  let n=state.done.length;
  $('#progress').innerHTML=`<span class="ring" style="--p:${100*n/(db.length||1)}%"></span><span>Прогресс<b>${n.toLocaleString('ru')} / ${db.length.toLocaleString('ru')}</b></span>`;
  showStudyWeek(d=>state.days.includes(d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()));
- $('#hint-timer').textContent=state.draft?'Продолжить · '+(state.draft.pos+1)+' из '+state.draft.list.length:'19 заданий';
+ $('#hint-timer').textContent=state.draft?'Продолжить · '+(state.draft.pos+1)+' из '+state.draft.list.length:plural(examSets.length,['вариант','варианта','вариантов']);
  const series=streak(),label=plural(series,['день','дня','дней'])+' подряд';
  $('#days').dataset.streak=series;
  $('#days').innerHTML=ic('fire')+'<span>'+label+'</span>';
  $('#days').setAttribute('aria-label',label+'. Открыть прогресс');
  $('#days').title='Дни занятий подряд';
- $('#year').innerHTML=ic('cap')+'ЕГЭ 2027';$('#meta').textContent='19 тем · '+db.length.toLocaleString('ru')+' задания';
+ $('#year').innerHTML=ic('cap')+'ЕГЭ 2027';$('#meta').textContent=ns.length+' тем · '+plural(db.length,['задание','задания','заданий']).replace(/^\d+/,db.length.toLocaleString('ru'));
  $('#begin').innerHTML=ic('play')+(state.practice?'Продолжить':'Начать тренировку');
  $('#drafts').innerHTML=state.practice?btn('drafts','Мои тренировки · '+drafts().length,'outline'):'';
  if(state.practice)$('#meta').textContent=state.practice.name+' · '+(state.practice.pos+1)+' из '+state.practice.list.length;
@@ -199,6 +200,7 @@ function choiceButtons(t,answered){
  if(!answered && quiz.choicePos!==quiz.pos){
   const opts=new Set([t[4]]);
   for(const x of shuffle(byN[t[1]])){
+   if(!Number.isFinite(checkNumber(x[4])))continue;
    if([...opts].every(y=>checkNumber(y)!==checkNumber(x[4])))opts.add(x[4]);
    if(opts.size===4)break
   }
@@ -320,7 +322,7 @@ function render(){
  ${lib?'</div><div class="tools libfilters">':'<div class="layoutChoice"></div>'}
  <label class="field">${ic('search')}<input type="search" id="search" aria-label="Поиск" autocomplete="off" placeholder="${lib?'Номер урока или тема':tab==='saved'?'Тема, урок или ID':'Номер, тема или ID'}" value="${esc(query)}"></label>
  ${sel('filter',choices,lib?'Номер задания':'Раздел')}
- ${lib?sel('block',[['','Все блоки'],['1','Блок 1'],['2','Блок 2'],['3','Блок 3'],['4','Блок 4'],['5','Планиметрия']],'Блок курса')+btn('sort',sort==='new'?'Сначала новые':'Сначала старые','outline sorter','sort'):''}</div>
+ ${lib?sel('block',[['','Все блоки'],['1','Блок 1'],['2','Блок 2'],['3','Блок 3'],['4','Блок 4'],['5',physics?'Клуб 110':'Планиметрия']],'Блок курса')+btn('sort',sort==='new'?'Сначала новые':'Сначала старые','outline sorter','sort'):''}</div>
  <div class="strips"><div id="chips" class="tags">${groups.map(([v,name])=>chip('group',v,name,group)).join('')}</div>
  <button id="resetSearch" data-do="reset" class="link" hidden>Сбросить</button></div>
  <div id="extra"></div><div id="${lib?'library':'grid'}" class="${lib?'list':''}"></div><div id="tails"></div>`;
@@ -334,6 +336,7 @@ function render(){
 }
 const normalize=s=>s.toLowerCase().replaceAll('ё','е').replace(/\s+/g,' ').trim();
 function displayTitle(l){
+ if(physics)return l.name;
  return l.no&&l.topics.length?l.name.replace(/\s*\(?№\s*\d+(?:(?:,|\sи)\s*№?\d+)*\)?\s*$/,''):l.name
 }
 function lessonMatches(l,q){
@@ -343,40 +346,45 @@ function lessonMatches(l,q){
  const hay=normalize(l.name+' '+l.topics.map(n=>titles[n]).join(' '));
  return q.split(' ').every(word=>hay.includes(word))
 }
+const fileMatches=(k,v)=>v==='all'||k===v||(v==='other'&&!['ДЗ','Класс','Конспект'].includes(k));
 function lessonResults(q){
- const list=lessons.filter(l=>(tab==='pdf'?l.files.length:tab==='hw'?l.hw||l.files.some(f=>f[0]==='ДЗ'):true)&&(!block||l.block===+block)&&(!filter||l.topics.includes(+filter))&&lessonMatches(l,q));
+ const list=lessons.filter(l=>(!physics||tab!=='videos'||l.clip)&&(tab==='pdf'?l.files.length:tab==='hw'?l.hw||l.files.some(f=>f[0]==='ДЗ'):true)&&(!block||l.block===+block)&&(!filter||l.topics.includes(+filter))&&lessonMatches(l,q));
  const watched=state.watched,hw=state.hw;
  let variants=tab==='hw'?[['all','Все'],['todo','Осталось'],['done','Готово']]:tab==='videos'?[['all','Все'],['short','Короткие'],['geo','Планиметрия'],['todo','Не смотрел'],['done','Просмотрено']]:[['all','Все'],['ДЗ','Домашки'],['Класс','Класс'],['Задачи','Задачи']];
- const matches=(l,v)=>v==='all'||(v==='short'?l.clip&&!l.geo:v==='geo'?l.geo:['todo','done'].includes(v)?(tab==='hw'||l.clip)&&(tab==='hw'?hw:watched).includes(l.id)===(v==='done'):l.files.some(x=>x[0]===v));
+ if(physics&&tab==='videos')variants=[['all','Все'],['main','Эбонит'],['club','Клуб 110'],['todo','Не смотрел'],['done','Просмотрено']];
+ if(physics&&tab==='pdf')variants=[['all','Все'],['Конспект','Конспекты'],['ДЗ','Домашки'],['Класс','Класс'],['other','Другие']];
+ const matches=(l,v)=>v==='all'||(v==='main'&&l.course===3085)||(v==='club'&&l.course===3848)||(v==='short'?l.clip&&!l.geo:v==='geo'?l.geo:['todo','done'].includes(v)?(tab==='hw'||l.clip)&&(tab==='hw'?hw:watched).includes(l.id)===(v==='done'):l.files.some(x=>fileMatches(x[0],v)));
  $('#chips').innerHTML=variants.map(([v,label])=>chip('view',v,label+' <span>'+list.filter(l=>matches(l,v)).length+'</span>',view)).join('');
  const rows=list.filter(l=>matches(l,view));if(sort==='old')rows.reverse();
- $('#count').textContent=tab==='pdf'?rows.reduce((a,l)=>a+l.files.filter(f=>view==='all'||f[0]===view).length,0):rows.length;
+ $('#count').textContent=tab==='pdf'?rows.reduce((a,l)=>a+l.files.filter(f=>fileMatches(f[0],view)).length,0):rows.length;
  const recent=rows.find(l=>l.clip&&l.id===state.recent);
  if(tab==='videos'&&recent&&!q&&!filter&&!block&&view==='all')$('#extra').innerHTML=`<div class="resumeRow"><div><small>Последнее открытое видео</small><b>${esc(displayTitle(recent))}</b></div>${clipLink(recent,'Открыть снова')}</div>`;
- $('#library').innerHTML=rows.map(lessonRow).join('')||empty();
- if(!q&&!filter&&!block)$('#tails').innerHTML=`<div class="courseLinks">${link(courseUrl+'courses/3082','Легион с Ильичом')} ${link(courseUrl+'courses/2175','Теория планиметрии')}</div>`;
+ const reviews=physics&&tab==='videos'&&filter&&!q&&!block&&view==='all'?byN[+filter]?.filter(t=>t[8]).length:0;
+ if(reviews)$('#extra').innerHTML=btn('clips:'+filter,'Видеоразборы из банка · '+reviews,'soft','video');
+ $('#library').innerHTML=rows.map(lessonRow).join('')||(reviews?'<p class="muted">По этому номеру пока доступны только видеоразборы задач.</p>':empty());
+ if(!q&&!filter&&!block)$('#tails').innerHTML=`<div class="courseLinks">${physics?link(courseUrl+'courses/3085','Физика с Эбонитом')+' '+link(courseUrl+'courses/3848','Клуб 110'):link(courseUrl+'courses/3082','Легион с Ильичом')+' '+link(courseUrl+'courses/2175','Теория планиметрии')}</div>`;
 }
 function results(){
  const q=normalize(query).replace(/^№\s*/,''),extra=$('#extra');extra.innerHTML='';$('#tails').innerHTML='';
  $('#resetSearch').hidden=!(filter||q||view!=='all'||block||group);
  if($('#library'))return lessonResults(q);
- const match=n=>(!filter||cat[n]===+filter)&&(group==='one'?n<=12:group==='two'?n>12:true);
+ const match=n=>(!filter||cat[n]===+filter)&&(group==='one'?n<=firstPart:group==='two'?n>firstPart:true);
  let pinned=(tab==='saved'&&(!group||group==='items')?state.pinned:tab==='wrong'?state.wrong:[]).map(id=>ids.get(id)).filter(t=>t&&match(t[1])&&(!q||normalize(t[2]+' '+titles[t[1]]).includes(q)||[t[0],t[1]].includes(+q)));
  const nums=ns.filter(n=>match(n)&&(tab==='all'||(tab==='saved'?(!group||group==='topics')&&state.fav.includes(n):pinned.some(t=>t[1]===n)))&&(!q||String(n)===q.replace(/^задание\s*/,'')||!/^\d+$/.test(q)&&(normalize(titles[n]).includes(q)||byN[n].some(t=>normalize(t[2]).includes(q)))));
  const saved=tab==='saved'&&(!group||group==='lessons')?lessons.filter(l=>state.bookmarks.includes(l.id)&&(!filter||l.topics.some(match))&&lessonMatches(l,q)):[];
  const exact=ids.get(+q.replace(/^id\s*/,''));
- if(tab==='all'&&exact&&match(exact[1])&&(+q>19||/^id/.test(q)))pinned=[exact];
+ if(tab==='all'&&exact&&match(exact[1])&&(+q>ns.length||/^id/.test(q)))pinned=[exact];
  $('#count').textContent=tab==='wrong'?pinned.length:nums.length+pinned.length+saved.length;
  const done=new Set(state.done);
  if(pinned.length){
    topicList=pinned;
    extra.innerHTML=`<div class="taskList">${pinned.length>1?btn('review',tab==='wrong'?'Повторить ошибки':'Решать подборку','primary','play'):''}${pinned.map(t=>btn('single:'+t[0],'<b>№ '+t[1]+'</b> '+esc(t[2])+' <small>ID '+t[0]+'</small>','taskLink')).join('')}</div>`
  }
- const matches=tab==='all'&&q&&!filter&&!group&&!exact&&(!/^\d+$/.test(q)||+q>19)?lessons.filter(l=>l.clip&&lessonMatches(l,q)):[];
+ const matches=tab==='all'&&q&&!filter&&!group&&!exact&&(!/^\d+$/.test(q)||+q>ns.length)?lessons.filter(l=>l.clip&&lessonMatches(l,q)):[];
  if(matches.length)extra.innerHTML+=`<div class="tags matchVideo">${btn('matched',plural(matches.length,['видеоурок','видеоурока','видеоуроков'])+' по запросу «'+esc(query)+'»','soft','video')}</div>`;
  $('#grid').innerHTML=nums.map(n=>{
  const total=byN[n].length,k=byN[n].filter(t=>done.has(t[0])).length,wrong=state.wrong.filter(id=>ids.get(id)?.[1]===n).length;
- const clips=lessons.filter(l=>l.clip&&l.topics.includes(n)).length;
+ const clips=lessons.filter(l=>l.clip&&l.topics.includes(n)).length+(physics?byN[n].filter(t=>t[8]).length:0);
  return `<article><div class="row">${badge(n)}<small class="${wrong?'bad':k===total?'ok':''}" ${k&&tab!=='wrong'?'style="--solved:'+100*k/total+'%"':''}>${tab==='wrong'?plural(wrong,['ошибка','ошибки','ошибок']):k+' / '+total}</small>${favBtn(n)}</div>
  <h3>${btn('theory:'+n,titles[n],'')}</h3>
  <div class="actions">${btn('theory:'+n,'Теория','outline','book')}${btn((tab==='wrong'?'retry:':'choose:')+n,'Решать','soft','pen')}</div>
@@ -389,14 +397,15 @@ function empty(){
  return `<div class="empty"><h3>${constrained?'Ничего не найдено':tab==='wrong'?'Ошибок пока нет':'Пока здесь пусто'}</h3><p>${constrained?'Попробуй другую тему или убери фильтры.':tab==='wrong'?'После неверного ответа задание появится здесь.':'Нажми на закладку у темы, задачи или урока, чтобы сохранить их здесь.'}</p>${btn(constrained?'reset':'home',constrained?'Сбросить фильтры':'К заданиям','soft')}</div>`
 }
 function clipLink(l,title){
+ if(physics)return l.clips.map((url,i)=>'<a class="rutube" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'" data-clip="'+l.id+'">'+ic('play')+esc(title&&l.clips.length===1?title:l.clipNames[i])+'</a>').join('');
  return `<a class="rutube" target="_blank" rel="noopener noreferrer" href="${esc(l.clip)}" data-clip="${l.id}" aria-label="${esc('Rutube · '+l.name)}">${ic('play')}${title||(l.geo?'Rutube':'Rutube · Короткая версия')}</a>`
 }
 function lessonRow(l){
- const hw=tab==='hw',mark=hw?state.hw.includes(l.id):state.watched.includes(l.id),saved=state.bookmarks.includes(l.id),video=l.clip?clipLink(l):l.no?'<small>Короткой записи пока нет</small>':'';
+ const hw=tab==='hw',mark=hw?state.hw.includes(l.id):state.watched.includes(l.id),saved=state.bookmarks.includes(l.id),video=l.clip?clipLink(l):physics?'':l.no?'<small>Короткой записи пока нет</small>':'';
  const check=hw||tab==='videos'&&l.clip?btn('complete:'+l.id,mark?(hw?'Готово':'Просмотрено'):(hw?'Выполнено':'Просмотрено'),'completion '+(mark?'checked':''),mark?'check':'circle',mark?'Снять отметку':hw?'Отметить домашку выполненной':'Отметить видео просмотренным'):'';
- const files=l.files.filter(([k])=>tab!=='pdf'||view==='all'||view===k).sort(([a],[b])=>hw?Number(b==='ДЗ')-Number(a==='ДЗ'):0);
- return `<div class="lesson" id="lesson-${l.id}"><div class="lessonhead"><div><small>${l.geo?'Теория планиметрии':'Блок '+l.block} ${l.topics.length?'· В банке '+l.topics.map(n=>'№ '+n).join(', '):''}</small><h3>${esc(displayTitle(l))}</h3></div><div class="row">${check}${btn('bookmark:'+l.id,'','round star'+(saved?' on':''),'save',saved?'Убрать урок из избранного':'Сохранить урок')}</div></div>
- <div class="tags">${video}${files.map(([k,f])=>link(pdfUrl+f,k+' PDF',hw&&k==='ДЗ'?'soft':'outline')).join('')}${link(courseUrl+'lesson/'+l.id,'В школе','schoolLink')}</div></div>`
+ const files=l.files.filter(([k])=>tab!=='pdf'||fileMatches(k,view)).sort(([a],[b])=>hw?Number(b==='ДЗ')-Number(a==='ДЗ'):0);
+ return `<div class="lesson" id="lesson-${l.id}"><div class="lessonhead"><div><small>${l.course===3848?'Клуб 110':l.geo?'Теория планиметрии':'Блок '+l.block} ${l.topics.length?'· В банке '+l.topics.map(n=>'№ '+n).join(', '):''}</small><h3>${esc(displayTitle(l))}</h3>${l.note?'<small>'+esc(l.note)+'</small>':''}</div><div class="row">${check}${btn('bookmark:'+l.id,'','round star'+(saved?' on':''),'save',saved?'Убрать урок из избранного':'Сохранить урок')}</div></div>
+ <div class="tags">${video}${files.map(([k,f,label])=>link(pdfUrl+f,(label||k)+' · PDF',hw&&k==='ДЗ'?'soft':'outline')).join('')}${link(courseUrl+'lesson/'+l.id,'В школе','schoolLink')}</div></div>`
 }
 
 function modal(title,html){
@@ -419,9 +428,17 @@ function math(s){
 }
 
 
+function physicsVideos(n){
+ const tasks=byN[n].filter(t=>t[8]),courses=lessons.filter(l=>l.clip&&l.topics.includes(n));
+ modal('Видео · № '+n,`<h3>${esc(titles[n])}</h3>
+ ${courses.length?btn('videoCourse:'+n,'Уроки курса · '+courses.length,'soft','video'):''}
+ <h3>Разборы заданий · ${tasks.length}</h3>
+ <div class="list">${tasks.map(t=>`<div class="lesson"><div><small>ID ${t[0]}</small><h3>${esc(t[2])}</h3></div>
+ <div class="tags">${link(t[8],'Смотреть разбор','rutube')}${btn('single:'+t[0],'Решить','outline','pen')}</div></div>`).join('')}</div>`)
+}
 function theory(n){
  const ls=lessons.filter(l=>l.topics.includes(n)),t=byN[n].find(t=>t[5]&&t[5].length>140&&!t[5].startsWith('<p>Ответ'))||byN[n].find(t=>t[5]);
- modal('№ '+n+' · '+titles[n],`<div class="tags">${btn('choose:'+n,'Решать','primary','pen') }${btn('sheet:'+n,'Материалы PDF','outline','file')}</div><div><h3>Главное по теме</h3><div class="math">${math(guides[n])}</div></div><div class="note"><b>Пример с разбором</b><div class="math">${math(t[3])}</div><details><summary>Показать решение</summary><div class="math">${math(t[5])}</div>${source(t)}</details></div><h3>Учебник «100балльного репетитора»</h3><div class="list">${reading[n-1].map(([u,title])=>link('https://100points.ru/wiki/math/'+u+'/',title,'resource')).join('')}</div>${ls.length?'<h3>Занятия с Ильичом</h3>'+ls.map(lessonRow).join(''):''}`)
+ modal('№ '+n+' · '+titles[n],`<div class="tags">${btn('choose:'+n,'Решать','primary','pen') }${btn('sheet:'+n,'Материалы PDF','outline','file')}</div><div><h3>Главное по теме</h3><div class="math">${math(guides[n])}</div></div><div class="note"><b>Пример с разбором</b><div class="math">${math(t[3])}</div><details><summary>Показать решение</summary><div class="math">${math(t[5])}</div>${source(t)}</details></div><h3>Учебник «100балльного репетитора»</h3><div class="list">${reading[n-1].map(([u,title])=>link('https://100points.ru/wiki/'+subject+'/'+u+'/',title,'resource')).join('')}</div>${ls.length?'<h3>Занятия с '+(physics?'Эбонитом':'Ильичом')+'</h3>'+ls.map(lessonRow).join(''):''}`)
 }
 function choose(n){
  const groups=[...new Set(byN[n].map(t=>t[2]))];
@@ -432,10 +449,10 @@ function pick(arr,k){
  return sorted.slice(0,k)
 }
 const range=(n,k=1)=>pick(byN[n],k);
-function begin(list,name,mode='practice'){
+function begin(list,name,mode='practice',variant=0){
  if(!list.length)return;
  quiz={list:list.map(t=>t[0]),pos:0,name,mode,inputs:{},marks:{},start:Date.now()};
- if(mode==='exam')quiz.end=Date.now()+235*60000;
+ if(mode==='exam'){quiz.variant=variant;quiz.end=Date.now()+235*60000}
  if(mode==='speed')quiz.end=Date.now()+300000;
  persist();showTask()
 }
@@ -451,6 +468,28 @@ function checkNumber(v){
  let s=v.trim().replace(/[−–]/g,'-').replace(',','.').replace(/\s/g,'');
  if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:\/[+-]?(?:\d+(?:\.\d*)?|\.\d+))?$/.test(s))return NaN;
  let [a,b='1']=s.split('/');return +a/+b
+}
+function answerKind(t){
+ if(!physics)return 'number';
+ if(t[1]===19)return 'measure';
+ if(/[а-я]/i.test(t[4]))return 'word';
+ return t[7]===2?'set':t[7]===3?'sequence':'number'
+}
+function answerOK(t,value){
+ const kind=answerKind(t);
+ if(kind==='number'){
+  const v=checkNumber(value);
+  return Number.isFinite(v)&&v===checkNumber(t[4])
+ }
+ const clean=s=>s.toLowerCase().replace(/[\s\u00a0]/g,'').replace(/[–−]/g,'-');
+ function norm(s){
+  s=clean(s);
+  if(kind==='measure')return s.replace(/±|\+\/-/g,'').replace(/\./g,',');
+  if(kind==='word')return s;
+  s=s.replace(/[;,]/g,'');
+  return kind==='set'?[...s].sort().join(''):s
+ }
+ return !!value.trim()&&t[4].split(';').some(s=>norm(s)===norm(value))
 }
 function record(id,yes){
  state.attempts++;if(yes){state.correct++;if(!state.done.includes(id))state.done.push(id);state.wrong=state.wrong.filter(x=>x!==id)}
@@ -479,11 +518,15 @@ function removeDraft(i){
 }
 function showTask(){
  if(isGame())return playTask();
- const {list,pos,marks,mode,inputs,name}=quiz,t=current(),[id,n,title,q,a]=t,exam=mode==='exam',practice=mode==='practice',long=n>12,answered=pos in marks,last=pos+1===list.length;
+ const {list,pos,marks,mode,inputs,name}=quiz,t=current(),[id,n,title,q,a]=t,exam=mode==='exam',practice=mode==='practice',long=n>firstPart,answered=pos in marks,last=pos+1===list.length;
  const left=list.filter((_,j)=>!(j in marks)).length;
  let nav=exam?`<div class="numbers examNav">${list.map((v,j)=>btn('jump:'+j,ids.get(v)[1],(j==pos?'current':inputs[j]?.trim()?'mark':''))).join('')}</div>`:'';
  let entry=long?`<p class="muted">Решай на бумаге или в поле ниже. ${exam?'Проверка после завершения варианта.':'Сравни решение с образцом и оцени себя.'}</p><textarea id="response" aria-label="Решение" placeholder="Решение или ответ">${esc(inputs[pos])}</textarea>`:`<div class="numeric"><label class="field"><input id="response" inputmode="decimal" enterkeyhint="done" aria-label="Ответ" placeholder="Число или дробь" autocomplete="off" value="${esc(inputs[pos])}"></label>${btn('symbol:minus','−','outline','','Сменить знак') }${btn('symbol:frac','/','outline','','Ввести дробь')}</div>`;
 
+ if(!long&&answerKind(t)!=='number'){
+  const kind=answerKind(t),msg={measure:'Показание и погрешность подряд',word:'Ответ словами',set:'Цифры в любом порядке',sequence:'Цифры по порядку'}[kind];
+  entry='<label class="field"><input id="response" autocomplete="off" enterkeyhint="done" inputmode="'+(kind==='word'?'text':kind==='measure'?'decimal':'numeric')+'" aria-label="Ответ" placeholder="'+msg+'" value="'+esc(inputs[pos])+'"></label>'+(kind==='measure'?'<small>Сохрани значащие нули. Например, 5,2 ± 0,1 запиши как 5,20,1.</small>':'')
+ }
  let controls=exam?`<div class="tags answerBtns">${pos?btn('jump:'+(pos-1),'Назад'):''}${!last?btn('jump:'+(pos+1),'Дальше','primary'):''}${btn('confirm','Завершить вариант',last?'primary':'outline')}</div>`:`<div class="tags answerBtns">${btn(long?'reveal':'check',long?'Сверить решение':'Проверить','primary')}${practice&&left>1?btn('skip','Пропустить','outline'):''}${practice?btn('giveup','Не знаю','ghost'):''}</div>`;
  const final=practice?left===0:last;
  let feedback=`<div class="row flex"><b class="${marks[pos]?'ok':'bad'}">${marks[pos]?'Верно!':'Нужно повторить'}</b>${inputs[pos]?'<small class="userAnswer">Твой ответ — '+esc(inputs[pos])+'</small>':''}</div>${solution(t,!marks[pos])}<div class="continue">${btn(final?'finish':'next',final?'Итоги':'Дальше','primary')}</div>`;
@@ -547,8 +590,8 @@ function finish(){
  if(isGame())return gameEnd();
  clearInterval(timer);let {list,marks,inputs,mode,name}=quiz;
  if(mode==='exam'){
-  list.forEach((id,i)=>{let t=ids.get(id);if(t[1]<=12){marks[i]=checkNumber(inputs[i]||'')===checkNumber(t[4]);record(id,marks[i])}});
-  state.draft=null;state.papers.unshift(quiz);state.papers=state.papers.slice(0,15);save();report(0);return
+  list.forEach((id,i)=>{let t=ids.get(id);if(t[1]<=firstPart){marks[i]=answerOK(t,inputs[i]||'');record(id,marks[i])}});
+  state.draft=null;state.papers.unshift(quiz);state.papers=state.papers.slice(0,100);save();update();report(0);return
  }
  if(mode==='practice'){quiz.finished=true;state.practice=state.backlog.shift()||null;}
  let score=Object.values(marks).filter(Boolean).length,total=Object.keys(marks).length,miss=list.filter((id,i)=>marks[i]===false);
@@ -557,40 +600,70 @@ function finish(){
 }
 function report(j){
  let p=state.papers[j];let valid=Object.values(p.marks).filter(Boolean).length,count=Object.keys(p.marks).length;
- modal('Разбор варианта',`<div class="note"><h2>Верно ${valid} из ${p.list.length}</h2><p>Проверено ${count} из ${p.list.length}. ${count<p.list.length?'Раскрой задания второй части и оцени решение по образцу.':''}</p></div>${p.list.map((id,i)=>{
+ modal('Разбор · '+esc(p.name),`<div class="note"><h2>Верно ${valid} из ${p.list.length}</h2><p>Проверено ${count} из ${p.list.length}. ${count<p.list.length?'Раскрой задания второй части и оцени решение по образцу.':''}</p></div>${p.list.map((id,i)=>{
  let t=ids.get(id),done=i in p.marks;return `<details id="item${i}"><summary class="${done?p.marks[i]?'ok':'bad':''}">№ ${t[1]} · ${titles[t[1]]} · ${done?p.marks[i]?'Верно':'Ошибка':'Самопроверка'}</summary><div class="stack"><div class="math">${math(t[3])}</div><div class="note">Твой ответ — ${esc(p.inputs[i]||'не записан')}</div>${solution(t,true)}${done?'':`<div class="tags">${btn('grade:'+j+':'+i+':1','Решено верно','soft') }${btn('grade:'+j+':'+i+':0','Нужно повторить')}</div>`}</div></details>`
  }).join('')}${btn('close','Готово','primary')}`)
 }
+function examMenu(){
+ const draft=state.draft;
+ const list=school=>examSets.map((set,j)=>{
+  if(!!set.school!==school)return '';
+  const previous=state.papers.find(p=>p.variant===j+1),active=draft?.variant===j+1;
+  const status=active?'Начат':previous?Object.values(previous.marks).filter(Boolean).length+' из '+ns.length:'';
+  return btn('paper:'+(j+1),'<b>№ '+(j+1)+'</b>'+(status?'<small>'+status+'</small>':''),'examTile'+(active?' live':previous?' solved':''))
+ }).join('');
+ const school=list(true),own=list(false);
+ modal('Пробники',`<p>${ns.length} заданий · 3 ч 55 мин. Первые ${firstPart} проверяются автоматически, остальные — по образцу.</p>
+ ${draft?btn('continueExam','Продолжить · '+esc(draft.name)+' · '+(draft.pos+1)+' из '+draft.list.length,'primary','play'):''}
+ <div class="tags">${btn('paper:0','Случайный вариант','soft','again')}${btn('build','Свой вариант','outline','pen')}</div>
+ ${school?'<h3>Варианты «100балльного репетитора»</h3><div class="examTiles">'+school+'</div>':''}
+ <h3>Тренировочные варианты</h3><small>Собраны из банка заданий. У каждого номера постоянный состав.</small>
+ <div class="examTiles">${own}</div>`)
+}
+function paperMenu(n){
+ const set=examSets[n-1],name=n?'Пробник № '+n:'Случайный вариант';
+ const previous=n?state.papers.findIndex(p=>p.variant===n):-1;
+ const active=state.draft&&n&&state.draft.variant===n;
+ modal(name,`<p>${set?.school?'Вариант школы':n?'Тренировочный вариант':'Новая подборка из банка'} · ${ns.length} заданий · 3 ч 55 мин</p>
+ ${previous>=0?btn('report:'+previous,'Последний разбор · верно '+Object.values(state.papers[previous].marks).filter(Boolean).length+' из '+ns.length,'soft','book'):''}
+ ${active?btn('continueExam','Продолжить решение','primary','play'):(state.draft?'<div class="note">Если начнёшь, текущий черновик «'+esc(state.draft.name)+'» будет заменён.</div>':'')+btn('startSet:'+n,state.draft?'Заменить черновик и начать':previous>=0?'Решить заново':'Начать пробник','primary','play')}
+ <div class="tags">${set?btn('printSet:'+n,'Печать и PDF','outline','file'):''}${btn('exam','К пробникам','soft')}</div>`)
+}
 function build(type){
- if(type==='exam'&&state.draft){quiz=state.draft;showTask();return}
+ if(type==='exam')return examMenu();
  const print=type==='print';
- modal(print?'Практика PDF':type==='exam'?'Пробник':'Свой вариант',`<p>${print?'Выбери номера для печати. В окне печати выбери «Сохранить как PDF».':type==='exam'?'19 заданий · 3 часа 55 минут. Первая часть проверяется автоматически, вторая — по образцу.':'В вариант войдёт по одной задаче каждого выбранного номера.'}</p>${type==='exam'?'':`<div class="tags">${btn('all','Все','soft') }${btn('part1','Часть 1','soft') }${btn('part2','Часть 2','soft') }${btn('none','Снять выбор','ghost')}</div><div class="numbers" id="numbers">${ns.map(i=>btn('num:'+i,i,'mark')).join('')}</div>`}<small class="bad" id="warn" hidden></small>${btn(print?'makePDF':'startExam',print?'Подготовить лист':'Начать пробник','primary',print?'file':'play')}${!print&&state.draft?'<small>Начало нового варианта заменит текущий черновик.</small>':''}`)
+ modal(print?'Практика PDF':'Свой вариант',`<p>${print?'Выбери номера для печати. В окне печати выбери «Сохранить как PDF».':'В вариант войдёт по одной задаче каждого выбранного номера.'}</p>
+ <div class="tags">${btn('all','Все','soft')}${btn('part1','Часть 1','soft')}${btn('part2','Часть 2','soft')}${btn('none','Снять выбор','ghost')}</div>
+ <div class="numbers" id="numbers">${ns.map(i=>btn('num:'+i,i,'mark')).join('')}</div>
+ <small class="bad" id="warn" hidden></small>
+ ${!print&&state.draft?'<small>Начало нового варианта заменит текущий черновик.</small>':''}
+ ${btn(print?'makePDF':'startExam',print?'Подготовить лист':state.draft?'Заменить черновик и начать':'Начать пробник','primary',print?'file':'play')}`)
 }
 function sheetMenu(n){
  let files=lessons.filter(l=>l.files.length&&l.topics.includes(n));
  modal('PDF · '+titles[n],`<p>Лист из пяти задач с ответами на отдельной странице.</p>${btn('topicPDF:'+n,'Печать или сохранение в PDF','primary','file')}${files.length?'<h3>Материалы курса</h3>'+files.map(lessonRow).join(''):''}`)
 }
-async function printTasks(tasks){
- const paper=$('#paper');paper.innerHTML=`<h2>Профильная математика · ЕГЭ 2027</h2><p>Банк заданий «100балльного репетитора»</p>${tasks.map((t,i)=>`<section><b>${i+1}. № ${t[1]} · ${esc(t[2])}</b><div class="math">${math(t[3])}</div><small>ID ${t[0]}</small></section>`).join('')}<h2 class="answers">Ответы и решения</h2>${tasks.map((t,i)=>`<section><b>${i+1}. ID ${t[0]}</b><div class="math">${math(t[4]||t[5])}</div></section>`).join('')}`;
+async function printTasks(tasks,name=''){
+ const paper=$('#paper');paper.innerHTML=`<h2>${physics?'Физика':'Профильная математика'} · ЕГЭ 2027${name?' · '+esc(name):''}</h2><p>Банк заданий «100балльного репетитора»</p>${tasks.map((t,i)=>`<section><b>${i+1}. № ${t[1]} · ${esc(t[2])}</b><div class="math">${math(t[3])}</div><small>ID ${t[0]}</small></section>`).join('')}<h2 class="answers">Ответы и решения</h2>${tasks.map((t,i)=>`<section><b>${i+1}. ID ${t[0]}</b><div class="math">${math(t[4]||t[5])}</div></section>`).join('')}`;
  await Promise.allSettled([...paper.querySelectorAll('img')].map(i=>i.decode()));await document.fonts.ready;window.print()
 }
 
 
 function stats(){
- modal('Мой прогресс',`<div class="grid">${[[state.done.length,'Решено'],[state.attempts?Math.round(100*state.correct/state.attempts)+'%':'—','Точность'],[streak(),'Дней подряд']].map(([v,k])=>`<div class="tile"><b>${v}</b><small>${k}</small></div>`).join('')}</div><p>Всего попыток — ${state.attempts}. Дней занятий — ${state.days.length}.</p>${state.practice?btn('drafts','Мои тренировки · '+drafts().length,'primary'):''}${state.draft?btn('exam','Открыть пробник','soft'):''}${state.wrong.length?btn('tab:wrong','Повторить ошибки · '+state.wrong.length,'soft'):''}${state.papers.length?'<h3>Мои варианты</h3>'+state.papers.map((p,j)=>btn('report:'+j,new Date(p.start).toLocaleDateString('ru')+' · верно '+Object.values(p.marks).filter(Boolean).length+' из '+p.list.length,'resource')).join(''):''}<h3>По заданиям</h3>${ns.map(n=>{let k=byN[n].filter(t=>state.done.includes(t[0])).length;return `<div><div class="row"><button data-do="choose:${n}" style="text-align:left">${n}. ${titles[n]}</button><small class="right" style="white-space:nowrap">${k} / ${byN[n].length}</small></div><div class="barline"><div style="width:${100*k/byN[n].length}%"></div></div></div>`}).join('')}${btn('transfer','Перенести данные','soft')}`)
+ modal('Мой прогресс',`<div class="grid">${[[state.done.length,'Решено'],[state.attempts?Math.round(100*state.correct/state.attempts)+'%':'—','Точность'],[streak(),'Дней подряд']].map(([v,k])=>`<div class="tile"><b>${v}</b><small>${k}</small></div>`).join('')}</div><p>Всего попыток — ${state.attempts}. Дней занятий — ${state.days.length}.</p>${state.practice?btn('drafts','Мои тренировки · '+drafts().length,'primary'):''}${state.draft?btn('continueExam','Открыть пробник','soft'):''}${state.wrong.length?btn('tab:wrong','Повторить ошибки · '+state.wrong.length,'soft'):''}${state.papers.length?'<h3>Мои варианты</h3>'+state.papers.map((p,j)=>btn('report:'+j,esc(p.name)+' · '+new Date(p.start).toLocaleDateString('ru')+' · верно '+Object.values(p.marks).filter(Boolean).length+' из '+p.list.length,'resource')).join(''):''}<h3>По заданиям</h3>${ns.map(n=>{let k=byN[n].filter(t=>state.done.includes(t[0])).length;return `<div><div class="row"><button data-do="choose:${n}" style="text-align:left">${n}. ${titles[n]}</button><small class="right" style="white-space:nowrap">${k} / ${byN[n].length}</small></div><div class="barline"><div style="width:${100*k/byN[n].length}%"></div></div></div>`}).join('')}${btn('transfer','Перенести данные','soft')}`)
 }
 function transfer(){
- modal('Перенос математики',`<p>Прогресс, избранное и черновики сохраняются в этом браузере. Для другого устройства или локальной копии скачай файл и загрузи его там.</p>${btn('download','Скачать прогресс','primary')}<label class="stack">Загрузить копию вместо текущего прогресса<input type="file" id="backup" accept=".json"></label><small id="warn" class="bad" hidden></small>${btn('restore','Восстановить из файла')}`)
+ modal(physics?'Перенос физики':'Перенос математики',`<p>Прогресс, избранное и черновики сохраняются в этом браузере. Для другого устройства или локальной копии скачай файл и загрузи его там.</p>${btn('download','Скачать прогресс','primary')}<label class="stack">Загрузить копию вместо текущего прогресса<input type="file" id="backup" accept=".json"></label><small id="warn" class="bad" hidden></small>${btn('restore','Восстановить из файла')}`)
 }
 const warn=s=>{$('#warn').hidden=false;$('#warn').textContent=s};
 async function restore(){
  try{
  const f=$('#backup').files[0];if(!f||f.size>5e6)throw Error();
- const {version,data:v}=JSON.parse(await f.text());if(version!==1||!v||!['done','wrong','pinned'].every(k=>v[k].every(id=>ids.has(id)))||!v.fav.every(n=>ns.includes(n))||!v.hw.every(i=>lessons.some(l=>l.id===i))||!v.days.every(d=>typeof d==='string')||![v.correct,v.attempts].every(Number.isSafeInteger)||!['speed','survive','choice'].every(k=>Number.isSafeInteger(v.records[k]??0)))throw Error();
+ const {version,data:v,subject:area='math'}=JSON.parse(await f.text());if(area!==subject||version!==1||!v||!['done','wrong','pinned'].every(k=>v[k].every(id=>ids.has(id)))||!v.fav.every(n=>ns.includes(n))||!v.hw.every(i=>lessons.some(l=>l.id===i))||!v.days.every(d=>typeof d==='string')||![v.correct,v.attempts].every(Number.isSafeInteger)||!['speed','survive','choice'].every(k=>Number.isSafeInteger(v.records[k]??0)))throw Error();
  if(!['backlog','watched','bookmarks'].every(k=>v[k]===undefined||Array.isArray(v[k])))throw Error();
  if(![...v.papers,...(v.backlog||[]),v.draft,v.practice].filter(Boolean).every(p=>p.list.length&&p.list.every(i=>ids.has(i))&&Number.isInteger(p.pos)&&p.pos>=0&&p.pos<p.list.length&&p.marks&&p.inputs&&['practice','exam'].includes(p.mode)&&typeof p.name==='string'&&Number.isSafeInteger(p.start)&&(!p.end||Number.isSafeInteger(p.end))&&Object.values(p.inputs).every(x=>typeof x==='string')&&Object.values(p.marks).every(x=>typeof x==='boolean')))throw Error();
  state={...defaults(),...v};saveSubjectTheme();save();close();toast('Прогресс восстановлен')
- }catch{warn('Выбери файл прогресса, скачанный в «Профиле».')}
+ }catch{warn('Выбери файл прогресса по '+(physics?'физике.':'математике.'))}
 }
 function act(action){
  const [k,v,b,c]=action.split(':'),n=+v;
@@ -602,7 +675,8 @@ function act(action){
  case 'group':group=v;render();break;
  case 'view':view=v;results();break;
  case 'sort':sort=sort==='new'?'old':'new';render();break;
- case 'clips':navigate('videos',{filter:v});break;
+ case 'clips':if(physics)physicsVideos(n);else navigate('videos',{filter:v});break;
+ case 'videoCourse':navigate('videos',{filter:v});break;
  case 'matched':navigate('videos',{query});break;
  case 'mistakes':navigate('wrong',{query:v});break;
  case 'bookmark':toggle(state.bookmarks,n);save();refreshLesson(n);break;
@@ -610,7 +684,7 @@ function act(action){
  case 'drafts':listDrafts();break;
  case 'discard':removeDraft(n);break;
  case 'resume':resumeAt(n);break;
- case 'fresh':begin(ns.slice(0,12).flatMap(i=>range(i)),'Тренировка');break;
+ case 'fresh':begin(ns.slice(0,firstPart).flatMap(i=>range(i)),'Тренировка');break;
  case 'skip':advance();break;
  case 'symbol':changeNumber(v);break;
  case 'top':window.scrollTo({top:0,behavior:'instant'});break;
@@ -621,21 +695,21 @@ function act(action){
  case 'hw':toggle(state.hw,n);save();results();break;
  case 'stats':stats();break;
  case 'transfer':transfer();break;
- case 'download':{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,data:state})],{type:'application/json'}));a.download='Профиль-'+date()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);break}
+ case 'download':{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,subject,data:state})],{type:'application/json'}));a.download=(physics?'Физика-':'Профиль-')+date()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);break}
  case 'restore':restore();break;
  case 'theory':theory(n);break;
  case 'choose':choose(n);break;
  case 'train':{let g=$('#sub').value,key=[...new Set(byN[n].map(t=>t[2]))][g];begin(pick(byN[n].filter(t=>!key||t[2]===key),+$('#amount').value),key||titles[n]);break}
- case 'begin':if(state.practice){quiz=state.practice;showTask()}else begin(ns.slice(0,12).flatMap(i=>range(i)),'Тренировка');break;
- case 'daily':{let bad=shuffle(state.wrong.map(id=>ids.get(id)).filter(t=>t[1]<=12)).slice(0,2);begin([...bad,...shuffle(ns.slice(0,12).filter(i=>!bad.some(t=>t[1]===i))).slice(0,5-bad.length).flatMap(i=>range(i))],'Задания дня');break}
+ case 'begin':if(state.practice){quiz=state.practice;showTask()}else begin(ns.slice(0,firstPart).flatMap(i=>range(i)),'Тренировка');break;
+ case 'daily':{let bad=shuffle(state.wrong.map(id=>ids.get(id)).filter(t=>t[1]<=firstPart)).slice(0,2);begin([...bad,...shuffle(ns.slice(0,firstPart).filter(i=>!bad.some(t=>t[1]===i))).slice(0,5-bad.length).flatMap(i=>range(i))],'Задания дня');break}
  case 'review':begin(topicList,'Подборка');break;
  case 'single':begin([ids.get(n)],'Задача № '+n);break;
  case 'retry':begin(topicList.filter(t=>t[1]===n),'Работа над ошибками');break;
  case 'endGame':confirmGameEnd();break;
  case 'resumeGame':playTask();break;
  case 'rounds':gameHistory();break;
- case 'game':{const a=pick(db.filter(t=>[1,2,4,5,6,7,12].includes(t[1])&&t[3].length<260),v==='choice'?10:100);begin(a,{choice:'Точный ответ',survive:'До первой ошибки',speed:'Спринт'}[v],v);break}
- case 'check':{let x=checkNumber($('#response').value);if(!Number.isFinite(x))return warn('Введи число, например 0,5 или 1/2.');mark(x===checkNumber(current()[4]));break}
+ case 'game':{const a=pick(db.filter(t=>physics?t[7]===1&&t[1]!==19&&Number.isFinite(checkNumber(t[4]))&&t[3].length<400:[1,2,4,5,6,7,12].includes(t[1])&&t[3].length<260),v==='choice'?10:100);begin(a,{choice:'Точный ответ',survive:'До первой ошибки',speed:'Спринт'}[v],v);break}
+ case 'check':{const val=$('#response').value;if(!val.trim())return warn('Введи ответ.');if(answerKind(current())==='number'&&!Number.isFinite(checkNumber(val)))return warn('Введи число, например 0,5 или 1/2.');mark(answerOK(current(),val));break}
  case 'option':if(quiz.pos in quiz.marks)break;quiz.inputs[quiz.pos]=quiz.choices[n];mark(quiz.choices[n]===current()[4]);break;
  case 'giveup':mark(false);break;
  case 'reveal':$('#answerZone').innerHTML=solution(current(),true)+'<div class="tags">'+btn('yes','Решено верно','primary')+btn('giveup','Нужно повторить')+'</div>';break;
@@ -647,13 +721,17 @@ function act(action){
  case 'again':begin(quiz.list.map(id=>ids.get(id)),quiz.name,quiz.mode);break;
  case 'sheet':sheetMenu(n);break;
  case 'topicPDF':printTasks(range(n,5));break;
+ case 'paper':paperMenu(n);break;
+ case 'continueExam':if(state.draft){quiz=state.draft;showTask()}else examMenu();break;
+ case 'startSet':begin(n?examSets[n-1].tasks.map(id=>ids.get(id)):ns.flatMap(i=>range(i)),n?'Пробник № '+n:'Случайный вариант','exam',n);break;
+ case 'printSet':printTasks(examSets[n-1].tasks.map(id=>ids.get(id)),'Пробник № '+n);break;
  case 'print':case 'exam':case 'build':build(k);break;
  case 'num':$('#numbers [data-do="num:'+n+'"]').classList.toggle('mark');break;
- case 'all':case 'part1':case 'part2':case 'none':document.querySelectorAll('#numbers button').forEach((el,i)=>el.classList.toggle('mark',k==='all'||k==='part1'&&i<12||k==='part2'&&i>=12));break;
+ case 'all':case 'part1':case 'part2':case 'none':document.querySelectorAll('#numbers button').forEach((el,i)=>el.classList.toggle('mark',k==='all'||k==='part1'&&i<firstPart||k==='part2'&&i>=firstPart));break;
  case 'makePDF':case 'startExam':{
  let numbers=$('#numbers')?[...document.querySelectorAll('#numbers .mark')].map(el=>+el.textContent):ns;
  if(!numbers.length)return warn('Выбери хотя бы один номер.');
- let list=numbers.flatMap(i=>range(i));if(k==='makePDF')printTasks(list);else begin(list,'Пробник','exam');break}
+ let list=numbers.flatMap(i=>range(i));if(k==='makePDF')printTasks(list);else begin(list,'Свой вариант','exam');break}
  case 'confirm':modal('Завершить пробник?',`<p><b id="time"></b> · Записано ответов — ${Object.values(quiz.inputs).filter(x=>x.trim()).length} из ${quiz.list.length}. После проверки изменить их уже не получится.</p><div class="tags">${btn('finish','Проверить вариант','primary') }${btn('jump:'+quiz.pos,'Продолжить')}</div>`);runClock();break;
  case 'report':report(n);break;
  case 'grade':{let p=state.papers[n];if(b in p.marks)return;p.marks[b]=!!+c;record(p.list[b],!!+c);let y=dlg.scrollTop;report(n);dlg.scrollTop=y;break}
@@ -668,7 +746,7 @@ async function boot(){
 boot().catch(e=>{$('#meta').textContent='Не удалось открыть банк. Открой сайт в актуальной версии Chrome, Яндекс Браузера или Edge.';console.error(e)});
 
 
-const guides=['',
+const guides=physics?physicsTopics.guides:['',
 'Площадь треугольника по двум сторонам и углу между ними равна ~S=\\frac12 ab\\sin \\gamma¤. В прямоугольном треугольнике синус острого угла равен отношению противолежащего катета к гипотенузе.',
 'Вычти координаты начала из координат конца. Для вектора ~(x;y)¤ длина равна ~\\sqrt{x^2+y^2}¤. Скалярное произведение двух векторов равно ~x_1x_2+y_1y_2¤.',
 'Для призмы и цилиндра ~V=S_{осн}h¤. Для пирамиды и конуса ~V=\\frac13 S_{осн}h¤. Высоту измеряй перпендикулярно основанию.',

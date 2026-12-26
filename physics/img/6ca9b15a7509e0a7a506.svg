@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="Layer_1" data-name="Layer 1" viewBox="0 0 129.77 156.67">
+  <defs>
+    <style>.cls-1{fill:#7dceff;stroke-width:1.01px;}.cls-1,.cls-4{stroke:#1f9aff;}.cls-1,.cls-3,.cls-4{stroke-miterlimit:10;}.cls-2{fill:#494f53;}.cls-3,.cls-4{fill:none;stroke-linecap:round;stroke-width:0.85px;}.cls-3{stroke:#494f53;}</style>
+  </defs>
+  <rect class="cls-1" x="34.91" y="62.37" width="80.87" height="80.87"/>
+  <path class="cls-2" d="M17.91,100.8a4,4,0,0,1,1.15-1.14,2.5,2.5,0,0,1,1.29-.38,1.67,1.67,0,0,1,.76.17,1.44,1.44,0,0,1,.54.5,2.1,2.1,0,0,1,.29.81,4,4,0,0,1,0,1.09l-.51,4.33h-1.3l.51-4.33a2.11,2.11,0,0,0-.09-1.13.72.72,0,0,0-.69-.36,1.23,1.23,0,0,0-.6.16,2.64,2.64,0,0,0-.59.45,3.71,3.71,0,0,0-.55.71,5.7,5.7,0,0,0-.43.93l-.43,3.57H16l1.2-9.87h1.3Z"/>
+  <line class="cls-3" x1="34.91" y1="11.13" x2="34.91" y2="143.65"/>
+  <line class="cls-3" x1="115.92" y1="11.13" x2="115.92" y2="143.65"/>
+  <line class="cls-3" x1="12.11" y1="143.65" x2="115.78" y2="143.65"/>
+  <line class="cls-3" x1="12.11" y1="62.37" x2="34.91" y2="62.37"/>
+  <line class="cls-3" x1="24.86" y1="68.37" x2="24.86" y2="137.64"/>
+  <polygon class="cls-2" points="24.86 62.37 21.41 70.83 24.86 68.82 28.32 70.83 24.86 62.37"/>
+  <polygon class="cls-2" points="24.86 143.65 21.41 135.19 24.86 137.19 28.32 135.19 24.86 143.65"/>
+  <rect class="cls-4" x="71.54" y="13.92" width="7.89" height="137.98" transform="translate(56.73 -27.64) rotate(32.68)"/>
+</svg>

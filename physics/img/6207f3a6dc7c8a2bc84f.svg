@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="430" height="300" viewBox="0 0 430 300">
+<title>&#1055;&#1088;&#1086;&#1074;&#1086;&#1076;&#1085;&#1080;&#1082; &#1087;&#1086;&#1076; &#1091;&#1075;&#1083;&#1086;&#1084; &#1082; &#1083;&#1080;&#1085;&#1080;&#1103;&#1084; &#1084;&#1072;&#1075;&#1085;&#1080;&#1090;&#1085;&#1086;&#1081; &#1080;&#1085;&#1076;&#1091;&#1082;&#1094;&#1080;&#1080;</title>
+<rect width="430" height="300" fill="#FFFFFF"/>
+<polyline points="136,252 136,49" fill="none" stroke="#151515" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="136,49 130.94,60 141.06,60" fill="#151515" stroke="none" stroke-width="0"/>
+<polyline points="215,252 215,49" fill="none" stroke="#151515" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="215,49 209.94,60 220.06,60" fill="#151515" stroke="none" stroke-width="0"/>
+<polyline points="294,252 294,49" fill="none" stroke="#151515" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="294,49 288.94,60 299.06,60" fill="#151515" stroke="none" stroke-width="0"/>
+<polyline points="150,249 278,27" fill="none" stroke="#6F5EF1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M215,83.265625 A53,53 0 0 1 241.5,90.36627859942475" fill="none" stroke="#151515" stroke-width="1.85"/>
+<g fill="#151515" aria-label="&#945;">
+<path transform="translate(228 72.2656) scale(0.0098 -0.0098)" d="M846 521 802 752Q757 989 579 989Q445 989 384 879Q307 741 307 559Q307 339 382 234Q458 127 579 127Q713 127 785 340ZM949 827 1048 1120H1212L1007 513L1047 294Q1056 245 1091 204Q1132 156 1164 156H1252V0H1142Q1048 0 964 84Q923 126 906 214Q860 103 766 16Q722 -25 579 -25Q344 -25 230 127Q113 284 113 559Q113 853 240 991Q381 1145 579 1145Q890 1145 949 827Z"/>
+</g>
+<g fill="#151515" aria-label="B">
+<path transform="translate(102 49) scale(0.02 -0.02)" d="M100 0V700H350Q475 700 532.5 647.5Q590 595 590 513Q590 459 560.0 420.5Q530 382 486 365Q548 351 584.0 308.5Q620 266 620 198Q620 141 595.0 96.5Q570 52 515.0 26.0Q460 0 370 0ZM194 82H370Q460 82 493.0 114.5Q526 147 526 201Q526 256 493.0 288.5Q460 321 369 321H194ZM194 399H350Q434 399 465.0 430.0Q496 461 496 509Q496 558 465.0 588.0Q434 618 350 618H194Z"/>
+</g>
+<polyline points="102,31.8 114.4,31.8" fill="none" stroke="#151515" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="114.4,31.8 110.2,29.868 110.2,33.732" fill="#151515" stroke="none" stroke-width="0"/>
+</svg>

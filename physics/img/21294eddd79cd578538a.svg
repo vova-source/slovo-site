@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="570" height="343" viewBox="0 0 570 343">
+<title>&#1069;&#1083;&#1077;&#1082;&#1090;&#1088;&#1080;&#1095;&#1077;&#1089;&#1082;&#1072;&#1103; &#1089;&#1093;&#1077;&#1084;&#1072;</title>
+<rect width="570" height="343" fill="#FFFFFF"/>
+<rect x="64" y="104" width="316" height="8" fill="#B6AFFF" stroke="#6F5EF1" stroke-width="2"/>
+<polyline points="222,104 222,51 495,51 495,108" fill="none" stroke="#151515" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="495" cy="108" r="6" fill="white" stroke="#151515" stroke-width="1.8"/>
+<polyline points="488,114 502,102" fill="none" stroke="#151515" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="#151515" aria-label="+">
+<path transform="translate(458.225 115) scale(0.021 -0.021)" d="M231 135V319H50V401H231V585H319V401H500V319H319V135Z"/>
+</g>
+<rect x="64" y="233" width="316" height="8" fill="#B6AFFF" stroke="#6F5EF1" stroke-width="2"/>
+<polyline points="222,241 222,294 495,294 495,237" fill="none" stroke="#151515" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="495" cy="237" r="6" fill="white" stroke="#151515" stroke-width="1.8"/>
+<polyline points="488,243 502,231" fill="none" stroke="#151515" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="#151515" aria-label="&#8722;">
+<path transform="translate(458.225 244) scale(0.021 -0.021)" d="M50 319V401H500V319Z"/>
+</g>
+<circle cx="221" cy="173" r="13" fill="#D9D4FF" stroke="#6F5EF1" stroke-width="2"/>
+</svg>

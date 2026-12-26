@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xodm="http://www.corel.com/coreldraw/odm/2003" xml:space="preserve" width="36.2056mm" height="69.6336mm" version="1.1" style="shape-rendering:geometricPrecision; text-rendering:geometricPrecision; image-rendering:optimizeQuality; fill-rule:evenodd; clip-rule:evenodd" viewBox="0 0 3620.56 6963.36">
+ <defs>
+  <style type="text/css">
+   
+    .str0 {stroke:#2B2A29;stroke-width:50;stroke-miterlimit:22.9256}
+    .str1 {stroke:#1F9AFF;stroke-width:50;stroke-miterlimit:22.9256}
+    .fil1 {fill:none}
+    .fil2 {fill:none}
+    .fil0 {fill:#1F9AFF;fill-opacity:0.478431}
+   
+  </style>
+ </defs>
+ <g id="&#1057;&#1083;&#1086;&#1081;_x0020_1">
+  <polygon class="fil0" points="118.59,878.5 3489.15,878.5 3489.15,1564.86 118.59,1564.86 "/>
+  <polygon class="fil0" points="837.39,4062.23 2838.59,4062.23 2838.59,4955.32 837.39,4955.32 "/>
+  <line class="fil1 str0" x1="118.59" y1="4543.6" x2="837.39" y2="4543.6"/>
+  <line class="fil1 str0" x1="2838.59" y1="4561.17" x2="3489.15" y2="4561.17"/>
+  <line class="fil1 str0" x1="2105.12" y1="5417.08" x2="2112.03" y2="6847.34"/>
+  <line class="fil1 str0" x1="1577.78" y1="5440.52" x2="1584.69" y2="6870.78"/>
+  <rect class="fil1 str1" x="837.39" y="4062.23" width="2001.2" height="893.1"/>
+  <polygon class="fil2 str1" points="118.59,878.5 3489.15,878.5 3489.15,1564.86 118.59,1564.86 "/>
+  <path class="fil1 str0" d="M3489.15 107.53l0 6049.4 -1365.25 -1.28m-542.67 0l-1462.64 0 0 -6048.12"/>
+ </g>
+</svg>

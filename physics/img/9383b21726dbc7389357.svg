@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="285" viewBox="0 0 460 285">
+<title>&#1062;&#1077;&#1087;&#1100; &#1089; &#1087;&#1086;&#1089;&#1083;&#1077;&#1076;&#1086;&#1074;&#1072;&#1090;&#1077;&#1083;&#1100;&#1085;&#1086; &#1089;&#1086;&#1077;&#1076;&#1080;&#1085;&#1105;&#1085;&#1085;&#1099;&#1084;&#1080; &#1082;&#1072;&#1090;&#1091;&#1096;&#1082;&#1086;&#1081; &#1080; &#1088;&#1077;&#1079;&#1080;&#1089;&#1090;&#1086;&#1088;&#1086;&#1084;</title>
+<rect width="460" height="285" fill="#FFFFFF"/>
+<polyline points="98,112 98,64 199,64" fill="none" stroke="#151515" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="254,64 354,64 354,104" fill="none" stroke="#151515" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="354,184 354,232 257,232" fill="none" stroke="#151515" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="192,232 98,232 98,129" fill="none" stroke="#151515" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="199" cy="64" r="4" fill="#151515"/>
+<circle cx="254" cy="64" r="4" fill="#151515"/>
+<polyline points="199,64 240,40" fill="none" stroke="#151515" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="#151515" aria-label="K">
+<path transform="translate(216 32) scale(0.022 -0.022)" d="M100 0V700H194V331L523 700H640L380 412L660 0H544L319 348L194 211V0Z"/>
+</g>
+<polyline points="76,112 120,112" fill="none" stroke="#151515" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="84,129 112,129" fill="none" stroke="#151515" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="#151515" aria-label="&#8496;">
+<path transform="translate(49.0742 112) scale(0.0112 -0.0112)" d="M1063 329 1158 225Q1127 160 1111 143Q933 -29 682 -29Q539 -29 434 5Q326 42 257 106Q162 201 162 370Q162 544 296 682Q405 790 583 814L585 835Q477 871 416 932Q337 1012 337 1160Q337 1299 436 1398Q559 1520 800 1520Q936 1520 1020 1437Q1071 1387 1071 1301Q1071 1223 1026 1178Q976 1128 942 1128Q901 1128 878 1150Q865 1164 865 1197Q865 1225 893 1261Q919 1304 919 1335Q919 1372 882 1408Q839 1451 737 1451Q640 1451 576 1387Q479 1286 479 1135Q479 1010 559 932Q606 884 696 861Q791 835 915 835V781Q744 781 621 751Q502 722 444 665Q335 555 335 402Q335 236 432 139Q522 48 716 48Q845 48 962 165Q1024 227 1037 322Z"/>
+</g>
+<path d="M354,104 c 20,-1 20,21 0,20 c 20,-1 20,21 0,20 c 20,-1 20,21 0,20 c 20,-1 20,21 0,20" fill="none" stroke="#6F5EF1" stroke-width="2.4"/>
+<g fill="#151515" aria-label="L">
+<path transform="translate(383 151) scale(0.022 -0.022)" d="M100 0V700H194V82H550V0Z"/>
+</g>
+<rect x="192" y="218" width="65" height="28" fill="#D9D4FF" stroke="#6F5EF1" stroke-width="2.2"/>
+<g fill="#151515" aria-label="R">
+<path transform="translate(217.52 274) scale(0.022 -0.022)" d="M100 0V700H345Q433 700 491.5 672.5Q550 645 580.0 597.5Q610 550 610 490Q610 420 568.5 367.5Q527 315 446 294L630 0H519L352 282H194V0ZM194 362H335Q432 362 474.0 397.5Q516 433 516 490Q516 547 474.0 582.5Q432 618 335 618H194Z"/>
+</g>
+</svg>

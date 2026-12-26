@@ -1,0 +1,97 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="302.4pt" height="278.378824pt" viewBox="0 0 302.4 278.378824" version="1.1">
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 278.378824  L 302.4 278.378824  L 302.4 0  L 0 0  z " style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="LineCollection_1">
+    <path d="M 85.821176 245.258824  L 85.821176 68.434551  " style="fill: none; stroke: #d7d1ea; stroke-width: 0.83"/>
+    <path d="M 129.162353 245.258824  L 129.162353 68.434551  " style="fill: none; stroke: #d7d1ea; stroke-width: 0.83"/>
+    <path d="M 172.503529 245.258824  L 172.503529 68.434551  " style="fill: none; stroke: #d7d1ea; stroke-width: 0.83"/>
+    <path d="M 215.844706 245.258824  L 215.844706 68.434551  " style="fill: none; stroke: #d7d1ea; stroke-width: 0.83"/>
+   </g>
+   <g id="LineCollection_2">
+    <path d="M 42.48 201.052755  L 215.844706 201.052755  " style="fill: none; stroke: #d7d1ea; stroke-width: 0.83"/>
+    <path d="M 42.48 156.846687  L 215.844706 156.846687  " style="fill: none; stroke: #d7d1ea; stroke-width: 0.83"/>
+    <path d="M 42.48 112.640619  L 215.844706 112.640619  " style="fill: none; stroke: #d7d1ea; stroke-width: 0.83"/>
+    <path d="M 42.48 68.434551  L 215.844706 68.434551  " style="fill: none; stroke: #d7d1ea; stroke-width: 0.83"/>
+   </g>
+   <g id="text_1">
+    
+    <g style="fill: #151515" transform="translate(251.8748 265.257235) scale(0.17 -0.17)">
+     <defs>
+      <path id="GolosText-Regular-54" d="M 1683 0  L 1683 3955  L 128 3955  L 128 4480  L 3840 4480  L 3840 3955  L 2285 3955  L 2285 0  L 1683 0  z " transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#GolosText-Regular-54"/>
+    </g>
+   </g>
+   <g id="text_2">
+    
+    <g style="fill: #151515" transform="translate(45.7956 30.080953) scale(0.17 -0.17)">
+     <defs>
+      <path id="GolosText-Regular-56" d="M 1875 0  L 128 4480  L 781 4480  L 2182 768  L 3533 4480  L 4160 4480  L 2477 0  L 1875 0  z " transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#GolosText-Regular-56"/>
+    </g>
+   </g>
+   <g id="text_3">
+    
+    <g style="fill: #151515" transform="translate(22.96904 261.777511) scale(0.14 -0.14)">
+     <defs>
+      <path id="GolosText-Regular-30" d="M 1984 -64  Q 1658 -64 1370 48  Q 1082 160 858 422  Q 634 685 509 1129  Q 384 1574 384 2240  L 384 2368  Q 384 2989 509 3408  Q 634 3827 858 4076  Q 1082 4326 1370 4435  Q 1658 4544 1984 4544  Q 2310 4544 2598 4435  Q 2886 4326 3110 4076  Q 3334 3827 3459 3408  Q 3584 2989 3584 2368  L 3584 2240  Q 3584 1574 3459 1129  Q 3334 685 3110 422  Q 2886 160 2598 48  Q 2310 -64 1984 -64  z M 1984 461  Q 2189 461 2368 534  Q 2547 608 2684 803  Q 2822 998 2902 1347  Q 2982 1696 2982 2240  L 2982 2368  Q 2982 3034 2844 3392  Q 2707 3750 2480 3884  Q 2253 4019 1984 4019  Q 1715 4019 1488 3884  Q 1261 3750 1123 3392  Q 986 3034 986 2368  L 986 2240  Q 986 1696 1066 1347  Q 1146 998 1283 803  Q 1421 608 1603 534  Q 1786 461 1984 461  z " transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#GolosText-Regular-30"/>
+    </g>
+   </g>
+   <g id="text_4">
+    
+    <g style="fill: #151515" transform="translate(141.9945 223.811365) scale(0.15 -0.15)">
+     <defs>
+      <path id="GolosText-Regular-31" d="M 352 0  L 352 525  L 1421 525  L 1421 3821  L 352 3059  L 352 3712  L 1434 4480  L 2035 4480  L 2035 525  L 2912 525  L 2912 0  L 352 0  z " transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#GolosText-Regular-31"/>
+    </g>
+   </g>
+   <g id="text_5">
+    
+    <g style="fill: #151515" transform="translate(140.415176 50.081517) scale(0.15 -0.15)">
+     <defs>
+      <path id="GolosText-Regular-32" d="M 256 0  L 256 493  L 2048 2048  Q 2323 2278 2470 2454  Q 2618 2630 2672 2790  Q 2726 2950 2726 3136  Q 2726 3514 2502 3760  Q 2278 4006 1888 4006  Q 1421 4006 1171 3753  Q 922 3501 922 3040  L 320 3040  Q 320 3482 515 3821  Q 710 4160 1065 4352  Q 1421 4544 1888 4544  Q 2342 4544 2665 4361  Q 2989 4179 3158 3862  Q 3328 3546 3328 3136  Q 3328 2829 3206 2576  Q 3085 2323 2870 2099  Q 2656 1875 2374 1632  L 1037 525  L 3392 525  L 3392 0  L 256 0  z " transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#GolosText-Regular-32"/>
+    </g>
+   </g>
+   <g id="line2d_1">
+    <path d="M 129.162353 201.052755  L 129.162353 68.434551  " style="fill: none; stroke: #6f5ef1; stroke-width: 2.65; stroke-linecap: round"/>
+   </g>
+   <g id="patch_2">
+    <path d="M 42.48 245.258824  Q 153 245.258824 261.731146 245.258824  " style="fill: none; stroke: #151515; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 256.131146 242.458824  L 261.731146 245.258824  L 256.131146 248.058824  z " style="fill: #151515; stroke: #151515; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 42.48 245.258824  Q 42.48 140.269412 42.48 37.068854  " style="fill: none; stroke: #151515; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 39.68 42.668854  L 42.48 37.068854  L 45.28 42.668854  z " style="fill: #151515; stroke: #151515; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 129.162353 138.722199  Q 129.162353 124.134197 129.162353 111.782262  " style="fill: none; stroke: #6f5ef1; stroke-width: 2; stroke-linecap: round"/>
+    <path d="M 125.562353 118.982262  L 129.162353 111.782262  L 132.762353 118.982262  z " style="fill: #6f5ef1; stroke: #6f5ef1; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_2">
+    <defs>
+     <path id="m12ed426e6b" d="M 0 2.75  C 0.729309 2.75 1.428845 2.460243 1.944544 1.944544  C 2.460243 1.428845 2.75 0.729309 2.75 0  C 2.75 -0.729309 2.460243 -1.428845 1.944544 -1.944544  C 1.428845 -2.460243 0.729309 -2.75 0 -2.75  C -0.729309 -2.75 -1.428845 -2.460243 -1.944544 -1.944544  C -2.460243 -1.428845 -2.75 -0.729309 -2.75 0  C -2.75 0.729309 -2.460243 1.428845 -1.944544 1.944544  C -1.428845 2.460243 -0.729309 2.75 0 2.75  z "/>
+    </defs>
+    <g>
+     <use xlink:href="#m12ed426e6b" x="129.162353" y="201.052755" style="fill: #6f5ef1"/>
+    </g>
+   </g>
+   <g id="line2d_3">
+    <g>
+     <use xlink:href="#m12ed426e6b" x="129.162353" y="68.434551" style="fill: #6f5ef1"/>
+    </g>
+   </g>
+  </g>
+ </g>
+</svg>

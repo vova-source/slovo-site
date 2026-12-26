@@ -116,7 +116,7 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
---><link rel="stylesheet" href="../subjects.css?v=desk1"></head><body class="mathSite">
+--><link rel="stylesheet" href="../subjects.css?v=three2"></head><body class="mathSite">
 <header><div class="wrap bar">
 <aside class="rail">
 <a class="brand" href="./index.html"><img width="36" height="36" src="../logo.svg" alt="">Слово</a>
@@ -127,13 +127,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <button data-do="print"><i data-ui="print"></i>Собрать лист</button>
 <button class="moveData" data-do="transfer" title="Экспорт и импорт данных по предмету"><i data-ui="transfer"></i>Перенос данных</button></div>
 <button id="studyWeek" aria-label="Занятия за неделю. Посмотреть прогресс"></button></aside>
-<div class="subjects" role="navigation" aria-label="Выбор предмета"><div><a href="../index.html"><b aria-hidden="true">Аа</b><strong>Русский<em class="language"> язык</em></strong></a><span aria-current="page"><b aria-hidden="true">√x</b>Математика</span></div></div><button class="materialToggle" aria-label="Материалы и перенос данных" popovertarget="materials"><i data-ui="folder"></i>Материалы</button>
+<div class="subjects" role="navigation" aria-label="Выбор предмета"><div><a href="../index.html"><b aria-hidden="true">Аа</b><strong>Русский<em class="language"> язык</em></strong></a><span aria-current="page"><b aria-hidden="true">√x</b>Математика</span><a href="../physics/index.html"><b aria-hidden="true">Φ</b>Физика</a></div></div><button class="materialToggle" aria-label="Материалы и перенос данных" popovertarget="materials"><i data-ui="folder"></i>Материалы</button>
 <button class="pill" data-do="stats" id="days"></button><button data-do="theme" id="theme"></button><button data-do="stats" id="progress"></button>
 </div></header>
 <main class="wrap"><section class="hero"><div><div class="row"><span class="pill" id="year"></span></div><h1>Профильная математика</h1><p id="meta">Загружаем задания…</p><div class="hero-actions"><button class="primary" data-do="begin" id="begin" disabled>Начать тренировку</button><div id="drafts"></div></div></div><img class="heroArt" src="calculator.svg" alt=""></section>
 <div class="shortcuts" id="study">
 <button data-do="daily"><i data-ui="sun"></i><span>На сегодня<small id="hint-sun">5 задач</small></span><i data-ui="next"></i></button>
-<button data-do="exam"><i data-ui="timer"></i><span>Пробник<small id="hint-timer">Формат ЕГЭ</small></span><i data-ui="next"></i></button>
+<button data-do="exam"><i data-ui="timer"></i><span>Пробники<small id="hint-timer">Формат ЕГЭ</small></span><i data-ui="next"></i></button>
 <button data-do="build"><i data-ui="mix"></i><span>Свой вариант<small id="hint-mix">Выбрать задания</small></span><i data-ui="next"></i></button>
 </div><section id="area"></section><footer><a href="https://100points.ru/bank/ege/math/" target="_blank" rel="noopener">Банк «100балльного репетитора»</a><a href="https://100points.ru/wiki/math/" target="_blank" rel="noopener">Учебник</a></footer></main>
 <dialog aria-labelledby="title"></dialog><dialog id="zoom" aria-label="Увеличенный рисунок"><button aria-label="Закрыть рисунок">×</button><img alt="Рисунок к заданию"></dialog><button id="toTop" class="round" data-do="top" title="Наверх" aria-label="Наверх" hidden><svg class="ico" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="toast" role="status"></div><section id="paper"></section>
@@ -142,4 +142,5 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <script src="data/lessons.js"></script>
 <script src="data/figures.js"></script>
 <script src="../study-ui.js?v=desk1"></script>
-<script src="app.js?v=desk1"></script></body></html>
+<script src="data/variants.js"></script>
+<script src="app.js?v=three2"></script></body></html>

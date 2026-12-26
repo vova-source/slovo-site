@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="Layer_3" data-name="Layer 3" viewBox="0 0 56.04 114">
+  <defs>
+    <style>.cls-1{fill:none;}.cls-1,.cls-2{stroke:#484f53;stroke-miterlimit:10;stroke-width:0.79px;}.cls-2{fill:#fff;}</style>
+  </defs>
+  <path class="cls-1" d="M22.64,3.77h-5.5s-1.77,4-2.32,53c-.54,47.22,2.32,53.76,2.32,53.76h5.5Z"/>
+  <ellipse class="cls-2" cx="22.91" cy="57.15" rx="1.88" ry="53.38"/>
+  <line class="cls-1" x1="2.62" y1="57.15" x2="14.82" y2="57.15"/>
+  <path class="cls-1" d="M40.73,3.77h-5.5s-1.77,4-2.33,53c-.53,47.22,2.33,53.76,2.33,53.76h5.5Z"/>
+  <ellipse class="cls-2" cx="41" cy="57.15" rx="1.88" ry="53.38"/>
+  <line class="cls-1" x1="41" y1="57.15" x2="51.88" y2="57.15"/>
+</svg>

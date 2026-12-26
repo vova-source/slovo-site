@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 560" width="580" height="560"><rect width="580" height="560" fill="#fff"/>
+<g stroke="#000" stroke-width="3"><line x1="62" y1="478" x2="62" y2="40"/><line x1="62" y1="478" x2="515" y2="478"/></g>
+<polygon fill="#000" points="62,14 54,44 70,44"/><polygon fill="#000" points="542,478 512,470 512,486"/>
+<line x1="62" y1="478" x2="196" y2="416" stroke="#6F5EF1" stroke-width="3.5" stroke-dasharray="14 9"/>
+<g stroke="#6F5EF1" stroke-width="4.5"><line x1="196" y1="416" x2="400" y2="327"/><line x1="400" y1="327" x2="400" y2="92"/></g>
+<polygon fill="#6F5EF1" points="285.7,377.0 253.9,378.9 262.7,399.1"/><polygon fill="#6F5EF1" points="400.0,208.0 388.0,242.0 412.0,242.0"/>
+<circle cx="196" cy="416" r="6.5" fill="#6F5EF1"/>
+<circle cx="400" cy="327" r="6.5" fill="#6F5EF1"/>
+<circle cx="400" cy="92" r="6.5" fill="#6F5EF1"/>
+<g font-family="Golos Text, Golos, sans-serif" fill="#000" font-size="38"><text x="30" y="40" font-style="italic">p</text><text x="525" y="520" font-style="italic">T</text><text x="26" y="520">0</text><text x="152" y="404">1</text><text x="420" y="320">2</text><text x="420" y="98">3</text></g></svg>

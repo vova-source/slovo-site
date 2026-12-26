@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="590" height="265" viewBox="0 0 590 265">
+<title>&#1069;&#1083;&#1077;&#1082;&#1090;&#1088;&#1080;&#1095;&#1077;&#1089;&#1082;&#1072;&#1103; &#1089;&#1093;&#1077;&#1084;&#1072;</title>
+<rect width="590" height="265" fill="#FFFFFF"/>
+<polyline points="33,133 196,133" fill="none" stroke="#151515" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="498,133 558,133" fill="none" stroke="#151515" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="33" cy="133" r="6" fill="white" stroke="#151515" stroke-width="1.8"/>
+<polyline points="26,139 40,127" fill="none" stroke="#151515" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="558" cy="133" r="6" fill="white" stroke="#151515" stroke-width="1.8"/>
+<polyline points="551,139 565,127" fill="none" stroke="#151515" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="196" cy="133" r="3.8" fill="#151515"/>
+<circle cx="498" cy="133" r="3.8" fill="#151515"/>
+<polyline points="46,133 85,133" fill="none" stroke="#151515" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="85,133 76,128.86 76,137.14" fill="#151515" stroke="none" stroke-width="0"/>
+<g fill="#151515" aria-label="I">
+<path transform="translate(63.331 121) scale(0.017 -0.017)" d="M110 0V700H204V0Z"/>
+</g>
+<polyline points="509,133 548,133" fill="none" stroke="#151515" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="548,133 539,128.86 539,137.14" fill="#151515" stroke="none" stroke-width="0"/>
+<g fill="#151515" aria-label="I">
+<path transform="translate(526.331 121) scale(0.017 -0.017)" d="M110 0V700H204V0Z"/>
+</g>
+<rect x="102.5" y="120.5" width="65" height="25" rx="2" fill="#D9D4FF" stroke="#6F5EF1" stroke-width="2.3"/>
+<g fill="#151515" aria-label="r">
+<path transform="translate(130.905 111.5) scale(0.021 -0.021)" d="M80 0V530H162V430Q174 462 195.0 486.5Q216 511 246.5 525.5Q277 540 315 540Q335 540 347.5 538.0Q360 536 370 533V451Q357 456 344.5 458.0Q332 460 310 460Q270 460 238.0 441.0Q206 422 187.0 388.5Q168 355 168 310V0Z"/>
+</g>
+<polyline points="196,133 196,83 498,83 498,133" fill="none" stroke="#151515" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="196,133 196,183 498,183 498,133" fill="none" stroke="#151515" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="239.5" y="70.5" width="64" height="25" rx="2" fill="#D9D4FF" stroke="#6F5EF1" stroke-width="2.3"/>
+<g fill="#151515" aria-label="r">
+<path transform="translate(267.405 61.5) scale(0.021 -0.021)" d="M80 0V530H162V430Q174 462 195.0 486.5Q216 511 246.5 525.5Q277 540 315 540Q335 540 347.5 538.0Q360 536 370 533V451Q357 456 344.5 458.0Q332 460 310 460Q270 460 238.0 441.0Q206 422 187.0 388.5Q168 355 168 310V0Z"/>
+</g>
+<rect x="315.0" y="70.5" width="64" height="25" rx="2" fill="#D9D4FF" stroke="#6F5EF1" stroke-width="2.3"/>
+<g fill="#151515" aria-label="r">
+<path transform="translate(342.905 61.5) scale(0.021 -0.021)" d="M80 0V530H162V430Q174 462 195.0 486.5Q216 511 246.5 525.5Q277 540 315 540Q335 540 347.5 538.0Q360 536 370 533V451Q357 456 344.5 458.0Q332 460 310 460Q270 460 238.0 441.0Q206 422 187.0 388.5Q168 355 168 310V0Z"/>
+</g>
+<rect x="390.5" y="70.5" width="64" height="25" rx="2" fill="#D9D4FF" stroke="#6F5EF1" stroke-width="2.3"/>
+<g fill="#151515" aria-label="r">
+<path transform="translate(418.405 61.5) scale(0.021 -0.021)" d="M80 0V530H162V430Q174 462 195.0 486.5Q216 511 246.5 525.5Q277 540 315 540Q335 540 347.5 538.0Q360 536 370 533V451Q357 456 344.5 458.0Q332 460 310 460Q270 460 238.0 441.0Q206 422 187.0 388.5Q168 355 168 310V0Z"/>
+</g>
+<circle cx="296.6666666666667" cy="183" r="19" fill="#FFFFFF" stroke="#151515" stroke-width="2.2"/>
+<g fill="#151515" aria-label="A">
+<path transform="translate(289.6317 190) scale(0.021 -0.021)" d="M20 0 288 700H382L650 0H548L481 174H185L118 0ZM216 256H450L333 580Z"/>
+</g>
+<rect x="365.33333333333337" y="170.5" width="64" height="25" rx="2" fill="#D9D4FF" stroke="#6F5EF1" stroke-width="2.3"/>
+<g fill="#151515" aria-label="r">
+<path transform="translate(393.2383 222.5) scale(0.021 -0.021)" d="M80 0V530H162V430Q174 462 195.0 486.5Q216 511 246.5 525.5Q277 540 315 540Q335 540 347.5 538.0Q360 536 370 533V451Q357 456 344.5 458.0Q332 460 310 460Q270 460 238.0 441.0Q206 422 187.0 388.5Q168 355 168 310V0Z"/>
+</g>
+</svg>

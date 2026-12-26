@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="580" height="335" viewBox="0 0 580 335">
+<title>&#1069;&#1083;&#1077;&#1082;&#1090;&#1088;&#1080;&#1095;&#1077;&#1089;&#1082;&#1072;&#1103; &#1089;&#1093;&#1077;&#1084;&#1072;</title>
+<rect width="580" height="335" fill="#FFFFFF"/>
+<polyline points="84,155 84,57 496,57 496,155 84,155" fill="none" stroke="#151515" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="255.5" y="44.5" width="65" height="25" rx="2" fill="#D9D4FF" stroke="#6F5EF1" stroke-width="2.3"/>
+<g fill="#151515" aria-label="R&#8322;">
+<path transform="translate(277.08 35.5) scale(0.021 -0.021)" d="M100 0V700H345Q433 700 491.5 672.5Q550 645 580.0 597.5Q610 550 610 490Q610 420 568.5 367.5Q527 315 446 294L630 0H519L352 282H194V0ZM194 362H335Q432 362 474.0 397.5Q516 433 516 490Q516 547 474.0 582.5Q432 618 335 618H194Z"/>
+<path transform="translate(291.36 35.5) scale(0.021 -0.021)" d="M30 0V64L179 192Q217 224 228.0 243.5Q239 263 239 285Q239 305 223.5 319.5Q208 334 180 334Q152 334 136.5 319.5Q121 305 121 285H35Q35 338 73.5 374.0Q112 410 180 410Q248 410 286.5 374.0Q325 338 325 285Q325 259 314.5 236.0Q304 213 282.0 190.5Q260 168 226 141L142 74H330V0Z"/>
+</g>
+<rect x="180" y="151" width="18" height="8" fill="#FFFFFF"/>
+<polyline points="182,143 182,167" fill="none" stroke="#151515" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="196,133 196,177" fill="none" stroke="#151515" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="#151515" aria-label="&#949;, r">
+<path transform="translate(173.4545 124) scale(0.0103 -0.0103)" d="M395 604Q283 628 223 693Q163 757 163 850Q163 991 277 1070Q390 1148 586 1148Q662 1148 747.0 1136.0Q832 1124 930 1100V933Q833 962 753 975Q672 988 601 988Q482 988 413 942Q343 896 343 832Q343 762 411 717Q478 673 594 673H749V521H601Q464 521 392 470Q314 414 314 326Q314 236 398 180Q483 124 634 124Q727 124 812 142Q897 161 968 198V27Q878 -1 794 -15Q709 -29 629 -29Q391 -29 262 62Q133 153 133 326Q133 434 202.0 507.0Q271 580 395 604Z"/>
+<path transform="translate(184.8055 124) scale(0.021 -0.021)" d="M55 -150 95 0V110H205V0L105 -150Z"/>
+<path transform="translate(196.3555 124) scale(0.021 -0.021)" d="M80 0V530H162V430Q174 462 195.0 486.5Q216 511 246.5 525.5Q277 540 315 540Q335 540 347.5 538.0Q360 536 370 533V451Q357 456 344.5 458.0Q332 460 310 460Q270 460 238.0 441.0Q206 422 187.0 388.5Q168 355 168 310V0Z"/>
+</g>
+<rect x="335.5" y="142.5" width="65" height="25" rx="2" fill="#D9D4FF" stroke="#6F5EF1" stroke-width="2.3"/>
+<g fill="#151515" aria-label="R&#8321;">
+<path transform="translate(358.235 133.5) scale(0.021 -0.021)" d="M100 0V700H345Q433 700 491.5 672.5Q550 645 580.0 597.5Q610 550 610 490Q610 420 568.5 367.5Q527 315 446 294L630 0H519L352 282H194V0ZM194 362H335Q432 362 474.0 397.5Q516 433 516 490Q516 547 474.0 582.5Q432 618 335 618H194Z"/>
+<path transform="translate(372.515 133.5) scale(0.021 -0.021)" d="M129 0V310L25 236V322L135 400H215V0Z"/>
+</g>
+<polyline points="136,155 136,266 445,266 445,155" fill="none" stroke="#151515" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="136" cy="155" r="3.8" fill="#151515"/>
+<circle cx="445" cy="155" r="3.8" fill="#151515"/>
+<circle cx="291" cy="266" r="19" fill="#FFFFFF" stroke="#151515" stroke-width="2.2"/>
+<g fill="#151515" aria-label="V">
+<path transform="translate(283.965 273) scale(0.021 -0.021)" d="M293 0 20 700H122L341 120L552 700H650L387 0Z"/>
+</g>
+</svg>

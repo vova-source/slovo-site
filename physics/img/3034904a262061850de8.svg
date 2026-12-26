@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="470" height="372" viewBox="0 0 470 372">
+<title>75</title>
+<rect width="470" height="372" fill="#FFFFFF"/>
+<polyline points="61,308 444,308" fill="none" stroke="#151515" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="444,308 434,303.4 434,312.6" fill="#151515" stroke="none" stroke-width="0"/>
+<polyline points="61,308 61,45" fill="none" stroke="#151515" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="61,45 56.4,55 65.6,55" fill="#151515" stroke="none" stroke-width="0"/>
+<g fill="#151515" aria-label="V">
+<path transform="translate(55 37) scale(0.021 -0.021)" d="M293 0 20 700H122L341 120L552 700H650L387 0Z"/>
+</g>
+<g fill="#151515" aria-label="T">
+<path transform="translate(446.98 352) scale(0.021 -0.021)" d="M263 0V618H20V700H600V618H357V0Z"/>
+</g>
+<g fill="#151515" aria-label="0">
+<path transform="translate(41.84 332) scale(0.018 -0.018)" d="M310 -10Q259 -10 214.0 7.5Q169 25 134.0 66.0Q99 107 79.5 176.5Q60 246 60 350V370Q60 467 79.5 532.5Q99 598 134.0 637.0Q169 676 214.0 693.0Q259 710 310 710Q361 710 406.0 693.0Q451 676 486.0 637.0Q521 598 540.5 532.5Q560 467 560 370V350Q560 246 540.5 176.5Q521 107 486.0 66.0Q451 25 406.0 7.5Q361 -10 310 -10ZM310 72Q342 72 370.0 83.5Q398 95 419.5 125.5Q441 156 453.5 210.5Q466 265 466 350V370Q466 474 444.5 530.0Q423 586 387.5 607.0Q352 628 310 628Q268 628 232.5 607.0Q197 586 175.5 530.0Q154 474 154 370V350Q154 265 166.5 210.5Q179 156 200.5 125.5Q222 95 250.5 83.5Q279 72 310 72Z"/>
+</g>
+<polyline points="61,308 203.093,230.692" fill="none" stroke="#7A7A7A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<polyline points="203.093,230.692 383.77,132.3" fill="none" stroke="#6F5EF1" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="203.093" cy="230.692" r="3.8" fill="#6F5EF1"/>
+<circle cx="383.77" cy="132.3" r="3.8" fill="#6F5EF1"/>
+<g fill="#151515" aria-label="1">
+<path transform="translate(188.0005 218.692) scale(0.021 -0.021)" d="M55 0V82H222V597L55 478V580L224 700H318V82H455V0Z"/>
+</g>
+<g fill="#151515" aria-label="2">
+<path transform="translate(380.68 120.3) scale(0.021 -0.021)" d="M40 0V77L320 320Q363 356 386.0 383.5Q409 411 417.5 436.0Q426 461 426 490Q426 549 391.0 587.5Q356 626 295 626Q222 626 183.0 586.5Q144 547 144 475H50Q50 544 80.5 597.0Q111 650 166.5 680.0Q222 710 295 710Q366 710 416.5 681.5Q467 653 493.5 603.5Q520 554 520 490Q520 442 501.0 402.5Q482 363 448.5 328.0Q415 293 371 255L162 82H530V0Z"/>
+</g>
+<polygon points="311.4992,171.6568 297.2224,172.6224 302.9423,183.1259" fill="#6F5EF1" stroke="none" stroke-width="0"/>
+</svg>

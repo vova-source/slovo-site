@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="335" viewBox="0 0 460 335">
+<title>&#1058;&#1086;&#1095;&#1082;&#1080; &#1074; &#1087;&#1086;&#1083;&#1077; &#1088;&#1072;&#1074;&#1085;&#1086;&#1084;&#1077;&#1088;&#1085;&#1086; &#1079;&#1072;&#1088;&#1103;&#1078;&#1077;&#1085;&#1085;&#1086;&#1081; &#1087;&#1083;&#1072;&#1089;&#1090;&#1080;&#1085;&#1099;</title>
+<rect width="460" height="335" fill="#FFFFFF"/>
+<rect x="53" y="283" width="337" height="10" fill="#D9D4FF" stroke="#6F5EF1" stroke-width="1.9"/>
+<polyline points="91,47 91,281" fill="none" stroke="#6F5EF1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="91,125 91,91" fill="none" stroke="#6F5EF1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="91,91 86.4,101 95.6,101" fill="#6F5EF1" stroke="none" stroke-width="0"/>
+<polyline points="173.3333,47 173.3333,281" fill="none" stroke="#6F5EF1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="173.3333,125 173.3333,91" fill="none" stroke="#6F5EF1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="173.3333,91 168.7333,101 177.9333,101" fill="#6F5EF1" stroke="none" stroke-width="0"/>
+<polyline points="255.6667,47 255.6667,281" fill="none" stroke="#6F5EF1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="255.6667,125 255.6667,91" fill="none" stroke="#6F5EF1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="255.6667,91 251.0667,101 260.2667,101" fill="#6F5EF1" stroke="none" stroke-width="0"/>
+<polyline points="338,47 338,281" fill="none" stroke="#6F5EF1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="338,125 338,91" fill="none" stroke="#6F5EF1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="338,91 333.4,101 342.6,101" fill="#6F5EF1" stroke="none" stroke-width="0"/>
+<g fill="#151515" aria-label="E">
+<path transform="translate(365 68) scale(0.023 -0.023)" d="M100 0V700H550V618H194V401H520V319H194V82H550V0Z"/>
+</g>
+<polyline points="365,48.22 379.26,48.22" fill="none" stroke="#151515" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="379.26,48.22 375.06,46.288 375.06,50.152" fill="#151515" stroke="none" stroke-width="0"/>
+<polyline points="91,224 338,224 338,145 91,224" fill="none" stroke="#7A7A7A" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<polyline points="326,224 326,212 338,212" fill="none" stroke="#151515" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="91" cy="224" r="4" fill="#6F5EF1"/>
+<g fill="#151515" aria-label="A">
+<path transform="translate(66.3 232) scale(0.02 -0.02)" d="M20 0 288 700H382L650 0H548L481 174H185L118 0ZM216 256H450L333 580Z"/>
+</g>
+<circle cx="338" cy="224" r="4" fill="#6F5EF1"/>
+<g fill="#151515" aria-label="B">
+<path transform="translate(349.3 232) scale(0.02 -0.02)" d="M100 0V700H350Q475 700 532.5 647.5Q590 595 590 513Q590 459 560.0 420.5Q530 382 486 365Q548 351 584.0 308.5Q620 266 620 198Q620 141 595.0 96.5Q570 52 515.0 26.0Q460 0 370 0ZM194 82H370Q460 82 493.0 114.5Q526 147 526 201Q526 256 493.0 288.5Q460 321 369 321H194ZM194 399H350Q434 399 465.0 430.0Q496 461 496 509Q496 558 465.0 588.0Q434 618 350 618H194Z"/>
+</g>
+<circle cx="338" cy="145" r="4" fill="#6F5EF1"/>
+<g fill="#151515" aria-label="C">
+<path transform="translate(347.2 140) scale(0.02 -0.02)" d="M355 -10Q277 -10 210.0 27.0Q143 64 101.5 142.5Q60 221 60 345V365Q60 455 84.0 520.0Q108 585 149.0 627.0Q190 669 243.5 689.5Q297 710 355 710Q412 710 459.5 695.0Q507 680 543.0 652.0Q579 624 601.5 583.0Q624 542 630 490H530Q516 558 471.0 592.0Q426 626 355 626Q306 626 261.0 601.0Q216 576 188.0 518.5Q160 461 160 365V345Q160 269 177.5 217.0Q195 165 224.0 133.5Q253 102 287.5 88.0Q322 74 355 74Q433 74 477.0 112.0Q521 150 530 210H630Q622 152 598.0 110.0Q574 68 537.5 41.5Q501 15 454.5 2.5Q408 -10 355 -10Z"/>
+</g>
+</svg>

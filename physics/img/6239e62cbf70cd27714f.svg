@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xodm="http://www.corel.com/coreldraw/odm/2003" xml:space="preserve" width="97.6052mm" height="37.5868mm" version="1.1" style="shape-rendering:geometricPrecision; text-rendering:geometricPrecision; image-rendering:optimizeQuality; fill-rule:evenodd; clip-rule:evenodd" viewBox="0 0 9760.52 3758.68">
+ <defs>
+  <font id="FontID0" font-variant="normal" class="str1" style="fill-rule:nonzero" font-style="normal" font-weight="300">
+	
+   
+   <glyph unicode="+" d="M524.998 316.995l-215.503 0 0 -226.499 -38.9998 0 0 226.499 -214.995 0 0 36.5077 214.995 0 0 225.495 38.9998 0 0 -225.495 215.503 0 0 -36.5077z"/>
+   <glyph unicode="_" d="M421.994 -102.496l0 -34.0038 -393.991 0 0 34.0038 393.991 0z"/>
+   <glyph unicode="v" d="M481.498 497.502l-209.999 -497.502 -41.9998 0 -209.999 497.502 37.4999 0c4.66534,0 8.5039,-1.16929 11.5039,-3.67321 2.99999,-2.49212 4.99604,-5.32675 5.99998,-8.32674l164.491 -392.502c5.00785,-14.6692 8.99996,-29.1613 12,-43.4998 2.99999,14.3385 7.16926,28.8306 12.5078,43.4998l164.999 392.502c1.66535,3.6614 3.99211,6.66139 6.82674,8.83461 2.83463,2.16141 6.16533,3.16534 10.1693,3.16534l35.9999 0z"/>
+   <glyph unicode="&#8594;" d="M938.999 317.5l-276.008 -276.008 -15.4968 16.0011c-3.98881,4.33268 -5.50181,8.50488 -4.49315,12.5166 1.00867,3.98881 3.32401,7.81716 6.99188,11.485l191.005 189.996c6.00614,6.35001 11.8289,11.8518 17.3307,16.5054 5.50181,4.67654 10.4993,8.82582 15.1758,12.4937 -9.99496,-1.3296 -20.8381,-2.31535 -32.667,-3.16354 -11.8289,-0.825272 -24.8269,-1.3296 -38.8336,-1.3296l-737.013 0 0 43.5102 737.013 0c14.0067,0 27.0047,-0.343863 38.9941,-1.16913 12.0123,-0.848196 22.993,-1.99441 33.0109,-3.34694 -10.0179,7.33575 -20.9986,17.0098 -33.0109,28.9991l-192.495 192.013c-3.66787,3.66787 -6.00614,7.49622 -6.99188,11.3246 -1.00867,3.82834 0.320939,7.84008 3.98881,12.1728l15.4968 16.5054 278.002 -278.506z"/>
+  </font>
+  <style type="text/css">
+   
+    @font-face { font-family:"Lato Light";font-variant:normal;font-style:normal;font-weight:300;src:url("#FontID0") format(svg)}
+    .str1 {stroke-width:59.05;stroke-miterlimit:22.9256}
+    .str0 {stroke:#2B2A29;stroke-width:50;stroke-miterlimit:22.9256}
+    .str2 {stroke:#1F9AFF;stroke-width:50;stroke-miterlimit:22.9256}
+    .str3 {stroke:#2B2A29;stroke-width:50;stroke-miterlimit:22.9256;stroke-dasharray:250.000000 250.000000}
+    .fil0 {fill:none}
+    .fil4 {fill:none}
+    .fil1 {fill:#2B2A29}
+    .fil3 {fill:#2B2A29;fill-rule:nonzero}
+    .fil2 {fill:#1F9AFF;fill-opacity:0.478431}
+    .fnt1 {font-weight:300;font-size:436.22px;font-family:'Lato Light'}
+    .fnt0 {font-weight:300;font-size:846.67px;font-family:'Lato Light'}
+   
+  </style>
+ </defs>
+ <g id="&#1057;&#1083;&#1086;&#1081;_x0020_1">
+  <rect class="fil0 str0" x="126.91" y="132.5" width="9480.22" height="706.78"/>
+  <text x="493.7" y="792.87" class="fil1 str2 fnt0">+</text>
+  <text x="2391.4" y="794.03" class="fil1 str2 fnt0">+</text>
+  <text x="4387.32" y="794.03" class="fil1 str2 fnt0">+</text>
+  <text x="6523.8" y="794.03" class="fil1 str2 fnt0">+</text>
+  <text x="8704.85" y="791.59" class="fil1 str2 fnt0">+</text>
+  <rect class="fil0 str0" x="148.53" y="2934.4" width="9480.22" height="706.78"/>
+  <g transform="matrix(1.26096 0 0 1 -5655.13 1323.15)">
+   <text x="4880.26" y="1879.34" class="fil1 str2 fnt0">_</text>
+  </g>
+  <g transform="matrix(1.26096 0 0 1 -3760.3 1328.53)">
+   <text x="4880.26" y="1879.34" class="fil1 str2 fnt0">_</text>
+  </g>
+  <g transform="matrix(1.26096 0 0 1 -1759.86 1324.18)">
+   <text x="4880.26" y="1879.34" class="fil1 str2 fnt0">_</text>
+  </g>
+  <g transform="matrix(1.26096 0 0 1 362.605 1328.53)">
+   <text x="4880.26" y="1879.34" class="fil1 str2 fnt0">_</text>
+  </g>
+  <g transform="matrix(1.26096 0 0 1 2596.34 1334.58)">
+   <text x="4880.26" y="1879.34" class="fil1 str2 fnt0">_</text>
+  </g>
+  <path class="fil2" d="M418.95 1644.44c166.08,0 300.72,134.64 300.72,300.72 0,166.08 -134.64,300.72 -300.72,300.72 -166.08,0 -300.72,-134.64 -300.72,-300.72 0,-166.08 134.64,-300.72 300.72,-300.72z"/>
+  <line class="fil0 str3" x1="2438.5" y1="1961.39" x2="9541.62" y2="1950.34"/>
+  <g>
+   <path class="fil3" d="M2252.01 1986.73l-1532.92 3.06 -0.1 -50 1532.92 -3.06 0.1 50zm175.84 -25.34l-349.7 150.7 4.52 -9.39 4.23 -9.38 3.94 -9.38 3.64 -9.39 3.35 -9.38 3.06 -9.38 2.76 -9.38 2.47 -9.38 2.18 -9.38 1.89 -9.38 1.59 -9.38 1.3 -9.37 1.01 -9.38 0.71 -9.38 0.42 -9.37 0.13 -9.38 -0.16 -9.37 -0.46 -9.38 -0.75 -9.37 -1.05 -9.37 -1.33 -9.38 -1.63 -9.37 -1.93 -9.37 -2.21 -9.37 -2.51 -9.37 -2.8 -9.37 -3.1 -9.37 -3.39 -9.37 -3.68 -9.36 -3.97 -9.37 -4.27 -9.37 -4.56 -9.36 0 0 350.3 149.3z"/>
+  </g>
+  <path class="fil4 str2" d="M418.95 1644.44c166.08,0 300.72,134.64 300.72,300.72 0,166.08 -134.64,300.72 -300.72,300.72 -166.08,0 -300.72,-134.64 -300.72,-300.72 0,-166.08 134.64,-300.72 300.72,-300.72z"/>
+  <text x="2199.67" y="1711.13" class="fil1 fnt0">v</text>
+  <g transform="matrix(1.08998 0 0 1 -3125.03 -628.197)">
+   <text x="4880.26" y="1879.34" class="fil1 fnt1">&#8594;</text>
+  </g>
+ </g>
+</svg>

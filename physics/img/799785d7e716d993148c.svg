@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 390" width="1160" height="780"><rect width="580" height="390" fill="#fff"/>
+<g fill="none" stroke="#000" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+<polygon points="165,157 513,157 455,215 110,215"/><path d="M110,215 A173,130 0 0 0 455,215"/>
+<path d="M513,157 C512,205 480,245 430,268"/><path d="M430,268 A173,130 0 0 1 167,157" stroke-dasharray="9 7"/>
+<line x1="195" y1="187" x2="455" y2="187"/><line x1="313" y1="72" x2="313" y2="318" stroke-dasharray="9 7" stroke-width="1.8"/></g>
+<g fill="none" stroke="#6F5EF1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="123" y1="378" x2="313" y2="188"/><line x1="313" y1="188" x2="538.2" y2="58.0"/><path d="M386,188 A73,73 0 0 0 376.5,151.5" stroke-width="2"/><path d="M313,228 A40,40 0 0 1 284.7,216.3" stroke-width="2"/></g>
+<polygon fill="#6F5EF1" points="253.0,248.0 238.2,254.4 246.6,262.8"/><polygon fill="#6F5EF1" points="143.0,358.0 128.2,364.4 136.6,372.8"/><polygon fill="#6F5EF1" points="448.0,112.0 432.0,114.3 438.0,124.7"/>
+<g fill="#6F5EF1"><circle cx="313" cy="188" r="4.5"/><circle cx="200" cy="301" r="4.5"/><circle cx="313" cy="320" r="4.5"/></g>
+<g font-family="Golos Text, Golos, sans-serif" fill="#000" font-size="32"><text x="272" y="148" font-style="italic">O</text><text x="214" y="328" font-style="italic">A</text><text x="394" y="176">30&#176;</text><text x="326" y="262">45&#176;</text></g></svg>
