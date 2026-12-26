@@ -74,7 +74,7 @@ const gameIcons={
 };
 Object.assign(icons,gameIcons);
 const modes={
- ...(physics?{formula:{name:'Формулы',icon:'zap',tag:'10 вопросов',intro:'Выбери раздел физики и найди верную формулу среди четырёх вариантов.'}}:{}),
+ ...(physics?{formula:{name:'Формулы',icon:'zap',tag:'10 вопросов',intro:'Выбери тему и найди верную формулу из четырёх. В справочнике — '+formulaCards.length+' вопросов.'}}:{}),
  speed:{name:'Спринт',icon:'clock',tag:'5 минут',intro:'Реши как можно больше задач, пока идёт отсчёт.'},
  survive:{name:'До первой ошибки',icon:'heart',tag:'1 жизнь',intro:'Собери серию верных ответов. Первая ошибка завершит игру.'},
  choice:{name:'Точный ответ',icon:'target',tag:'10 задач',intro:'Выбери один из четырёх ответов. На каждую задачу одна попытка.'}
@@ -171,7 +171,7 @@ function games(){
 }
 function roundRow(r){
  const g=modes[r.key];
- return `<div class="roundRow g-${r.key}"><div class="g-emblem">${ic(g.icon)}</div><div><b>${g.name}${r.key==='formula'?' · '+esc(formulaLabel(r.section)):''}</b><small>${new Date(r.time).toLocaleString('ru',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})} · ${clockText(r.duration)}</small></div><div class="g-right"><b>${r.score} из ${r.n}</b><small>верно</small></div>${btn(r.key==='formula'&&Number.isInteger(r.section)&&r.section>=0&&r.section<9?'formulaStart:'+r.section:'game:'+r.key,'','round soft','replay','Сыграть снова · '+g.name)}</div>`
+ return `<div class="roundRow g-${r.key}"><div class="g-emblem">${ic(g.icon)}</div><div><b>${g.name}${r.key==='formula'?' · '+esc(formulaLabel(r.section,r.topic)):''}</b><small>${new Date(r.time).toLocaleString('ru',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})} · ${clockText(r.duration)}</small></div><div class="g-right"><b>${r.score} из ${r.n}</b><small>верно</small></div>${btn(r.key==='formula'&&Number.isInteger(r.section)&&r.section>=0&&r.section<9?topicAction(r.section,formulaTopics.find(g=>g.key===r.topic)?.key):'game:'+r.key,'','round soft','replay','Сыграть снова · '+g.name)}</div>`
 }
 function gameHistory(){
  const rows=pastGames();modal('История игр',rows.length?`<div class="rounds">${rows.map(roundRow).join('')}</div><small>Здесь сохраняются последние 30 игр в этом браузере.</small>`:`<div class="g-empty"><div>${ic('cup')}</div><h3>Пока нет завершённых игр</h3><p>Здесь появятся результаты новых раундов. Личные рекорды видны на карточках игр.</p>${btn('close','Выбрать игру','primary')}</div>`)
@@ -242,22 +242,22 @@ function gameEnd(){
   const last=bestGame(mode),time=Math.min(Date.now(),end||Infinity);
   quiz.finished=true;quiz.elapsed=Math.max(0,time-start);quiz.newBest=score>last;
   if(mode==='formula'){
-   const section=quiz.section;
-   quiz.newBest=section>=0&&n===10&&score>(formulaScore(section));
-   if(section>=0&&n===10){
-    state.formulaBest={...state.formulaBest,[section]:Math.max(formulaScore(section),score)};
-    state.records[mode]=Math.max(last,score)
+   const section=quiz.section,key=quiz.topic||section,full=n===quiz.list.length;
+   quiz.newBest=section>=0&&full&&score>formulaScore(key);
+   if(section>=0&&full){
+    state.formulaBest={...state.formulaBest,[key]:Math.max(formulaScore(key),score)};
+    if(n===10)state.records[mode]=Math.max(last,score)
    }
   }else state.records[mode]=Math.max(last,score);
-  if(n)state.rounds=[{key:mode,time,n,score,duration:quiz.elapsed,...(mode==='formula'?{section:quiz.section}:{})},...pastGames()].slice(0,30);
+  if(n)state.rounds=[{key:mode,time,n,score,duration:quiz.elapsed,...(mode==='formula'?{section:quiz.section,topic:quiz.topic}:{})},...pastGames()].slice(0,30);
   save();if(tab==='games')games()
  }
  const missed=list.filter((id,i)=>marks[i]===false);
  const heading=quiz.newBest?'Новый рекорд!':!n?'Раунд завершён':mode==='speed'&&Date.now()>=end?'Время вышло':score===n?'Без ошибок!':'Итоги игры';
- gamePanel(heading,`<div class="g-result"><div class="g-resultpic">${gameArt(mode)}</div><h3>${heading}</h3>${mode==='formula'?'<small>'+esc(formulaLabel(quiz.section))+'</small>':''}
+ gamePanel(heading,`<div class="g-result"><div class="g-resultpic">${gameArt(mode)}</div><h3>${heading}</h3>${mode==='formula'?'<small>'+esc(formulaLabel(quiz.section,quiz.topic))+'</small>':''}
  <p>${n?`Верных ответов — <b>${score} из ${n}</b>`:'В этом раунде нет ответов.'}</p></div>
- <div class="g-metrics">${[['cup',gameCount(mode==='formula'&&quiz.section>=0?formulaScore(quiz.section):bestGame(mode),mode),'Рекорд'],['zap',longest,'Лучшая серия'],['clock',clockText(quiz.elapsed),'Время']].map(([icon,value,text])=>`<div>${ic(icon)}<strong>${value}</strong><small>${text}</small></div>`).join('')}</div>
- <div class="g-actions">${btn(mode==='formula'&&quiz.section>=0?'formulaStart:'+quiz.section:'game:'+mode,'Сыграть ещё','g-play','replay')}${missed.length?btn(mode==='formula'?'formulaRetry':'repeat','Повторить ошибки · '+missed.length,'outline','again'):''}</div>${mode==='formula'&&quiz.section>=0?btn('formulaMenu:0','Сменить раздел','soft'):''}${btn('close',tab==='games'?'К выбору игры':'К темам','link g-exit')}`)
+ <div class="g-metrics">${[['cup',mode==='formula'&&quiz.section>=0?formulaScore(quiz.topic||quiz.section)+' / '+quiz.list.length:gameCount(bestGame(mode),mode),'Рекорд'],['zap',longest,'Лучшая серия'],['clock',clockText(quiz.elapsed),'Время']].map(([icon,value,text])=>`<div>${ic(icon)}<strong>${value}</strong><small>${text}</small></div>`).join('')}</div>
+ <div class="g-actions">${btn(mode==='formula'&&quiz.section>=0?topicAction(quiz.section,quiz.topic):'game:'+mode,'Сыграть ещё','g-play','replay')}${missed.length?btn(mode==='formula'?'formulaRetry':'repeat','Повторить ошибки · '+missed.length,'outline','again'):''}</div>${mode==='formula'&&quiz.section>=0?btn(quiz.topic?'formulaBook:'+quiz.section:'formulaMenu:0',quiz.topic?'Сменить тему':'Сменить раздел','soft'):''}${btn('close',tab==='games'?'К выбору игры':'К темам','link g-exit')}`)
 }
 function confirmGameEnd(){
  if(!isGame()||quiz.finished||!completed(quiz))return close();
@@ -680,7 +680,7 @@ async function restore(){
 function act(action){
  const [k,v,b,c]=action.split(':'),n=+v;
  if(!db.length)return;
- if(physics&&formulaAction(k,n))return;
+ if(physics&&formulaAction(k,n,v))return;
  switch(k){
  case 'tab':if(tab===v&&window.scrollY>300&&!dlg.open)window.scrollTo({top:0,behavior:'instant'});else navigate(v);break;
  case 'home':navigate('all',{});break;

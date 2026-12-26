@@ -75,3 +75,39 @@ main .tools .physToggle #count{padding:3px 7px;font-size:12px;color:var(--accent
  .physicsSite .subjects :is(a,span),.physicsSite header .bar .brand,.physicsSite .rail nav button{transition-property:color,background-color,box-shadow}
  .g-formula .g-choices button:disabled{transition:none}
 }
+
+@media screen{
+ .formulaIntro{display:grid;gap:7px}
+ .formulaIntro small,.formulaGroup small{font-weight:600;color:var(--hint)}
+ .bookSearch{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+ .bookSearch :is(.field,input,.select,select){min-width:0;width:100%;text-overflow:ellipsis}
+ .bookSearch .select select{padding-right:30px}
+ .bookHead{display:flex;align-items:center;justify-content:space-between}
+ .formulaGroup{border:1px solid var(--edge);border-radius:16px;overflow:hidden;background:var(--paper)}
+ .bookTitle{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:14px}
+ .bookTitle small{font-size:13px}
+ .bookTitle b{font-size:17px;font-weight:800;letter-spacing:-.025em}
+ .bookTitle button{grid-column:2;grid-row:1/4;font-size:14px;padding-inline:12px}
+ .formulaGroup details{margin:0;border-radius:0;border:0;border-top:1px solid var(--edge);background:var(--wash);padding:0}
+ .formulaGroup summary{padding:11px 14px;color:var(--accent);font-size:14px}
+ .equations>div{padding:14px;border-top:1px solid var(--edge)}
+ .equations .math{color:var(--ink);font-size:19px;background:var(--paper);border:1px solid var(--edge);padding:14px;margin-block:10px;border-radius:11px}
+ .equations p{font-size:14px;line-height:1.55;color:var(--hint);margin:0}
+ .equations small.bad{display:block;color:var(--red)}
+ .formulaNote>.katex{max-width:100%;overflow-x:auto;padding-block:6px}
+}
+@media screen and (max-width:520px){
+ .bookSearch{grid-template-columns:minmax(0,1fr)}
+ .bookTitle{padding:11px;gap:3px 7px}
+ .bookTitle b{font-size:15px}
+ .bookTitle small{font-size:12px}
+ .bookTitle button{font-size:13px;padding:8px 9px}
+ .bookTitle button svg{display:none}
+ .formulaGroup summary{font-size:13px;padding:10px 11px}
+}
+
+@media screen{
+ .g-formula .g-choices button b>.katex{white-space:nowrap;display:inline-block}
+ .g-formula .g-choices.longFormula{grid-template-columns:1fr}
+ .g-formula .g-choices.longFormula button{min-height:66px;padding:9px 20px}
+}

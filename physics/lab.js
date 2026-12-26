@@ -106,26 +106,32 @@ function themeVideos(index){
 const formulaIndex=new Map(formulaCards.map(card=>[card.id,card]));
 const formulaErrors=()=>Array.isArray(state.formulaErrors)?[...new Set(state.formulaErrors.filter(id=>formulaIndex.has(id)))]:[];
 const formulaScore=s=>Number.isSafeInteger(state.formulaBest?.[s])?state.formulaBest[s]:0;
-const formulaLabel=s=>s===-1?'Повтор ошибок':physSections[s]||physSections[0];
+const formulaLabel=(s,topic)=>formulaTopics.find(g=>g.key===topic)?.name||(s===-1?'Повтор ошибок':physSections[s]||physSections[0]);
+const formulaSeen=()=>new Set(Array.isArray(state.formulaSeen)?state.formulaSeen.filter(id=>formulaIndex.has(id)):[]);
+const topicAction=(s,topic)=>topic?'formulaTopic:'+topic:'formulaStart:'+s;
 function formulaMenu(section=0){
  quiz=null;
- const errors=formulaErrors();
+ const errors=formulaErrors(),seen=formulaSeen();
  const choices=physSections.slice(0,9).map((name,s)=>{
   const total=s?formulaCards.filter(c=>c.section===s).length:formulaCards.length;
   const best=state.formulaBest?.[s];
   return `<button class="formulaSection" data-do="formulaStart:${s}" ${s===section?'aria-pressed="true"':''}><span>${name}</span><small>${Number.isInteger(best)?'Рекорд · '+best+'/10':plural(total,['формула','формулы','формул'])}</small>${ic('play')}</button>`
  });
- modal('Формулы',`<p>Выбери раздел. В раунде 10 вопросов с четырьмя вариантами ответа.</p>
+ modal('Формулы',`<div class="formulaIntro"><b>${formulaCards.length} вопросов · ${plural(formulaTopics.length,['тема','темы','тем'])}</b><small>Пройдено ${seen.size} из ${formulaCards.length}</small><div class="barline"><div style="width:${100*seen.size/formulaCards.length}%"></div></div></div>
+ ${btn('formulaBook:'+section,'Справочник и выбор темы','soft','book')}
+ <b>Играть по разделам · 10 вопросов</b>
  ${section>0?btn('formulaStart:'+section,'Начать · '+formulaLabel(section),'primary','play'):''}
  ${errors.length?btn('formulaStart:-1','Повторить ошибки · '+errors.length,'soft','again'):''}
  <div class="formulaSections">${choices.join('')}</div>`);
 }
-function formulaStart(section,missed){
- const errors=formulaErrors();
- const pool=formulaCards.filter(c=>!section||c.section===section);
- const list=missed||(section===-1?shuffle(errors).slice(0,10):shuffle(pool).sort((a,b)=>Number(errors.includes(b.id))-Number(errors.includes(a.id))).slice(0,10).map(c=>c.id));
+function formulaStart(section,missed,topic){
+ const errors=formulaErrors(),seen=formulaSeen(),g=formulaTopics.find(t=>t.key===topic);
+ if(g)section=g.section;
+ const pool=shuffle(g?g.ids:formulaCards.filter(c=>!section||c.section===section).map(c=>c.id));
+ const prior=pool.filter(id=>errors.includes(id)),fresh=pool.filter(id=>!seen.has(id)&&!errors.includes(id)),known=pool.filter(id=>seen.has(id)&&!errors.includes(id));
+ const list=missed||(section===-1?shuffle(errors).slice(0,10):shuffle([...prior.slice(0,3),...fresh,...prior.slice(3),...known].slice(0,10)));
  if(!list.length)return formulaMenu();
- quiz={mode:'formula',section,marks:{},inputs:{},start:Date.now(),list,pos:0,name:'Формулы'};
+ quiz={mode:'formula',section,topic,marks:{},inputs:{},start:Date.now(),list,pos:0,name:'Формулы'};
  formulaPlay()
 }
 function formulaPlay(){
@@ -138,10 +144,12 @@ function formulaPlay(){
   return `<button data-do="formulaPick:${i}" class="${style}" ${answered?'disabled':''}><span>${i+1}</span><b>${equation(v)}</b>${answered&&(yes||chosen)?ic(yes?'check':'x'):''}</button>`
  }).join('');
  gamePanel('Формулы',`${gameMeter('formula',pos,marks,list.length)}
- <div class="g-problem"><small>${physSections[card.section]}</small><h3>${esc(card.prompt)}</h3></div>
+ <div class="g-problem"><small>${esc(formulaLabel(card.section,quiz.topic))}</small><h3>${esc(card.prompt)}</h3></div>
  <div class="stack" id="answerZone"><div class="g-choices">${controls}</div>
  ${answered?`<div role="status" class="formulaNote ${marks[pos]?'g-yes':'g-no'}"><b>${marks[pos]?'Верно!':'Ошибка. Верный ответ'}</b> ${equation(card.right)}<p>${esc(card.why)}</p></div>
  <div class="continue">${btn(last?'finish':'next',last?'Итоги':'Дальше','g-play g-wide',last?'cup':'play')}</div>`:`<div class="g-under"><small>Выбери формулу</small>${btn('endGame','Завершить игру','link')}</div>`}</div>`);
+ const options=dlg.querySelector('.g-choices');
+ if([...options.querySelectorAll('.katex')].some(tex=>tex.getBoundingClientRect().width>tex.closest('button').clientWidth-12))options.classList.add('longFormula');
  if(answered)dlg.querySelector('.continue button').focus({preventScroll:true})
 }
 function formulaPick(i){
@@ -150,12 +158,12 @@ function formulaPick(i){
  const card=formulaIndex.get(list[pos]),errors=new Set(formulaErrors());
  inputs[pos]=choices[i];marks[pos]=choices[i]===card.right;
  if(marks[pos])errors.delete(card.id);else errors.add(card.id);
- state.formulaErrors=[...errors];
+ state.formulaErrors=[...errors];state.formulaSeen=[...formulaSeen().add(card.id)];
  if(!state.days.includes(date()))state.days.push(date());
  save();update();formulaPlay();
  dlg.querySelector('.continue').scrollIntoView({block:'nearest'})
 }
-function formulaAction(key,n){
+function formulaAction(key,n,v){
  switch(key){
  case 'byTheme':state.byTheme=!!n;filter='';save();render();break;
  case 'themeOpen':themeOpen(n);break;
@@ -167,9 +175,46 @@ function formulaAction(key,n){
  }
  case 'formulaMenu':formulaMenu(n);break;
  case 'formulaStart':formulaStart(n);break;
+ case 'formulaBook':formulaBook(n);break;
+ case 'formulaTopic':formulaStart(0,null,v);break;
  case 'formulaPick':formulaPick(n);break;
  case 'formulaRetry':formulaStart(-1,quiz.list.filter((id,i)=>quiz.marks[i]===false));break;
  default:return false
  }
  return true
+}
+
+function formulaBook(s){
+ const pickSection=physSections.slice(0,9).map((name,i)=>[i,name]);
+ modal('Справочник формул',`<div class="bookSearch"><label class="field">${ic('search')}<input id="seekFormula" type="search" placeholder="Тема или формула" aria-label="Поиск по формулам"></label>${sel('bookSection',pickSection,'Раздел физики')}</div>
+ <div class="bookHead"><small id="bookTotal" aria-live="polite"></small>${btn('formulaMenu:0','К разделам','link')}</div><div id="formulaList" class="stack"></div>`);
+ $('#bookSection').value=String(s||0);
+ const lookup=()=>{
+  const q=normalize($('#seekFormula').value),section=+$('#bookSection').value;
+  const done=formulaSeen(),errors=formulaErrors();
+  let count=0;
+  const out=formulaTopics.map(g=>{
+   if(section&&g.section!==section)return '';
+   const cards=g.ids.map(id=>formulaIndex.get(id)).filter(card=>!q||q.split(' ').every(part=>normalize([g.name,physSections[g.section],card.prompt,card.left+'='+card.right,card.why].join(' ')).includes(part)));
+   if(!cards.length)return '';
+   count+=cards.length;
+   const questions=Math.min(g.ids.length,10);
+   const row=document.createElement('div');row.className='formulaGroup';
+   row.innerHTML=`<div class="bookTitle"><small>${physSections[g.section]}</small><b>${esc(g.name)}</b>
+    <small>Пройдено ${g.ids.filter(id=>done.has(id)).length} из ${g.ids.length}${formulaScore(g.key)?' · Рекорд '+formulaScore(g.key)+'/'+questions:''}</small>
+    ${btn('formulaTopic:'+g.key,'Играть · '+questions,'soft','play','Играть · '+g.name)}</div><details><summary>${q?'Найдено':'Посмотреть формулы'} · ${cards.length}</summary><div class="equations"></div></details>`;
+   const details=row.querySelector('details');
+   function fill(){
+    const el=details.querySelector('.equations');
+    if(el.childElementCount)return;
+    el.innerHTML=cards.map(card=>`<div><b>${esc(card.prompt)}</b>${errors.includes(card.id)?'<small class="bad">Повторить</small>':''}<div class="math">${math('~\\displaystyle '+card.left+'='+card.right+'¤')}</div><p>${esc(card.why)}</p></div>`).join('')
+   }
+   details.ontoggle=()=>{if(details.open)fill()};
+   if(q&&cards.length<12){fill();details.open=true}
+   return row
+  }).filter(Boolean);
+  $('#bookTotal').textContent=plural(count,['вопрос','вопроса','вопросов']);
+  $('#formulaList').replaceChildren(...(count?out:['Ничего не найдено. Попробуй другую тему.']))
+ };
+ $('#bookSection').onchange=lookup;$('#seekFormula').oninput=lookup;lookup()
 }
