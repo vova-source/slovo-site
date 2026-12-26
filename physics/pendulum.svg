@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 205" fill="none">
+<defs>
+<radialGradient id="ball" cx=".27" cy=".24" r=".82"><stop stop-color="white"/><stop offset=".39" stop-color="#cbecff"/><stop offset=".73" stop-color="#969fff"/><stop offset="1" stop-color="#7851e7"/></radialGradient>
+<radialGradient id="gold" cx=".28" cy=".22" r=".8"><stop stop-color="#fffed7"/><stop offset=".47" stop-color="#ffda54"/><stop offset="1" stop-color="#ff8b3f"/></radialGradient>
+<g id="weight" stroke="#342e74" stroke-width="2.7"><path d="M0 0v79"/><circle r="16" cy="94" fill="url(#ball)"/><path d="M-9 90q2-4 6-5" stroke="white" stroke-linecap="round"/></g>
+<path id="spark" d="M0-12Q2-2 11 0Q1 2 0 12Q-1 2-11 0Q-1-2 0-12Z" fill="#fff7b4" stroke="#7049b7" stroke-width="1.5"/>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="177" cy="182" rx="110" ry="9" fill="#6133cd" opacity=".22"/>
+<g stroke="#332e76" stroke-width="3"><rect x="72" y="159" width="203" height="22" rx="9" fill="#6549d9"/><rect x="72" y="156" width="203" height="16" rx="7" fill="#ad9aff"/>
+<path d="M91 159V67q0-17 17-17h130q17 0 17 17v92" stroke-width="14"/>
+<path d="M91 159V67q0-17 17-17h130q17 0 17 17v92" stroke-width="8" stroke="#edeaff"/></g>
+<use href="#weight" x="142" y="50"/><use href="#weight" x="174" y="50"/><use href="#weight" x="206" y="50"/><use href="#weight" x="238" y="50"/>
+<path d="M110 50 48 121" stroke="#332e76" stroke-width="3"/>
+<circle cx="48" cy="121" r="16" fill="url(#gold)" stroke="#332e76" stroke-width="3"/><path d="M40 116l4-3" stroke="white" stroke-width="3"/>
+<path d="M66 135q27 13 53 9" stroke="#7145cd" stroke-width="2.5" stroke-dasharray="4 6"/>
+<path d="M27 105q7-10 19-13m-9-4 7-3M281 128q7 7 7 15" stroke="#8863e7" stroke-width="3"/>
+<use href="#spark" x="283" y="69"/><use href="#spark" x="115" y="100"/><use href="#spark" x="207" y="25"/>
+</g></svg>

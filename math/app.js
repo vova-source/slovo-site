@@ -58,7 +58,7 @@ function update(){
  $('#days').innerHTML=ic('fire')+'<span>'+label+'</span>';
  $('#days').setAttribute('aria-label',label+'. Открыть прогресс');
  $('#days').title='Дни занятий подряд';
- $('#year').innerHTML=ic('cap')+'ЕГЭ 2027';$('#meta').textContent=ns.length+' тем · '+plural(db.length,['задание','задания','заданий']).replace(/^\d+/,db.length.toLocaleString('ru'));
+ $('#year').innerHTML=ic('cap')+'ЕГЭ 2027';$('#meta').textContent=(physics?physThemes.length:ns.length)+' тем · '+plural(db.length,['задание','задания','заданий']).replace(/^\d+/,db.length.toLocaleString('ru'));
  $('#begin').innerHTML=ic('play')+(state.practice?'Продолжить':'Начать тренировку');
  $('#drafts').innerHTML=state.practice?btn('drafts','Мои тренировки · '+drafts().length,'outline'):'';
  if(state.practice)$('#meta').textContent=state.practice.name+' · '+(state.practice.pos+1)+' из '+state.practice.list.length;
@@ -74,12 +74,14 @@ const gameIcons={
 };
 Object.assign(icons,gameIcons);
 const modes={
+ ...(physics?{formula:{name:'Формулы',icon:'zap',tag:'10 вопросов',intro:'Выбери раздел физики и найди верную формулу среди четырёх вариантов.'}}:{}),
  speed:{name:'Спринт',icon:'clock',tag:'5 минут',intro:'Реши как можно больше задач, пока идёт отсчёт.'},
  survive:{name:'До первой ошибки',icon:'heart',tag:'1 жизнь',intro:'Собери серию верных ответов. Первая ошибка завершит игру.'},
  choice:{name:'Точный ответ',icon:'target',tag:'10 задач',intro:'Выбери один из четырёх ответов. На каждую задачу одна попытка.'}
 };
 let pictureCounter=0;
 function gameArt(key){
+ if(key==='formula')return '<img alt="" class="g-art" src="pendulum.svg">';
  const u='gamePic'+(++pictureCounter);
  const grad=(id,a,b,c)=>`<linearGradient id="${u+id}" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="${a}"/><stop offset=".57" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
  const ink='#182846',spark=(x,y,k=1,fill='#ffdc48')=>`<path transform="translate(${x} ${y})scale(${k})" d="M0-13Q2-2 11 0Q2 2 0 13Q-2 2-11 0Q-2-2 0-13Z" fill="${fill}" stroke="${ink}" stroke-width="2.5"/>`;
@@ -152,7 +154,7 @@ function gameArt(key){
 const isGame=()=>!!quiz&&Object.hasOwn(modes,quiz.mode);
 const bestGame=k=>Number.isSafeInteger(state.records[k])?state.records[k]:0;
 const pastGames=()=>Array.isArray(state.rounds)?state.rounds.filter(g=>g&&Object.hasOwn(modes,g.key)&&[g.time,g.n,g.score,g.duration].every(Number.isSafeInteger)).slice(0,30):[];
-const gameCount=(v,k)=>k==='choice'?v+' / 10':String(v);
+const gameCount=(v,k)=>k==='choice'||k==='formula'?v+' / 10':String(v);
 function games(){
  const cards=Object.entries(modes).map(([key,g])=>{
   const best=bestGame(key);
@@ -169,7 +171,7 @@ function games(){
 }
 function roundRow(r){
  const g=modes[r.key];
- return `<div class="roundRow g-${r.key}"><div class="g-emblem">${ic(g.icon)}</div><div><b>${g.name}</b><small>${new Date(r.time).toLocaleString('ru',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})} · ${clockText(r.duration)}</small></div><div class="g-right"><b>${r.score} из ${r.n}</b><small>верно</small></div>${btn('game:'+r.key,'','round soft','replay','Сыграть снова · '+g.name)}</div>`
+ return `<div class="roundRow g-${r.key}"><div class="g-emblem">${ic(g.icon)}</div><div><b>${g.name}${r.key==='formula'?' · '+esc(formulaLabel(r.section)):''}</b><small>${new Date(r.time).toLocaleString('ru',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})} · ${clockText(r.duration)}</small></div><div class="g-right"><b>${r.score} из ${r.n}</b><small>верно</small></div>${btn(r.key==='formula'&&Number.isInteger(r.section)&&r.section>=0&&r.section<9?'formulaStart:'+r.section:'game:'+r.key,'','round soft','replay','Сыграть снова · '+g.name)}</div>`
 }
 function gameHistory(){
  const rows=pastGames();modal('История игр',rows.length?`<div class="rounds">${rows.map(roundRow).join('')}</div><small>Здесь сохраняются последние 30 игр в этом браузере.</small>`:`<div class="g-empty"><div>${ic('cup')}</div><h3>Пока нет завершённых игр</h3><p>Здесь появятся результаты новых раундов. Личные рекорды видны на карточках игр.</p>${btn('close','Выбрать игру','primary')}</div>`)
@@ -189,9 +191,9 @@ function gamePanel(title,content){
  dlg.setAttribute('aria-label',title);
 }
 function gameMeter(mode,pos,marks,count){
- const {score,streak,n}=scoreGame(),speed=mode==='speed',choice=mode==='choice';
+ const {score,streak,n}=scoreGame(),speed=mode==='speed',choice=mode==='choice'||mode==='formula';
  const lead=speed?`<b class="gameClock">${ic('clock')}<span id="time">${clockText(quiz.end-Date.now())}</span></b>`
- :choice?`<b>Задача ${pos+1} из ${count}</b>`:`<b>${ic('heart')}${marks[pos]===false?'Серия завершена':'Серия · '+streak}</b>`;
+ :choice?`<b>${mode==='formula'?'Вопрос':'Задача'} ${pos+1} из ${count}</b>`:`<b>${ic('heart')}${marks[pos]===false?'Серия завершена':'Серия · '+streak}</b>`;
  const metric=mode==='survive'?`${ic('cup')} Рекорд · ${bestGame(mode)}`:`${ic('check')} Верно · ${score}`;
  let bar=speed?'<div class="g-track"><i id="gameTimeFill"></i></div>':choice?`<div class="g-steps">${Array.from({length:count},(_,i)=>`<i class="${i in marks?(marks[i]?'g-ok':'g-bad'):i===pos?'g-now':''}"></i>`).join('')}</div>`:`<div class="g-track"><i style="width:${100*score/Math.max(bestGame(mode)+1,score,1)}%"></i></div>`;
  return `<div class="g-meter"><div>${lead}<span>${metric}</span></div>${bar}</div>`
@@ -213,6 +215,7 @@ function choiceButtons(t,answered){
  }).join('')}</div>`
 }
 function playTask(){
+ if(quiz.mode==='formula')return formulaPlay();
  const {pos,mode,marks,inputs,list}=quiz,t=current(),[id,n,title,q,a]=t,answered=pos in marks,choice=mode==='choice',right=marks[pos],stop=pos+1>=list.length||(mode==='survive'&&answered&&!right);
  const numeric=`<div class="numeric"><label class="field"><input id="response" inputmode="decimal" enterkeyhint="done" aria-label="Ответ" placeholder="Число или дробь" autocomplete="off" value="${esc(inputs[pos])}"></label>${btn('symbol:minus','−','outline','','Сменить знак')}${btn('symbol:frac','/','outline','','Ввести дробь')}</div><small id="warn" role="alert" class="bad" hidden></small>${btn('check','Проверить ответ','g-play g-wide','check')}`;
  const feedback=answered?`<div class="g-feedback ${right?'g-yes':'g-no'}" role="status"><div>${ic(right?'check':'x')}<b>${right?'Верно!':'Ошибка'}</b></div><span>${!right?'Твой ответ — '+esc(inputs[pos])+' · ':''}${right?'Ответ':'Верный ответ'} — ${esc(a)}</span></div>
@@ -238,16 +241,23 @@ function gameEnd(){
  if(!quiz.finished){
   const last=bestGame(mode),time=Math.min(Date.now(),end||Infinity);
   quiz.finished=true;quiz.elapsed=Math.max(0,time-start);quiz.newBest=score>last;
-  state.records[mode]=Math.max(last,score);
-  if(n)state.rounds=[{key:mode,time,n,score,duration:quiz.elapsed},...pastGames()].slice(0,30);
-  save();games()
+  if(mode==='formula'){
+   const section=quiz.section;
+   quiz.newBest=section>=0&&n===10&&score>(formulaScore(section));
+   if(section>=0&&n===10){
+    state.formulaBest={...state.formulaBest,[section]:Math.max(formulaScore(section),score)};
+    state.records[mode]=Math.max(last,score)
+   }
+  }else state.records[mode]=Math.max(last,score);
+  if(n)state.rounds=[{key:mode,time,n,score,duration:quiz.elapsed,...(mode==='formula'?{section:quiz.section}:{})},...pastGames()].slice(0,30);
+  save();if(tab==='games')games()
  }
  const missed=list.filter((id,i)=>marks[i]===false);
  const heading=quiz.newBest?'Новый рекорд!':!n?'Раунд завершён':mode==='speed'&&Date.now()>=end?'Время вышло':score===n?'Без ошибок!':'Итоги игры';
- gamePanel(heading,`<div class="g-result"><div class="g-resultpic">${gameArt(mode)}</div><h3>${heading}</h3>
+ gamePanel(heading,`<div class="g-result"><div class="g-resultpic">${gameArt(mode)}</div><h3>${heading}</h3>${mode==='formula'?'<small>'+esc(formulaLabel(quiz.section))+'</small>':''}
  <p>${n?`Верных ответов — <b>${score} из ${n}</b>`:'В этом раунде нет ответов.'}</p></div>
- <div class="g-metrics">${[['cup',gameCount(bestGame(mode),mode),'Рекорд'],['zap',longest,'Лучшая серия'],['clock',clockText(quiz.elapsed),'Время']].map(([icon,value,text])=>`<div>${ic(icon)}<strong>${value}</strong><small>${text}</small></div>`).join('')}</div>
- <div class="g-actions">${btn('game:'+mode,'Сыграть ещё','g-play','replay')}${missed.length?btn('repeat','Повторить ошибки · '+missed.length,'outline','again'):''}</div>${btn('close','К выбору игры','link g-exit')}`)
+ <div class="g-metrics">${[['cup',gameCount(mode==='formula'&&quiz.section>=0?formulaScore(quiz.section):bestGame(mode),mode),'Рекорд'],['zap',longest,'Лучшая серия'],['clock',clockText(quiz.elapsed),'Время']].map(([icon,value,text])=>`<div>${ic(icon)}<strong>${value}</strong><small>${text}</small></div>`).join('')}</div>
+ <div class="g-actions">${btn(mode==='formula'&&quiz.section>=0?'formulaStart:'+quiz.section:'game:'+mode,'Сыграть ещё','g-play','replay')}${missed.length?btn(mode==='formula'?'formulaRetry':'repeat','Повторить ошибки · '+missed.length,'outline','again'):''}</div>${mode==='formula'&&quiz.section>=0?btn('formulaMenu:0','Сменить раздел','soft'):''}${btn('close',tab==='games'?'К выбору игры':'К темам','link g-exit')}`)
 }
 function confirmGameEnd(){
  if(!isGame()||quiz.finished||!completed(quiz))return close();
@@ -255,8 +265,8 @@ function confirmGameEnd(){
  runClock()
 }
 document.addEventListener('keydown',e=>{
- if(!dlg.open||!isGame()||quiz.mode!=='choice'||quiz.finished||e.ctrlKey||e.metaKey||e.altKey||e.repeat||$('#zoom').open)return;
- if(/^[1-4]$/.test(e.key)&&dlg.querySelector('.g-choices button:enabled')){e.preventDefault();act('option:'+(+e.key-1))}
+ if(!dlg.open||!isGame()||!['choice','formula'].includes(quiz.mode)||quiz.finished||e.ctrlKey||e.metaKey||e.altKey||e.repeat||$('#zoom').open)return;
+ if(/^[1-4]$/.test(e.key)&&dlg.querySelector('.g-choices button:enabled')){e.preventDefault();act((quiz.mode==='formula'?'formulaPick:':'option:')+(+e.key-1))}
 });
 
 let group='',block='',view='all',sort='new',sessionViews={},navReady=false;
@@ -314,10 +324,11 @@ function render(){
  $('#area').classList.toggle('lib',lib);
  if(tab==='games'){games();return}
  const title=({all:'Все задания',saved:'Избранное',wrong:'Ошибки',hw:'Домашки',videos:'Видеоуроки',pdf:'Материалы PDF'})[tab];
- const choices=lib?[['','Все задания'],...ns.map(n=>[n,'Задание '+n])]:cats.map((v,i)=>[i||'',v]);
+ const themeMode=physics&&all&&state.byTheme;
+ const choices=lib?[['','Все задания'],...ns.map(n=>[n,'Задание '+n])]:(themeMode?physSections:cats).map((v,i)=>[i||'',v]);
  const groups=all?[['','Все'],['one','Часть 1'],['two','Часть 2']]:tab==='saved'?[['','Всё'],['topics','Темы'],['items','Задачи'],['lessons','Уроки']]:[];
  area.innerHTML=`${!all?btn('home','К заданиям','home','grid'):''}
- <div class="tools"><h2>${title} <span class="count" id="count" aria-live="polite"></span></h2>
+ <div class="tools">${physics&&all?physToggle():'<h2>'+title+' <span class="count" id="count" aria-live="polite"></span></h2>'}
  ${lib?(tab==='pdf'?btn('print','Собрать лист','soft','file'):btn('tab:pdf','Материалы PDF','soft','file')):''}
  ${lib?'</div><div class="tools libfilters">':'<div class="layoutChoice"></div>'}
  <label class="field">${ic('search')}<input type="search" id="search" aria-label="Поиск" autocomplete="off" placeholder="${lib?'Номер урока или тема':tab==='saved'?'Тема, урок или ID':'Номер, тема или ID'}" value="${esc(query)}"></label>
@@ -368,6 +379,7 @@ function results(){
  const q=normalize(query).replace(/^№\s*/,''),extra=$('#extra');extra.innerHTML='';$('#tails').innerHTML='';
  $('#resetSearch').hidden=!(filter||q||view!=='all'||block||group);
  if($('#library'))return lessonResults(q);
+ if(physics&&tab==='all'&&state.byTheme)return physCatalogue(q);
  const match=n=>(!filter||cat[n]===+filter)&&(group==='one'?n<=firstPart:group==='two'?n>firstPart:true);
  let pinned=(tab==='saved'&&(!group||group==='items')?state.pinned:tab==='wrong'?state.wrong:[]).map(id=>ids.get(id)).filter(t=>t&&match(t[1])&&(!q||normalize(t[2]+' '+titles[t[1]]).includes(q)||[t[0],t[1]].includes(+q)));
  const nums=ns.filter(n=>match(n)&&(tab==='all'||(tab==='saved'?(!group||group==='topics')&&state.fav.includes(n):pinned.some(t=>t[1]===n)))&&(!q||String(n)===q.replace(/^задание\s*/,'')||!/^\d+$/.test(q)&&(normalize(titles[n]).includes(q)||byN[n].some(t=>normalize(t[2]).includes(q)))));
@@ -668,6 +680,7 @@ async function restore(){
 function act(action){
  const [k,v,b,c]=action.split(':'),n=+v;
  if(!db.length)return;
+ if(physics&&formulaAction(k,n))return;
  switch(k){
  case 'tab':if(tab===v&&window.scrollY>300&&!dlg.open)window.scrollTo({top:0,behavior:'instant'});else navigate(v);break;
  case 'home':navigate('all',{});break;
@@ -708,7 +721,7 @@ function act(action){
  case 'endGame':confirmGameEnd();break;
  case 'resumeGame':playTask();break;
  case 'rounds':gameHistory();break;
- case 'game':{const a=pick(db.filter(t=>physics?t[7]===1&&t[1]!==19&&Number.isFinite(checkNumber(t[4]))&&t[3].length<400:[1,2,4,5,6,7,12].includes(t[1])&&t[3].length<260),v==='choice'?10:100);begin(a,{choice:'Точный ответ',survive:'До первой ошибки',speed:'Спринт'}[v],v);break}
+ case 'game':{if(physics&&v==='formula')return formulaMenu();const a=pick(db.filter(t=>physics?t[7]===1&&t[1]!==19&&Number.isFinite(checkNumber(t[4]))&&t[3].length<400:[1,2,4,5,6,7,12].includes(t[1])&&t[3].length<260),v==='choice'?10:100);begin(a,{choice:'Точный ответ',survive:'До первой ошибки',speed:'Спринт'}[v],v);break}
  case 'check':{const val=$('#response').value;if(!val.trim())return warn('Введи ответ.');if(answerKind(current())==='number'&&!Number.isFinite(checkNumber(val)))return warn('Введи число, например 0,5 или 1/2.');mark(answerOK(current(),val));break}
  case 'option':if(quiz.pos in quiz.marks)break;quiz.inputs[quiz.pos]=quiz.choices[n];mark(quiz.choices[n]===current()[4]);break;
  case 'giveup':mark(false);break;
