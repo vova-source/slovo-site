@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 208" fill="none" stroke="#24483b" stroke-linecap="round" stroke-linejoin="round">
+<defs><pattern id="h" patternUnits="userSpaceOnUse" width="3.5" height="4" patternTransform="rotate(33)"><path d="M0 0V4" stroke-width="1.4"/></pattern></defs>
+<g stroke-width=".85" opacity=".74">
+<path stroke-dasharray="5 4" d="M19 174H384M110 191L185 7M179 16L357 192M28 176L348 60M178 21V174M244 16V198M134 93H358"/>
+<path d="M167 184A92 92 0 1 1 335 82M29 161Q51 170 50 194M190 10L166 31M325 185L350 163M37 183L54 157"/>
+</g>
+<circle cx="244" cy="93" r="86" stroke-width="1.6"/>
+<path d="M244 93L179 37L189 159Z" fill="url(#h)" opacity=".7"/>
+<path d="M44 174L179 37L331 174H44ZM179 37L189 159L325 64L44 174" stroke-width="2"/>
+<path d="M244 93L179 37M244 93L189 159M177 174V162H165V174"/>
+<path d="M244 93L325 64M189 159L325 64M69 148A36 36 0 0 1 78 162M222 74A29 29 0 0 0 225 115" stroke="#b7492d" stroke-width="2.5"/>
+<g fill="#24483b"><circle cx="244" cy="93" r="3"/><circle cx="179" cy="37" r="3"/><circle cx="189" cy="159" r="3"/><circle cx="44" cy="174" r="3"/><circle cx="331" cy="174" r="3"/><circle cx="325" cy="64" r="3" fill="#b7492d"/></g>
+<g fill="#24483b" stroke="none" font-family="Georgia,serif" font-style="italic" font-size="19">
+<text x="21" y="192">A</text><text x="153" y="27">B</text><text x="343" y="189">C</text><text x="241" y="116">O</text><text x="340" y="62">D</text><text x="85" y="156" fill="#b7492d">α</text><text x="275" y="63" fill="#b7492d">r</text></g>
+</svg>

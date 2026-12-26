@@ -75,7 +75,7 @@ function firstVariant(n,options=poolFor(n)){
 function cardProgress(n,seen){
  const options=poolFor(n),count=options.filter(j=>seen.has(j)).length;
  const bad=options.some(j=>state.wrong.includes(j)),completed=count===options.length;
- return '<small '+(count?'style="--solved:'+100*count/options.length+'%" ':'')+'class="'+(bad?'red':completed?'':'partial')+'" aria-label="Выполнено '+count+' из '+options.length+'">'+(bad?icon('again'):completed?icon('check'):'')+count+' / '+options.length+'</small>';
+ return '<small '+(count?'style="--solved:'+100*count/options.length+'%" ':'')+'class="'+(bad?'red':completed?'complete':'partial')+'" aria-label="Выполнено '+count+' из '+options.length+'">'+(bad?icon('again'):completed?icon('check'):'')+count+' / '+options.length+'</small>';
 }
 function hasPracticeVariant(n,index){
  return allIds(n).includes(n+27*index)&&!isDictation(n+27*index);
@@ -126,24 +126,30 @@ function draw(){
  $('reviewCount').textContent='Повторить · '+reviewIds().length;
  $('reviewCount').hidden=page==='wrong'||!reviewIds().length;
  drawStudy();
- $('heading').textContent={all:'Все задания',hw:'Темы домашних работ',saved:'Избранное',wrong:'Мои задания на повторение'}[page];
+ $('heading').textContent={all:'Все задания',hw:'Домашние задания',saved:'Избранное',wrong:'Мои задания на повторение'}[page];
  $('count').textContent=shown.length;
  const seenTasks=covered(),completedCount=exerciseIds.filter(id=>seenTasks.has(id)).length;
- $('progress').textContent=completedCount+' из '+total;
+ $('progress').textContent=completedCount.toLocaleString('ru')+' / '+total.toLocaleString('ru');
  $('ring').style.setProperty('--p',(100*completedCount/total)+'%');
  const studying=page==='hw';
  $('introTitle').textContent=studying?'Домашки':'Русский язык';
  const hwDone=hwIds.filter(id=>state.done.includes(id)).length;
- $('subtitle').textContent=studying?'100балльный репетитор · Решено '+hwDone+' из '+hwIds.length:'27 тем · '+total+' '+plural(total,['упражнение','упражнения','упражнений']);
+ $('subtitle').textContent=studying?'100балльный репетитор · Решено '+hwDone+' из '+hwIds.length:'27 тем · '+total.toLocaleString('ru')+' '+plural(total,['упражнение','упражнения','упражнений']);
  $('begin').querySelector('span').textContent=studying?(hwDone===hwIds.length?'Повторить домашки':hwDone?'Продолжить домашку':'Начать домашку'):state.done.filter(isExamExercise).length===total?'Повторить задания':state.attempts||state.papers.some(p=>p.draft)?'Продолжить тренировку':'Начать тренировку';
  refreshShortcuts();
  document.querySelectorAll('[data-page]').forEach(b=>{b.classList.toggle('active',b.dataset.page===page);b.setAttribute('aria-pressed',b.dataset.page===page)});
  $('grid').innerHTML=shown.map(n=>{
  const saved=state.saved.includes(n);
- return `<article><div class="cardtop">${numberBadge(n)}${cardProgress(n,seenTasks)}
- ${hasClip(n)?'<button class="clip" data-watch="'+n+'" title="Открыть видео" aria-label="Видео к заданию '+n+'">'+icon('video')+'</button>':''}<button class="bookmark ${saved?'on':''}" data-save="${n}" aria-label="${saved?'Убрать из избранного':'В избранное'} · задание ${n}" aria-pressed="${saved}">${icon('save')}</button></div>
- <h3><button data-theory="${n}">${lessons[n-1][0]}</button></h3>
- <div class="actions"><a class="pdfQuick" href="theory/task-${n}.pdf?v=5" target="_blank" rel="noopener" title="Конспект к заданию ${n}" aria-label="Открыть PDF к заданию ${n}">PDF</a><button class="outline" data-theory="${n}">${icon('book')}Теория</button><button class="soft" data-solve="${n}">${icon('pen')}${n===27?'Писать':'Решать'}</button></div></article>`
+ return `<article class="taskEntry">
+ <span class="entryNum" aria-label="Задание ${n}">${String(n).padStart(2,'0')}</span>
+ <h3><button data-theory="${n}" title="Открыть теорию">${lessons[n-1][0]}</button></h3>
+ <div class="entryScore">${cardProgress(n,seenTasks)}</div>
+ <div class="entryMedia">
+ ${hasClip(n)?'<button class="entryFilm" data-watch="'+n+'" title="Видеоурок" aria-label="Видео к заданию '+n+'">'+icon('video')+'</button>':''}
+ <a href="theory/task-${n}.pdf?v=5" target="_blank" rel="noopener" title="Конспект PDF" aria-label="Открыть PDF к заданию ${n}">PDF</a>
+ <button data-theory="${n}" title="Теория задания ${n}">Теория</button></div>
+ <button class="entryStart" data-solve="${n}" aria-label="${n===27?'Писать':'Решать'} задание ${n}">${n===27?'Писать':'Решать'}</button>
+ <button class="bookmark ${saved?'on':''}" data-save="${n}" title="${saved?'Убрать из избранного':'В избранное'}" aria-label="${saved?'Убрать из избранного':'В избранное'} · задание ${n}" aria-pressed="${saved}">${icon('save')}</button></article>`
  }).join('');
  if(!shown.length){
  const filter=$('query').value||$('section').value;

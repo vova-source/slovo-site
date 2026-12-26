@@ -4,26 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Слово · Русский язык ЕГЭ-2027</title>
-<meta name="theme-color" content="#3269f8">
-<link rel="icon" href="logo.svg">
+<meta name="theme-color" content="#fbfaf6">
+<link rel="icon" href="edition/mark.svg">
 <link rel="stylesheet" href="style.css">
 <script defer src="fipi.js"></script><script defer src="lessons.js"></script><script defer src="practice.js"></script><script defer src="homework.js"></script><script defer src="school.js"></script><script defer src="extra-fipi.js"></script><script defer src="dictation10.js"></script><script defer src="bank100.js?v=ru2"></script><script defer src="bank100-reading.js?v=ru2"></script><script defer src="learning.js?v=basics1"></script><script defer src="course.js?v=ege27"></script>
 <link rel="stylesheet" href="games.css?v=smooth2">
-<script defer src="punctuation.js"></script><script defer src="training.js?v=bank2"></script><script defer src="letters.js"></script><script defer src="progress.js?v=bank1"></script><script defer src="app.js?v=bank1"></script><script defer src="games.js?v=desk1"></script>
+<script defer src="punctuation.js"></script><script defer src="training.js?v=bank2"></script><script defer src="letters.js"></script><script defer src="progress.js?v=bank1"></script><script defer src="app.js?v=e1"></script><script defer src="games.js?v=e1"></script>
 <script defer src="transfer.js?v=subjects1"></script>
 <link rel="stylesheet" href="theme.css?v=memory9">
 <script>
 try{document.documentElement.classList.toggle('dark',localStorage.getItem('slovo-theme')==='dark')}catch{}
 </script>
 <link rel="stylesheet" href="subjects.css?v=three2">
-<link rel="stylesheet" href="bank100.css?v=ru2"></head>
+<link rel="stylesheet" href="bank100.css?v=ru2"><link rel="stylesheet" href="edition/site.css?v=e1">
+</head>
 <body class="ruSite">
 <header><div class="wrap bar">
 <aside class="rail">
-<a class="brand" href="./index.html"><img width="36" height="36" src="logo.svg" alt="">Слово</a>
-<div class="railCaption">Меню</div><nav aria-label="Разделы">
+<a class="brand" href="./index.html"><img width="36" height="36" src="edition/mark.svg" alt="">Слово</a>
+<div class="railCaption">Учёба</div><nav aria-label="Разделы">
 <button data-page="all" class="active"><i data-i="grid"></i>Задания</button>
-<button data-page="hw"><i data-i="book"></i>Домашки</button>
+<button data-page="hw" aria-label="Домашние задания"><i data-i="book"></i>Домашки</button>
 <button data-page="games"><i data-i="pad"></i>Игры</button>
 <button data-page="saved"><i data-i="save"></i>Избранное</button>
 <button data-page="wrong"><i data-i="again"></i>Ошибки</button>
@@ -48,7 +49,7 @@ try{document.documentElement.classList.toggle('dark',localStorage.getItem('slovo
   const dark=root.classList.contains('dark');
   button.setAttribute('aria-pressed',String(dark));
   button.title=dark?'Включить светлую тему':'Включить тёмную тему';
-  document.querySelector('meta[name="theme-color"]').content=dark?'#141e31':'#3269f8';
+  document.querySelector('meta[name="theme-color"]').content=dark?'#18201e':'#fbfaf6';
  }
  button.onclick=()=>{
   root.classList.toggle('dark');
@@ -68,7 +69,7 @@ try{document.documentElement.classList.toggle('dark',localStorage.getItem('slovo
 <h1 id="introTitle">Русский язык</h1>
 <p id="subtitle">27 тем</p>
 <button id="begin" class="primary"><i data-i="play"></i><span>Начать тренировку</span></button></div>
-<img class="heroArt" src="notebook.svg" alt=""></section>
+<img class="heroArt" src="edition/literature.svg" alt=""></section>
 <div class="shortcuts" id="study">
 <button data-daily><i data-ui="sun"></i><span>На сегодня<small id="hint-sun">4 задания · 10 мин</small></span><i data-ui="next"></i></button>
 <button data-exammenu><i data-ui="timer"></i><span>Пробник<small id="hint-timer">27 заданий</small></span><i data-ui="next"></i></button>
@@ -94,7 +95,7 @@ try{document.documentElement.classList.toggle('dark',localStorage.getItem('slovo
 </footer>
 </main>
 <dialog id="panel" aria-labelledby="modalTitle"></dialog>
-<script src="study-ui.js?v=ru1"></script>
+<script src="study-ui.js?v=e1"></script>
 </body>
 </html>
 

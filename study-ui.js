@@ -1,4 +1,4 @@
-// Shared controls for both subjects. The course scripts supply their own study dates.
+// Shared controls for all subjects. The course scripts supply their own study dates.
 (() => {
   const paths = {
     bookcase:'M3 4h5v16H3zM8 4h5v16H8zM14 5l4-1 4 15-4 1zM3 8h5m0 8h5',
@@ -69,8 +69,8 @@
     week.setAttribute('aria-label','На этой неделе дней занятий — '+count+'. Открыть прогресс');
   };
 
-  let layout='tiles';
-  try{if(localStorage.getItem('slovo-layout')==='list')layout='list'}catch{}
+  let layout='list';
+  try{if(localStorage.getItem('slovo-layout')==='tiles')layout='tiles'}catch{}
   window.setupLayout=()=>{
     const group=document.querySelector('.layoutChoice');
     if(!group)return;
@@ -96,7 +96,7 @@
   };
   window.setupLayout();
   window.addEventListener('pageshow',()=>{
-    try{layout=localStorage.getItem('slovo-layout')==='list'?'list':'tiles'}catch{}
+    try{layout=localStorage.getItem('slovo-layout')==='tiles'?'tiles':'list'}catch{}
     window.setupLayout();
   });
 })();

@@ -69,19 +69,8 @@ function shuffle(list){
  return copy;
 }
 function gamePoster(id){
- const accent=id==='stress';
- return `<svg class="poster" aria-hidden="true" viewBox="0 0 300 156">
- <defs><pattern id="dots-${id}" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.3" fill="currentColor" opacity=".18"/></pattern></defs>
- <ellipse cx="150" cy="83" rx="138" ry="69" fill="url(#dots-${id})"/>
- <g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
- <path d="M40 29v18m-9-9h18m205 74v15m-7-7h14M22 98l9 5-10 7 10 6M264 55l9-10m-4 19 13-2"/>
- <circle cx="246" cy="25" r="4"/></g>
- ${(spellingModes[id]?.tiles||[...(accent?'кот':'л_с')]).map((c,i)=>`<g transform="translate(${80+i*70} ${i===1?70:87}) rotate(${[-12,4,13][i]})">
- <rect x="-32" y="-32" width="66" height="80" rx="13" fill="currentColor" opacity=".24"/>
- <rect x="-33" y="-38" width="66" height="80" rx="13" fill="${i===1?'currentColor':'white'}"/>
- <text x="0" y="18" text-anchor="middle" font-size="${c.length>2?17:c.length===2?35:58}" font-weight="800" fill="${i===1?'white':'#213153'}">${i===1&&id==='letters'?'?':c}</text>
- ${i===1&&accent?'<path d="M0-16 10-27" stroke="white" stroke-width="6" stroke-linecap="round"/>':''}</g>`).join('')}
- </svg>`;
+ const sample={stress:'звон<em>и́</em>т',letters:'к<em>о</em>р<em>о</em>ва',spelling:'по<em>‑</em>моему',doubleN:'<em>н</em> / нн'};
+ return '<span aria-hidden="true" class="gameSample">'+sample[id]+'</span>';
 }
 const spellingModes={
  '13':{topics:[13],title:'№ 13 · НЕ и НИ'},

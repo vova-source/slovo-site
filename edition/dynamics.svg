@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 208" fill="none" stroke="#24483b" stroke-linecap="round" stroke-linejoin="round">
+<defs><pattern id="h" patternUnits="userSpaceOnUse" width="3.5" height="4" patternTransform="rotate(33)"><path d="M0 0V4" stroke-width="1.4"/></pattern></defs>
+<defs><marker id="arrow" markerWidth="8" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L7 3L0 6L2 3Z" stroke="none" fill="#24483b"/></marker></defs>
+<path fill="url(#h)" stroke="none" d="M97 6H295V20H97Z"/>
+<path d="M94 20H298M200 20L334 106" stroke-width="2"/>
+<path stroke-dasharray="5 4" d="M200 20V191M200 20L66 106M200 20L123 159M200 20L277 159M38 106H372M66 106A159 159 0 0 0 334 106M124 179H374"/>
+<path d="M200 67A47 47 0 0 0 240 45M200 71A51 51 0 0 0 243 47" stroke="#b7492d" stroke-width="1.6"/>
+<g fill="#fbfaf6"><circle cx="66" cy="106" r="14"/><circle cx="123" cy="159" r="14"/><circle cx="277" cy="159" r="14"/><circle cx="200" cy="179" r="14"/></g>
+<g fill="url(#h)"><path d="M57 96a14 14 0 1 0 22 14q-18 9-22-14z"/><path d="M114 149a14 14 0 1 0 22 14q-18 9-22-14z"/><path d="M191 169a14 14 0 1 0 22 14q-18 9-22-14z"/><path d="M268 149a14 14 0 1 0 22 14q-18 9-22-14z"/></g>
+<circle cx="200" cy="20" r="4" fill="#24483b"/>
+<g stroke-width="1.6" marker-end="url(#arrow)"><path d="M334 106V179"/><path d="M334 106L249 52"/><path d="M212 176L264 176"/></g>
+<circle cx="334" cy="106" r="15" fill="#b7492d"/><path fill="url(#h)" d="M323 96a15 15 0 1 0 24 15q-18 8-24-15Z"/><path d="M330 97q5-2 8 1" stroke="#fff" stroke-width="2"/>
+<g fill="#24483b" stroke="none" font-family="Georgia,serif" font-style="italic" font-size="20"><text x="220" y="87" fill="#b7492d">θ</text><text x="340" y="157">mg</text><text x="272" y="55">T</text><text x="234" y="196">v</text></g>
+</svg>
