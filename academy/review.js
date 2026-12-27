@@ -1,0 +1,161 @@
+'use strict';
+((A)=>{
+ const {ru,sub,$,all,doc,put,day,date,events,cards,item,topic,title,nums,btn,wrap,select,field,show,hide,handlers:H,pageFn,note,safe:e}=A;
+ const reasons=['Не указана','Не знаю правило','Не понимаю тему','Невнимательность','Вычисление','Неверно прочитал условие','Забыл правило','Оформление','Угадал','Не хватило времени','Другая причина'];
+ let rows=[];
+ const forMe=()=>[...cards.values()].filter(c=>c.s===sub);
+ const label=c=>c.mastered?'Освоено':c.due<day()?'Просрочено':c.due===day()?'Сегодня':date(c.due);
+ const batchKey='reviewBatch.'+sub;
+ const isGame=a=>a.source==='game'||a.source==='letters'||a.mode||a.drill||a.source==='choice'||a.source==='survive'||a.source==='speed';
+ const risk=c=>!c.mastered&&c.due<=day()+(c.last.hard||c.bad>=3||c.last.conf==='doubt'?3:1);
+ const name=c=>c.last.mode&&ru?c.last.prompt.toLowerCase():c.last.prompt||('№ '+c.n+' · '+title(c.n)+' · ID '+c.id);
+ const row=(c,i)=>'<div class="axItem"><strong>'+e(name(c))+'</strong>'+note('Ошибок '+c.bad+' · '+label(c))+wrap(btn('detail:'+(c.detail||c.last.uid),'Разбор')+btn('one:'+i,'Повторить','solid')+(typeof c.id==='number'?btn('similar:'+c.n+':'+c.id,'Похожее'):''))+'</div>';
+ function paint(kind,n){
+  const errors=kind==='errors';
+  const me=forMe(),pending=doc(batchKey),games=new Set(events.filter(a=>a.s===sub&&isGame(a)).map(a=>a.id));
+  const lastMistake=new Map();
+  for(const a of events)if(a.s===sub&&!a.ok)lastMistake.set(a.id,a.uid);
+  const opts=errors?[['any','Все ошибки'],['0','Сегодня'],['6','7 дней'],['29','30 дней'],['again','Повторяющиеся'],['critical','Критические'],['game','Игры'],['random','Случайные 10']]:[['now','На сегодня, включая просроченные'],['late','Просрочено'],['soon','Ближайшие'],['risk','Риск забывания'],['done','Освоено'],['any','Все карточки']];
+  show(errors?'Ошибки':'Повторение',wrap(field('Период и тип',select('axScope',opts))+field('Тема',select('axNumber',[['','Все номера'],...nums().map(i=>[i,'№ '+i+' · '+title(i)])],n)))+
+   note('На сегодня '+me.filter(c=>!c.mastered&&c.due<=day()).length+' · Просрочено '+me.filter(c=>!c.mastered&&c.due<day()).length+' · Освоено '+me.filter(c=>c.mastered).length)+
+   (pending.queue?.length?btn('reviewBatch','Продолжить повторение · осталось '+pending.queue.length,'solid'):'')+
+   (!errors?note('В зоне риска карточки со сроком до завтра. Для сложных тем и частых ошибок смотрим на три дня вперёд.'):'')+
+   wrap(btn('nativeErrors','Ошибки в исходном разделе')+btn(errors?'repeat':'errors',errors?'Расписание':'История ошибок'))+'<div id="axReview"></div>');
+  const render=()=>{
+   const code=$('#axScope').value,num=+$('#axNumber').value;
+   rows=me.filter(c=>(!errors||c.bad)&&(!num||c.n===num)&&({
+    any:true,random:true,game:games.has(c.id),again:c.bad>1,critical:c.bad>=3||c.last.conf==='sure'&&!c.last.ok,
+    now:!c.mastered&&c.due<=day(),late:!c.mastered&&c.due<day(),soon:!c.mastered&&c.due>day(),risk:risk(c),done:c.mastered
+   }[code]??(day()-day(c.lastBad)<=+code))).sort((a,b)=>(a.due??Infinity)-(b.due??Infinity));
+   if(code==='random')rows=shuffle(rows).slice(0,10);
+   rows=rows.map(c=>({...c,detail:errors?lastMistake.get(c.id):null}));
+   const list=$('#axReview');list.innerHTML=rows.length?wrap(btn('reviewNow','Повторить выборку · '+rows.length,'solid')):note('Под этот фильтр нет заданий. Попробуй другой период.');
+   let offset=0;
+   function more(){
+    $('#axMore')?.remove();
+    list.insertAdjacentHTML('beforeend',rows.slice(offset,offset+30).map((x,i)=>row(x,offset+i)).join(''));offset+=30;
+    if(rows.length>offset){list.insertAdjacentHTML('beforeend','<button id="axMore" class="axBtn">Ещё 30</button>');$('#axMore').onclick=more}
+   }
+   more()
+  };
+  $('#axScope').onchange=$('#axNumber').onchange=render;render()
+ }
+ pageFn('errors',n=>paint('errors',n));pageFn('repeat',n=>paint('repeat',n));
+ H.nativeErrors=()=>{hide();ru?switchPage('wrong'):navigate('wrong')};
+ H.one=i=>retry([rows[i]]);
+ H.reviewNow=()=>retry(rows);
+ function retry(selected){
+  if(!selected.length)return;
+  const queue=selected.map(c=>c.id);
+  put(batchKey,{queue,count:queue.length,answered:0,missed:[],correct:0});A.run('reviewBatch')
+ }
+ function exercise(a){
+  const t=item(a.id);
+  if(t)return {body:t.q(),solution:t.why(),key:t.key||'По образцу',manual:t.manual,check:raw=>A.check(a.id,raw)};
+  if(a.unit!=null)return A.unitReview(a);
+  if(sub==='physics'&&a.mode==='formula'){
+   const c=formulaIndex.get(a.id.slice(8));if(!c)return;
+   const equation=v=>math('~\\displaystyle '+c.left+'='+v+'¤');
+   return {prompt:c.prompt,key:c.right,choices:c.options,draw:equation,why:c.why,check:raw=>raw===c.right}
+  }
+  if(ru&&a.mode&&a.prompt){
+   const word=a.prompt,stress=a.mode==='stress',q=questionFor(a.mode,word),w=word.toLowerCase();
+   if(q.correct<0)return;
+   const key=stress?String(q.correct):w[q.correct];
+   const showWord=k=>w.slice(0,k)+w[k].toUpperCase()+w.slice(k+1);
+   const part=stress?'Выбери ударение в слове «'+w+'».':'Вставь букву · '+w.slice(0,q.correct)+'…'+w.slice(q.correct+1);
+   const why=stress?'Ударение на слоге '+(q.choices.indexOf(q.correct)+1)+' · '+showWord(q.correct):'Правильное написание — '+w.replace('∅','')+(key==='∅'?'. На месте пропуска буквы нет.':'');
+   return {prompt:part,key,rawWord:word,choices:q.choices.map(String),draw:stress?v=>e(showWord(Number(v))):v=>e(v==='∅'?'Без буквы':v),why,extra:memoryNote(a.mode,word),check:raw=>raw===key}
+  }
+  if(a.key==null)return;
+  const check=raw=>typeof a.id==='string'&&a.id.startsWith('gen:')&&typeof checkNumber==='function'?Math.abs(checkNumber(raw)-Number(a.key))<1e-9:raw.trim().toLowerCase()===String(a.key).trim().toLowerCase();
+  return {prompt:a.prompt,key:a.key,choices:a.drill?A.drillOptions(a):null,why:a.explanation||A.drillWhy(a),check}
+ }
+ const draw=(q,v)=>q.draw&&q.choices?.includes(v)?q.draw(v):e(v);
+ const explanation=q=>q.solution||((q.why?'<p class="axLines">'+e(q.why)+'</p>':'')+(q.extra||''));
+ pageFn('reviewBatch',()=>{
+  const b=doc(batchKey);
+  if(!b.queue?.length)return show('Повторение',note('Подборка завершена.')+btn('repeat','К расписанию'));
+  const id=b.queue[0],a=cards.get(sub+':'+id)?.last;
+  const q=a&&exercise(a);
+  if(!q){
+   show('Повторение',note('Для этой старой записи недостаточно данных.')+btn('batchNext','Продолжить'));
+   H.batchNext=()=>{b.skipped=(b.skipped||0)+1;advance()};return
+  }
+  const choices=q.choices&&shuffle(q.choices),start=A.learningSeconds;
+  const work=choices?wrap(choices.map((x,i)=>'<button type="button" class="axBtn" data-ax="batchChoice:'+i+'">'+draw(q,x)+'</button>').join('')):
+   '<form id="batchForm" class="axStack">'+(q.manual?'<textarea id="batchRaw" required aria-label="Решение">'+e(b.draft?.[0]||'')+'</textarea>':
+    field(q.proof?'Буква':'Ответ',A.input('batchRaw',b.draft?.[0]||'','text','required autocomplete="off"')))+
+    (q.proof?field('Проверочное слово',A.input('batchProof',b.draft?.[1]||'','text','required')):'')+
+    '<button class="axBtn solid">'+(q.manual?'Сравнить с образцом':'Проверить')+'</button></form>';
+  show('Повторение',note((a.n?'№ '+a.n+' · ':'')+'Проверено '+b.answered+' · В очереди '+(b.queue.length-Number(!!b.result)))+
+   (q.body||'<h3 class="axLines">'+e(q.prompt)+'</h3>')+
+   '<div id="batchWork" class="axStack">'+work+'</div><div id="batchFeedback" class="axStack" aria-live="polite"></div>'+btn('repeat','Сохранить и выйти','plain'));
+  const patch=()=>put(batchKey,b);
+  function advance(){
+   b.queue.shift();delete b.result;delete b.draft;
+   if(b.queue.length){patch();A.rerun();return}
+   put(batchKey,{});
+   show('Повторение завершено',note('Карточек в подборке · '+b.count)+note('Правильных ответов · '+b.correct+' из '+b.answered)+note('Ошибок с повтором в этой тренировке · '+b.missed.length)+(b.skipped?note('Недостаточно данных · '+b.skipped):'')+wrap(btn('repeat','Расписание','solid')+btn('errors','Ошибки')))
+  }
+  H.batchNext=advance;
+  function feedback(){
+   const data=b.result;
+   $('#batchWork').innerHTML='<div>Твой ответ · '+draw(q,data.raw)+'</div>';
+   $('#batchFeedback').innerHTML='<strong>'+(data.ok?'Верно':'Ответ · '+draw(q,q.key))+'</strong>'+explanation(q)+
+    (data.retry?note('Эта карточка встретится ещё раз в текущем занятии.'):'')+
+    btn('batchNext',b.queue.length>1?'Дальше':'К итогу','solid');
+   $('#batchFeedback').scrollIntoView({block:'nearest'})
+  }
+  if(b.result)return feedback();
+  function finish(ok,raw){
+   if(b.result)return;
+   const retry=!ok&&!b.missed.includes(id);
+   if(retry){b.queue.splice(Math.min(4,b.queue.length),0,id);b.missed.push(id)}
+   b.answered++;if(ok)b.correct++;
+   b.result={raw,ok,retry};delete b.draft;patch();
+   if(typeof id==='number'){
+    const previous=A.task;A.task={id,n:a.n,seconds:A.learningSeconds-start};
+    try{A.mark(id,ok,raw,'review')}finally{A.task=previous}
+   }
+   else A.record(id,ok,raw,'review',a.n,{prompt:q.rawWord||q.prompt,key:q.key,mode:a.mode,exercise:a.exercise,unit:a.unit,explanation:q.why,drill:a.drill,seconds:A.learningSeconds-start});
+   if(ru&&a.mode&&q.rawWord&&wordLists[a.mode]?.includes(q.rawWord)){
+    const owner=gameStats(a.mode==='words'?'words':rulesByWord[q.rawWord]?.topic||a.mode);
+    recordFollowup(a.mode,q.rawWord,ok,owner.missed.includes(q.rawWord),true);
+    owner.missed=toggle(owner.missed,q.rawWord,!ok);persist()
+   }else if(sub==='physics'&&a.mode==='formula'){
+    const bad=new Set(formulaErrors()),fid=id.slice(8);
+    if(ok)bad.delete(fid);else bad.add(fid);
+    state.formulaErrors=[...bad];save()
+   }
+   A.refreshSkills=true;feedback()
+  }
+  if(choices)H.batchChoice=k=>{
+   const raw=choices[k];finish(q.check(raw),raw)
+  };
+  else{
+   const form=$('#batchForm'),values=()=>[$('#batchRaw').value,$('#batchProof')?.value||''];
+   form.oninput=()=>{b.draft=values();patch()};
+   form.onsubmit=ev=>{
+    ev.preventDefault();const [raw,proof]=values().map(x=>x.trim());if(!raw||q.proof&&!proof)return;
+    if(!q.manual)return finish(q.check(raw,proof),proof?raw+' · '+proof:raw);
+    $('#batchFeedback').innerHTML=explanation(q)+wrap(btn('batchGrade:1','Решено верно')+btn('batchGrade:0','Есть ошибка'));
+    H.batchGrade=value=>finish(value==='1',raw);
+    $('#batchRaw').readOnly=true;$('#batchFeedback').scrollIntoView({block:'nearest'})
+   }
+  }
+ });
+ pageFn('detail',uid=>{
+  const a=events.find(x=>x.uid===uid&&x.s===sub);if(!a)return;
+  const t=item(a.id),q=!t&&(a.unit!=null?{prompt:a.prompt,key:a.key,why:a.explanation}:exercise(a)),h=events.filter(x=>x.s===sub&&x.id===a.id),c=cards.get(sub+':'+a.id),r=doc('reasons'),key=sub+':'+a.id;
+  const raw=a.raw||'не записан';
+  show('История решения',note((t?'№ '+a.n+' · '+title(a.n):q?.prompt||a.prompt)+' · '+h.length+' попыток'+(c?' · '+label(c):''))+(t?t.q():'')+
+    (q?'<div>Твой ответ · '+draw(q,raw)+'</div><div>Верный ответ · '+draw(q,q.key)+'</div>'+explanation(q)+(c?btn('reviewSingle:'+a.uid,'Повторить упражнение','solid'):''):note('Твой ответ — '+raw+' · Верный — '+(t?.key||a.key||'по образцу')))+field('Причина ошибки',select('axReason',reasons,r[key]||(a.guess?'Угадал':'')))+
+    (t?'<details open><summary>Разбор</summary>'+t.why()+'</details>'+wrap(btn('redo:'+a.id,'Решить снова','solid')+btn('go:'+a.n+':theory','Теория')+btn('similar:'+a.n+':'+a.id,'Аналог')+btn('saveWhy:'+a.id,'В конспект')):'')+
+    '<h3>Попытки</h3>'+h.slice().reverse().map(x=>note((x.day?date(x.day):'Ранее')+' · '+(x.ok?'Верно':'Ошибка')+' · '+(x.raw||'—')+(x.help?' · с подсказкой':''))).join(''));
+  $('#axReason').onchange=ev=>put('reasons',{...doc('reasons'),[key]:ev.target.value})
+ });
+ H.reviewSingle=uid=>{const a=events.find(v=>v.s===sub&&v.uid===uid),c=a&&cards.get(sub+':'+a.id);if(c)retry([c])};
+ H.redo=id=>A.launch([+id]);
+ A.due=()=>forMe().filter(c=>!c.mastered&&c.due<=day()&&typeof c.id==='number').map(c=>c.id);
+})(School);

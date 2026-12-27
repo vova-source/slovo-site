@@ -1,0 +1,204 @@
+'use strict';
+((A)=>{
+ const {$,all,ru,sub,doc,put,events,safe:e,btn,wrap,note,handlers:H,pageFn,show,hide,topic,item,pool,day}=A;
+ const pref=()=>doc('solver'),root=()=>ru?panel:dlg;
+ const tools=()=>$('#axWork');
+ let touched=Date.now(),markListeners;
+ A.learningSeconds=0;
+ for(const type of ['input','pointerdown','keydown','scroll'])window.addEventListener(type,()=>touched=Date.now(),{capture:true,passive:true});
+ function mode(){
+  const p=pref(),r=root();
+  r.classList.toggle('axWide',p.mode==='wide');r.classList.toggle('axFocus',p.mode==='focus');
+  r.style.setProperty('--read',(p.font||17)+'px')
+ }
+ function confidence(){
+  return '<div class="axConfidence" role="group" aria-label="Уверенность перед ответом">'+['Уверен','Сомневаюсь','Угадал'].map((v,i)=>btn('conf:'+['sure','doubt','guess'][i],v,'plain')).join('')+'</div>'
+ }
+ H.conf=key=>{
+  const ctx=A.task;if(!ctx)return;
+  ctx.conf=key===ctx.conf?'':key;
+  all('.axConfidence button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ax==='conf:'+ctx.conf)))
+ };
+ A.confidence=confidence;
+ A.mount=()=>{
+  markListeners?.abort();markListeners=new AbortController();
+  const r=root();r.classList.remove('axWide','axFocus','axSolving');A.task=null;
+  const area=r.querySelector(ru?'.content':'.body');if(!area)return;
+  const exam=ru?!!r.querySelector('#mockInput,#customAnswer'):!!r.querySelector('.examNav');
+  if(exam){A.examTools?.(r);return}
+  const zone=r.querySelector(ru?'#practice,#essay,#dailyForm,#focusForm':'#answerZone');
+  if(!zone||!ru&&(!quiz||quiz.mode!=='practice'))return;
+  const id=ru?zone.id==='dailyForm'?state.daily.plan[state.daily.pos].id:zone.id==='focusForm'?focusRun.plan[focusRun.pos].id:activeId():quiz.list[quiz.pos];
+  const t=item(id);if(!t)return;
+  const answered=!ru&&quiz.pos in quiz.marks;
+  const ctx=A.task={id,n:t.n,seconds:0,answered,help:false,conf:''};
+  const primary=ru?zone.id==='practice':true;
+  r.classList.add('axSolving');mode();touched=Date.now();
+  const bar=document.createElement('div');bar.id='axWork';
+  bar.innerHTML='<div class="axRow">'+btn('mode','Вид','plain')+btn('scratch','Черновик','plain')+btn('notes:'+t.n+':'+id,'Заметка','plain')+btn('tutor:'+id,'Репетитор','plain')+'<small id="axTime"></small></div>'+
+   '<details id="axExtras"><summary>Инструменты</summary>'+wrap(btn('mark','Выделить текст')+btn('clearMarker','Снять выделения')+btn('reportIssue','Сообщить об ошибке')+btn('similar:'+t.n+':'+id,'Решить похожее')+btn('go:'+t.n+':theory','Теория'))+'</details>';
+  area.prepend(bar);marker(area,id);
+  if(primary&&ru){
+   const src=area.querySelector('.variants');
+   if(src){const d=document.createElement('details');d.className='axSource';d.innerHTML='<summary>Источник и выбор упражнения</summary>';src.before(d);d.append(src)}
+  }
+  if(!answered&&!t.manual){
+   const acts=document.createElement('div');acts.className='axAssist';
+   acts.innerHTML=wrap(btn('hint:1','Подсказка')+(primary?btn('skip','Пропустить','plain')+(ru?btn('unknown','Не знаю','plain'):''):''))+confidence();
+   zone.before(acts);
+   zone.classList.add('axDock')
+  }
+  if(answered)after(ctx,events.findLast(a=>a.s===sub&&a.id===id));
+  if(ru&&t.n===27)A.essay?.();
+  if(!ru&&r.querySelector('.hint')&&!answered){
+   const step=r.querySelector('.axAssist [data-ax="hint:1"]');
+   if(step)step.textContent='С чего начать';
+  }
+  const detail=r.querySelector('.hint');if(detail)detail.addEventListener('toggle',()=>{if(detail.open)ctx.help=true});
+ };
+ function after(ctx,a){
+  if(!a||!tools())return;
+  root().querySelector('.axAssist')?.remove();
+  root().querySelector('.axDock')?.classList.remove('axDock');
+  const target=root().querySelector(ru?'#result':'#answerZone');if(!target)return;
+  target.querySelector('.axAfter')?.remove();
+  const reason=doc('reasons')[sub+':'+ctx.id];
+  const msg=a.ok?(a.guess?'Ответ угадан. Проверь себя на похожем задании.':a.conf==='doubt'||a.help?'Закрепи правило самостоятельно.':''):(a.conf==='sure'?'Возможное заблуждение. Сравни свой ход с разбором.':a.conf==='doubt'?'Начни с повторения правила.':'');
+  target.insertAdjacentHTML('beforeend','<div class="axAfter">'+(msg?note(msg):'')+(!a.ok&&reason&&reason!=='Не указана'?note('Причина ошибки · '+reason):'')+note('Твой ответ — '+(a.raw||'без ответа')+' · Верный ответ — '+(item(ctx.id).key||'по образцу'))+wrap(btn('hint:4','Объяснить решение')+btn('hint:2',ru?'Связанное правило':'Формулы по теме')+btn('similar:'+ctx.n+':'+ctx.id,'Похожее')+(!a.ok?btn('detail:'+a.uid,'Причина ошибки'):''))+'</div>');
+ }
+ A.onRecord=a=>{const ctx=A.task;if(ctx?.id===a.id&&ru)queueMicrotask(()=>after(ctx,a))};
+ H.mode=()=>{
+  const p=pref();
+  show('Вид задания',wrap(btn('view:normal','Обычный')+btn('view:wide','На весь экран')+btn('view:focus','Концентрация'))+wrap(btn('font:-1','А−')+e((p.font||17)+' пт')+btn('font:1','А+'))+btn('toggleTime',p.timer?'Скрыть таймер':'Показать таймер')+note('Alt + H — подсказка, Alt + N — заметки, Alt + F — на весь экран. Экзамен доступен через «Пробники».'))
+ };
+ H.view=modeName=>{put('solver',{...pref(),mode:modeName});mode();hide()};
+ H.font=k=>{put('solver',{...pref(),font:Math.min(26,Math.max(14,(pref().font||17)+Number(k)))});mode();H.mode()};
+ H.toggleTime=()=>{put('solver',{...pref(),timer:!pref().timer});hide()};
+ H.skip=()=>{
+  const {n,id}=A.task;
+  if(ru){const l=pool(n);return openTask(n,'practice',versionOf(l[(l.indexOf(id)+1)%l.length]))}
+  if(quiz.list.length>1){quiz.pos=(quiz.pos+1)%quiz.list.length;persist();showTask()}
+  else A.launch([pool(n).find(x=>x!==id)],'Другая задача')
+ };
+ H.unknown=()=>{if(!ru)return act('giveup');$('#answer').value='';score(false)};
+ const hintText=(t,level)=>{
+  if(level===1)return note('Определи, что требуется найти. Тема — '+t.rule+'. Выдели в условии данные, которые относятся к ней.');
+  if(level===2)return ru?note(lessons[t.n-1][1]):A.theoryOf(t.n);
+  if(level===3)return ru?note(lessons[t.n-1][2]):note(A.steps?.[t.n]||'Составь выражение по формуле из подсказки. До подстановки чисел вырази искомую величину.')+A.theoryOf(t.n);
+  return note('Ответ — '+(t.key||'по образцу'))+t.why()+A.theoryOf(t.n)
+ };
+ H.hint=level=>{
+  const ctx=A.task;if(!ctx)return;
+  const k=+level,t=item(ctx.id);if(!t||k===4&&!ctx.answered)return;
+  if(!ctx.answered)ctx.help=true;
+  show(['','Направление','Правило','Первый шаг','Разбор'][k],hintText(t,k)+wrap((k<3?btn('hint:'+(k+1),'Дальше'):k===3&&!ctx.answered?note('Полный разбор откроется после попытки.'):'')+btn('exit','Вернуться к задаче','solid')+(k===4?btn('saveWhy:'+t.id,'В конспект'):'')))
+ };
+ // Keep ranges in the source text, never in the rendered formula or answer controls.
+ function marker(area,id){
+  const key='marker.'+sub+'.'+id;
+  const zones=[...area.querySelectorAll(ru?'.passage,.question':':scope > .math')].filter(el=>!el.parentElement.closest('.question,.passage'));
+  const nodes=()=>{
+   const result=[];let offset=0;
+   for(const zone of zones){
+    const walker=document.createTreeWalker(zone,NodeFilter.SHOW_TEXT);
+    while(walker.nextNode()){
+     const node=walker.currentNode;
+     if(!node.length||node.parentElement.closest('button,input,select,textarea,script,style,.katex,svg,math'))continue;
+     result.push({node,start:offset,end:offset+node.length});offset+=node.length
+    }
+   }
+   return result
+  };
+  const source=nodes().map(x=>x.node.data).join('');
+  let marks=doc(key,[]).filter(m=>m&&Number.isInteger(m.start)&&Number.isInteger(m.end)&&m.start>=0&&m.end>m.start&&source.slice(m.start,m.end)===m.quote).sort((a,b)=>a.start-b.start);
+  const repaint=()=>{
+   for(const zone of zones){
+    for(const mark of zone.querySelectorAll('mark[data-saved-mark]'))mark.replaceWith(mark.textContent);
+    zone.normalize()
+   }
+   for(const {node,start,end} of nodes()){
+    const relevant=marks.filter(m=>m.start<end&&m.end>start);if(!relevant.length)continue;
+    const group=document.createDocumentFragment();let at=start;
+    for(const m of relevant){
+     const left=Math.max(at,m.start),right=Math.min(end,m.end);if(left>=right)continue;
+     group.append(node.data.slice(at-start,left-start));
+     const flag=document.createElement('mark');flag.dataset.savedMark='1';flag.textContent=node.data.slice(left-start,right-start);
+     flag.title='Снять выделение';flag.tabIndex=0;flag.setAttribute('role','button');
+     flag.onclick=()=>{marks=marks.filter(x=>x!==m);put(key,marks);repaint()};
+     flag.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();flag.click()}};
+     group.append(flag);at=right
+    }
+    group.append(node.data.slice(at-start));node.replaceWith(group)
+   }
+  };
+  repaint();
+  let saved;
+  function capture(){
+   const s=getSelection();if(!s?.rangeCount||s.isCollapsed)return;
+   const r=s.getRangeAt(0);if(!area.contains(r.startContainer)||!area.contains(r.endContainer))return;
+   const parts=nodes().filter(x=>r.intersectsNode(x.node));
+   if(!parts.length)return;
+   const first=parts[0],last=parts.at(-1);
+   const left=first.start+(r.startContainer===first.node?r.startOffset:0);
+   const right=last.start+(r.endContainer===last.node?r.endOffset:last.node.length);
+   if(right>left&&source.slice(left,right).trim())saved=[left,right]
+  }
+  area.addEventListener('pointerup',capture,{signal:markListeners.signal});
+  area.addEventListener('keyup',capture,{signal:markListeners.signal});
+  document.addEventListener('selectionchange',capture,{signal:markListeners.signal});
+  H.mark=()=>{
+   capture();
+   if(!saved)return show('Маркер',note('Выдели текст условия и нажми Alt + M или выбери «Выделить текст» в инструментах. Формулы и изображения пропускаются. Нажми на подсветку, чтобы убрать её.')+btn('exit','К заданию','solid'));
+   let [start,end]=saved;
+   marks=marks.filter(m=>{
+    if(m.end<start||m.start>end)return true;
+    start=Math.min(start,m.start);end=Math.max(end,m.end);return false
+   });
+   marks.push({start,end,quote:source.slice(start,end)});marks.sort((a,b)=>a.start-b.start);
+   getSelection().removeAllRanges();saved=null;put(key,marks);repaint()
+  };
+  H.clearMarker=()=>{marks=[];saved=null;put(key,[]);repaint()}
+ }
+ H.scratch=()=>{
+  const id='draft:'+sub+':'+A.task.id;
+  show('Черновик','<textarea id="axPaper" rows="10" placeholder="Промежуточные вычисления…">'+e(A.docs.get(id)?.text)+'</textarea>'+wrap(btn('exit','К задаче','solid')+btn('tools','Справочник')));
+  $('#axPaper').oninput=ev=>A.file({id,text:ev.target.value,type:'scratch',s:sub});
+ };
+ H.reportIssue=()=>{
+  const {id,n}=A.task,key='report:'+sub+':'+id;
+  const heading=A.names[sub]+' · № '+n+' · ID '+id+'\n'+item(id).rule+'\n';
+  show('Сообщить об ошибке',note('Опиши проблему. Черновик сохранится на устройстве. Скопируй его или скачай для отправки автору сайта.')+
+   '<textarea id="axReport" aria-label="Описание ошибки">'+e(A.docs.get(key)?.text??heading)+'</textarea>'+
+   wrap(btn('copyIssue','Скопировать','solid')+btn('downloadIssue','Скачать TXT')+btn('exit','К заданию','plain'))+'<div id="axIssueStatus" role="status"></div>');
+  const report=$('#axReport'),msg=$('#axIssueStatus');
+  report.oninput=()=>A.file({id:key,type:'issue',s:sub,n,task:id,text:report.value});
+  H.copyIssue=async()=>{
+   try{await navigator.clipboard.writeText(report.value);msg.textContent='Скопировано'}
+   catch{report.focus();report.select();msg.textContent='Текст выделен. Нажми «Копировать» или Ctrl + C.'}
+  };
+  H.downloadIssue=()=>A.download('slovo-report-'+sub+'-'+id+'.txt',report.value,'text/plain')
+ };
+ document.addEventListener('keydown',ev=>{
+  if(!ev.altKey||!A.task||!root().open||A.box()?.open)return;
+  const k=({KeyH:'hint:1',KeyN:'notes:'+A.task.n+':'+A.task.id,KeyF:'view:'+(pref().mode==='wide'?'normal':'wide'),KeyM:'mark'})[ev.code];
+  if(k){ev.preventDefault();A.run(k)}
+ });
+ document.addEventListener('click',ev=>{
+  if(!ru||!ev.target.closest('#panel img'))return;
+  show('Иллюстрация','<div class="axScroll"><img id="axZoom" src="'+e(ev.target.src)+'"></div>',true);
+  $('#axZoom').onclick=ev=>ev.target.style.maxWidth=ev.target.style.maxWidth?'':'none'
+ },true);
+ setInterval(()=>{
+  const active=!document.hidden&&Date.now()-touched<120000;
+  if(A.box?.()?.open){
+   if(active&&($('#unitWork')||$('#lessonAnswer')||$('#batchWork')))A.learningSeconds++;
+   return
+  }
+  if(!root().open)return;
+  A.examTick?.(active);if(!active)return;
+  if(A.task&&tools()&&!A.task.answered){
+   const s=++A.task.seconds;
+   $('#axTime').textContent=pref().timer?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):''
+  }
+ },1000);
+})(School);

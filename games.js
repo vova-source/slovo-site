@@ -267,6 +267,7 @@ function answerGame(choice){
  studyDay();const ok=choice===key,stats=gameStats(id);
  recordFollowup(id,word,ok,missedFor(id).includes(word),r.review);
  const exercise=spellingModes[id]?+word:id!=='stress'&&id!=='words'&&rulesByWord[word]?.exercise;if(exercise)logResult(exercise,ok,false,'letters',choice);
+ if(!exercise)School.record('game:'+id+':'+word,ok,choice,'game',id==='stress'?4:9,{prompt:word,key,mode:id});
  r.answers.push(ok);r.streak=ok?r.streak+1:0;r.longest=Math.max(r.longest,r.streak);
  const owner=id==='words'?stats:gameStats(rulesByWord[word]?.topic||id);
 

@@ -3,7 +3,7 @@
 const studyPlan=(()=>{
  const today=(t=Date.now())=>{const d=new Date(t);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000};
  const active=()=>drafts().find(p=>!p.finished&&(p.daily||p.name==='Задания дня'));
- const pending=()=>Object.keys(state.recall||{}).map(Number).filter(id=>ids.has(id)&&state.recall[id]?.due<=today()&&!state.wrong.includes(id)).sort((a,b)=>state.recall[a].due-state.recall[b].due);
+ const pending=()=>School.loaded&&School.due?School.due().filter(id=>!state.wrong.includes(id)&&ids.get(id)?.[1]<=firstPart):Object.keys(state.recall||{}).map(Number).filter(id=>ids.has(id)&&state.recall[id]?.due<=today()&&!state.wrong.includes(id)).sort((a,b)=>state.recall[a].due-state.recall[b].due);
  function recordResult(id,ok){
   const t=ids.get(id);if(!t)return;
   if(!Array.isArray(state.recentAnswers))state.recentAnswers=[];
@@ -12,6 +12,8 @@ const studyPlan=(()=>{
   if(state.recentAnswers.length>1500)state.recentAnswers.splice(0,state.recentAnswers.length-1500);
   if(t[1]>firstPart)return;
   const queue=state.recall??={},old=queue[id];
+  const card=School.cards.get(School.sub+':'+id);
+  if(card){if(card.mastered)delete queue[id];else queue[id]={due:card.due,stage:card.stage};return}
   if(!ok){queue[id]={due:day,stage:0};return}
   if(old?.due>day||!old&&!state.wrong.includes(id))return;
   const stage=old?.stage||0;

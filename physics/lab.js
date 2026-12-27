@@ -157,6 +157,7 @@ function formulaPick(i){
  if(quiz.finished||pos in marks||!choices[i])return;
  const card=formulaIndex.get(list[pos]),errors=new Set(formulaErrors());
  inputs[pos]=choices[i];marks[pos]=choices[i]===card.right;
+ School.record('formula:'+card.id,marks[pos],inputs[pos],'game',0,{prompt:card.prompt||card.id,key:card.right,mode:'formula'});
  if(marks[pos])errors.delete(card.id);else errors.add(card.id);
  state.formulaErrors=[...errors];state.formulaSeen=[...formulaSeen().add(card.id)];
  if(!state.days.includes(date()))state.days.push(date());

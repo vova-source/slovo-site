@@ -1,0 +1,216 @@
+@media screen{
+#academy,.ax,#axNav{color:var(--ink);font:500 15px/1.5 Manrope,system-ui,sans-serif}
+#academy{margin:auto;width:min(620px,96vw);max-height:91dvh;border:0;border-radius:22px;padding:0;background:var(--paper);overscroll-behavior:contain;box-shadow:0 20px 80px #0003}
+#academy.wide{width:min(980px,96vw)}
+#academy::backdrop{background:#0e204360;backdrop-filter:blur(4px)}
+body:has(#academy[open]){overflow:hidden}
+#academy .axTop{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--edge);padding:14px 22px;background:var(--paper);color:var(--ink);width:100%;height:auto;box-shadow:none}
+#academy .axExit{font:24px Arial;width:38px;height:38px;color:var(--hint);border-radius:50%;background:var(--wash);flex:none;margin-left:auto}
+#academy h2{font-size:21px;letter-spacing:-.5px;margin:0}
+#academy h3{font-size:17px;margin:8px 0 0}
+#academy .axBody,.axStack{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+#academy .axBody{padding:20px 24px 26px;overflow-wrap:anywhere}
+.axRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.axBtn,#axNav button.axBtn{min-height:39px;line-height:1.35;font-size:14px;font-weight:700;border:0;border-radius:11px;padding:9px 13px;color:var(--accent);background:var(--tint);max-width:100%}
+button.axBtn.solid{background:#305ef1;color:#fff}
+button.axBtn.plain{color:var(--hint);background:transparent}
+.axBtn:hover,#axNav button:hover,.axBtn:focus-visible{box-shadow:inset 0 0 0 1px var(--accent)}
+.axBtn:disabled{opacity:.55}
+.axField{display:grid;gap:6px;min-width:0;color:var(--hint);font-weight:650;font-size:14px;flex:1 1 130px}
+.ax :is(input:not([type=checkbox],[type=range]),select,textarea){width:100%;min-width:0;max-width:100%;padding:9px 12px;min-height:43px;color:var(--ink);border:1px solid var(--edge);border-radius:10px;background:var(--paper);font:500 16px/1.4 Manrope,system-ui,sans-serif;appearance:auto}
+.ax input[type=checkbox]{appearance:auto;vertical-align:middle;width:18px;height:18px;accent-color:var(--accent);margin-right:6px}
+.ax textarea{min-height:112px;resize:vertical}
+.ax summary,#axNav summary{cursor:pointer}
+.ax .axNote,.axNote{margin:0;color:var(--hint);font-size:14px;line-height:1.55}
+.ax details{margin:0;padding:12px;border:1px solid var(--edge);border-radius:12px}
+.ax details[open]>summary{margin-bottom:10px}
+.axItem{padding:13px 0;border-bottom:1px solid var(--edge);display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.axCols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px}
+.ax img{max-width:100%;height:auto}
+.axScroll{overflow:auto;max-width:100%}
+.ax table{width:100%;text-align:left;border-collapse:collapse;font-size:14px;white-space:nowrap}
+.ax th,.ax td{padding:9px;border-bottom:1px solid var(--edge)}
+#saveWarning{position:fixed;top:0;left:0;right:0;padding:12px;background:#aa2624;color:white;z-index:9999}
+#axHome{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:-8px 0 18px}
+#axHome .axSummary{border:0;font-size:14px;padding:7px 0;color:var(--hint)}
+#axHome .axSummary[open]{flex-basis:100%}
+#axHome .axRow{gap:5px}
+#axHome .axBtn,#axFilter .axBtn{min-height:34px;font-size:13px;padding:7px 10px}
+#axFilter{margin:0 0 14px;display:flex;gap:6px}
+#axHome[hidden],#axFilter[hidden],#grid>article[hidden]{display:none!important}
+#grid .axSkill{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;margin:0 0 9px;grid-column:1/-1}
+#grid .axSkill button{font-size:12px;color:var(--hint);font-weight:700;background:none;min-height:28px;padding:2px}
+#grid .axSkill .plain{color:var(--accent)}
+#grid .axSkill button:first-child:before{content:'';width:7px;height:7px;border-radius:50%;display:inline-block;background:var(--hint);margin-right:6px}
+#grid .axSkill .lv1:before,#grid .axSkill .lv3:before{background:#ed852a!important}
+#grid .axSkill .lv4:before,#grid .axSkill .lv5:before{background:#16ab83!important}
+#axNav{flex:none}
+#axNav details{background:none;border:0;padding:0}
+#axNav summary{font-size:12px;font-weight:750;color:var(--hint);margin:13px 5px 6px}
+#axNav button:not(.axBtn){display:flex;align-items:center;justify-content:flex-start;text-align:left;width:100%;gap:10px;color:var(--hint);font-size:14px;font-weight:650;border-radius:10px;padding:9px 10px;background:none;min-height:39px}
+#axNav svg{width:18px;height:18px;flex:none}
+#axNav button.here{background:var(--tint);color:var(--accent)}
+#axNav>.axBtn{margin-top:16px;font-size:12px}
+@media(min-width:960px){
+ .rail:has(#axNav)>:is(nav,.railCaption,.materials){display:none}
+ .axCompact{--rail:82px!important}
+ .axCompact #axNav span,.axCompact .rail .brand :not(svg,path,img),.axCompact #studyWeek{display:none}
+ .axCompact #axNav summary,.axCompact .rail .brand{font-size:0}
+ .axCompact #axNav summary:after{content:'•••';font-size:12px}
+ .axCompact #axNav>.axBtn{font-size:0}
+ .axCompact #axNav>.axBtn:after{content:'→';font-size:20px}
+ main .hero{min-height:0;padding-block:clamp(19px,2vw,32px)}
+}
+@media(max-width:959px){
+ .rail>#axNav,#axNav>.axBtn{display:none}
+ .rail #materials:has(#axNav)>button{display:none}
+ #axNav summary{font-size:15px}
+ #academy{max-height:94dvh}
+ #academy .axTop{padding:12px 15px}
+ #academy h2{font-size:18px}
+ #academy .axBody{padding:15px}
+ #axHome .axRow{gap:3px}
+ #axHome .axBtn{font-size:12px}
+ #axHome{gap:3px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+}
+
+@media screen{
+ dialog.axSolving{width:min(930px,96vw);max-height:95dvh}
+ dialog.axSolving.axWide{margin:0;inset:0;height:100dvh;width:100vw;max-width:none;max-height:none;border-radius:0}
+ .axWide :is(.content,.body){max-width:1040px;margin:auto}
+ .axFocus :is(.tabs,.axSource,.practiceNav,.taskInfo,.taskShortcuts,.saveHint){display:none!important}
+ .axSolving :is(.question,.passage,.body>.math){font-size:var(--read);line-height:1.7}
+ .axDock{position:sticky;bottom:-1px;z-index:3;background:var(--paper);border-top:1px solid var(--edge);padding:10px 0}
+ #axWork,.axAssist,.axConfidence{display:flex;align-items:center;flex-wrap:wrap;gap:6px;justify-content:space-between}
+ #axWork{margin:0 0 10px}
+ #axWork details,.axSource{margin:0;padding:6px 0;background:none;font-size:14px}
+ .axSolving .axBtn{padding:7px;font-size:13px;min-height:34px}
+ .axConfidence button[aria-pressed=true]{background:var(--tint);color:var(--accent)}
+ .axAssist,.axAfter{margin:12px 0}
+ .axAfter .axRow{margin:9px 0}
+ #axWork .axRow,.axAssist .axRow{gap:1px}
+ #axTime{font-variant-numeric:tabular-nums}
+ .axSolving mark{background:#ffdc65;color:#15203c}
+ @media(max-height:540px){.axDock{position:static}}
+}
+
+.axChart{height:144px;display:flex;gap:4px;align-items:stretch;overflow:auto}
+.axChart button{display:flex;flex-direction:column;justify-content:flex-end;flex:1;min-width:12px;align-items:center;height:100%;gap:3px;font-size:12px;color:var(--hint)}
+.axChart i{width:min(100%,50px);background:var(--accent);border-radius:5px}
+.axChart button:hover i{opacity:.65}
+.axHeat{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}
+.axHeat button{background:var(--accent);border-radius:4px;width:19px;height:19px}
+
+.axNoGames :is(#studyWeek,#streak,#days,[data-ax="nav:badges"],[data-ax="nav:games"],[data-page="games"],[data-do="tab:games"]){display:none!important}
+
+.paperNote{padding:12px;border-radius:12px;overflow-wrap:anywhere}
+.paperNote.c1{background:var(--tint)}
+.paperNote.c2{background:#e9af1930}
+.paperNote.c3{background:#13c38f29}
+.essayPair textarea{min-height:245px}
+@media(min-width:821px){.essayPair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}.essayPair>details{position:sticky;top:125px}.essayPair .passage{max-height:56dvh;overflow:auto}}
+
+#academy.tutor{margin:0 0 0 auto;border-radius:18px 0 0 18px;width:min(470px,100%);height:100dvh;max-height:none}
+#academy.tutor::backdrop{backdrop-filter:none;background:#10224b28}
+#dialogue{white-space:pre-wrap}
+@media(min-width:1200px){body:has(#academy.tutor[open]) .axSolving{margin-left:3vw;width:calc(94vw - 470px)}}
+
+#versionReady{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);width:max-content;max-width:95vw;color:var(--ink);background:var(--paper);box-shadow:0 8px 30px #0b286630;padding:14px;border:1px solid var(--edge);border-radius:15px;z-index:99}
+
+@keyframes axSolved{0%{opacity:.3;transform:translateY(4px)}100%{opacity:1;transform:none}}
+@media screen and (prefers-reduced-motion:no-preference){
+ body:not(.axNoGames) :is(.feedback.ok,#answerZone .ok,.rightText,#axLessonResult h3){animation:axSolved .25s ease-out}
+}
+#academy .axBtn:focus-visible,#axNav button:focus-visible,.axSkill button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media(max-width:480px){
+ #academy .axBody{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+ .axSolving .axDock{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+ .axSolving #axWork .axRow{gap:0}
+}
+
+@media screen{
+.axLearnBar{display:block;appearance:none;width:100%;height:6px;margin:8px 0 0;border:none;background:var(--wash);border-radius:9px;overflow:hidden;accent-color:var(--accent)}
+.axLearnBar::-webkit-progress-bar{background:var(--wash)}
+.axLearnBar::-webkit-progress-value{background:var(--accent);border-radius:9px}
+.axLessons{display:grid;grid-template-columns:minmax(0,1fr)}
+.ax .axLessonLine{display:grid;grid-template-columns:34px 1fr 14px;gap:12px;width:100%;text-align:left;background:none;color:var(--ink);align-items:center;padding:11px 10px;font-size:15px}
+.axLessonLine span:first-child{border-radius:10px;background:var(--wash);display:grid;place-items:center;height:34px;color:var(--hint)}
+.axLessonLine.current{background:var(--tint);color:var(--accent)}
+.axLessonLine.current span:first-child{background:#305ef1;color:white}
+.axLessonLine small{display:block;color:var(--hint);font-weight:500;margin-top:3px;font-size:13px}
+.axLessonLine b{font-size:21px;color:var(--hint)}
+.axRule,.axCheck{padding:14px 16px;border-radius:14px;background:var(--wash);line-height:1.6}
+.axRule summary{color:var(--accent);font-weight:750}
+.axRule p,.axCheck p{margin:8px 0 0}
+.axLines{white-space:pre-line;line-height:1.65}
+.axCheck{border-left:4px solid #26a77b}
+.axCheck.missed{border-color:#de9630}
+#unitWork .axBtn{min-height:46px;font-size:16px;flex:1 1 145px}
+#unitFeedback:empty{display:none}
+#unitForm .axField:has(#unitProof){flex:2 1 180px}
+}
+
+@media screen{#academy .axTop h2{min-width:0;overflow-wrap:anywhere;hyphens:auto}}
+
+@media screen{
+#axHome{gap:4px;align-items:baseline}
+#axHome .axNext{width:100%;min-width:0}
+#axHome .axPrimary{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:13px 16px;line-height:1.35;width:100%;background:var(--paper);color:var(--ink);border-radius:15px;border:1px solid var(--edge);font-weight:750;font-size:15px}
+#axHome .axPrimary:hover,#axHome .axPrimary:focus-visible{border-color:var(--accent)}
+#axHome .axPrimary small{display:block;font-size:13px;font-weight:500;color:var(--hint);margin-top:4px}
+#axHome .axPrimary b{background:#305ef1;color:#fff;padding:10px 14px;font-size:14px;border-radius:11px}
+#axHome .axMore{background:transparent;padding:0;border:0;color:var(--hint);font-size:13px}
+#axHome .axMore summary{color:var(--accent);font-weight:650;cursor:pointer;padding:10px 0}
+#axHome .axMore>button{display:block;width:100%;text-align:left;padding:10px 0;line-height:1.45;font-size:14px;background:none;color:var(--hint);border-top:1px solid var(--edge)}
+#axHome .axMore>button strong{color:var(--ink);margin-right:5px}
+#grid .axSkill small{flex-basis:100%;color:var(--hint);line-height:1.4;font-size:12px}
+@media(max-width:520px){
+ #axHome .axPrimary{padding:12px;gap:8px;font-size:14px}
+ #axHome .axPrimary span{min-width:0;overflow-wrap:anywhere}
+ #axHome .axPrimary b{padding:10px;font-size:13px}
+ #axHome .axPrimary small{font-size:12px}
+}
+}
+
+@media screen{
+.axShare{display:grid;grid-template-columns:1fr auto;gap:5px 10px;margin:14px 0}
+.axShare progress{grid-column:1/-1;margin:0}
+#academy .axChart button{min-width:25px;padding:0 1px;background:none}
+#academy .axChart button:has(small:not(:empty)){min-width:52px}
+.axChart button[aria-pressed=true] i{box-shadow:inset 0 0 0 2px var(--ink)}
+.ax .axScroll th{padding:9px;text-align:left;background:var(--wash);font-weight:700}
+#axByTopic :is(th,td):first-child{background:var(--paper);position:sticky;left:0}
+#axHeatRange{margin:10px 0}
+}
+
+@media screen{
+.ax .axChart.axEmptyPlot{height:42px}
+.ax .axField:has(#axMetric){flex-grow:2;flex-basis:200px}
+#axComparison table{white-space:normal}
+#axComparison :is(td,th){padding:8px 5px}
+#axComparison :is(td,th):not(:first-child){text-align:right}
+}
+
+@media screen{
+#noteGrid[hidden],#noteStatus:empty,#notePreview:empty{display:none}
+#noteStatus{font-size:13px;color:var(--hint)}
+#noteGrid td{padding:3px}
+#noteGrid input{min-width:110px}
+#academy .axMark1{background:#c8e5ff;color:#123762}
+#academy .axMark2{background:#fff1a2;color:#543800}
+#academy .axMark3{background:#c1f2ce;color:#145632}
+.axNoteLine{white-space:pre-wrap}
+.axNoteTable{margin:10px 0;border:1px solid var(--edge);border-radius:10px}
+.axNoteTable td{border:1px solid var(--edge);padding:9px}
+.axNoteTable tr:first-child{background:var(--wash);font-weight:750}
+#noteBody{min-height:145px}
+}
+
+@media screen{
+.axSolving mark[data-saved-mark]{cursor:pointer;color:#322100;background:#ffe082;border-radius:2px}
+.axSolving mark[data-saved-mark]:focus-visible{outline:2px solid var(--accent)}
+.axSolving .axDock{bottom:0}
+.axSolving :is(.question,.passage,.body>.math){user-select:text;-webkit-user-select:text}
+}

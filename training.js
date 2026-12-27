@@ -49,12 +49,13 @@ function dataFor(id){
  const n=topicOf(id),v=versionOf(id),hw=homework[n]?.[v-standardCount],b=hw?.mock?schoolMocks[hw.mock-1]:banks[v];
  return {id,n,v,b,hw,q:hw?.q??b.questions[n-1],key:hw?.key??b.answers[n-1],why:hw?.why??b.why[n-1]}
 }
-function logResult(id,ok,guess=false,source='practice',raw=''){
+function logResult(id,ok,guess=false,source='practice',raw='',info={}){
+ const entry=School.record(id,ok,raw,source==='practice'&&isHW(id)?'homework':source,topicOf(id),{guess:guess||School.task?.id===id&&School.task.conf==='guess',...info});
  processReview(id,ok);
  studyDay();state.done=toggle(state.done,id,ok);state.wrong=toggle(state.wrong,id,!ok);
  state.attempts++;
  state.guesses=toggle(state.guesses||[],id,guess);
- (state.history??=[]).push({id,ok,guess,source,raw:raw.slice(0,100),time:Date.now()});
+ (state.history??=[]).push({id,ok,guess,source,raw:raw.slice(0,100),time:entry.t});
  const due=state.due??={};
  if(!ok||guess)due[id]=state.attempts+2;else delete due[id];
 }
@@ -75,7 +76,7 @@ function dailyPlan(){
  const fresh=shuffle(pool.filter(j=>!state.done.includes(j)&&!pending.includes(j)));
  const lastRun=state.daily?.plan?.filter(x=>x.guess||x.ok===false).map(x=>x.id)??[];
  const previous=lastRun.filter(id=>pending.includes(id));
- const due=scheduled();
+ const due=School.due?.().find(id=>isExamExercise(id)&&topicOf(id)<27)||scheduled();
  const review=item(due?'По правилу':pending.length?'На повторение':state.done.length?'Повторение':'Разминка',[...(due?[due]:[]),...previous,...pending,...shuffle(state.done.filter(j=>isExamExercise(j)&&topicOf(j)<27)),...fresh.filter(j=>topicOf(j)!==weak)]);
  const weakPool=shuffle(ids(weak)).sort((a,b)=>Number(state.done.includes(a))-Number(state.done.includes(b)));
  const name=pending.length||hist.some(x=>!x.ok||x.guess)?'Слабая тема':'Тема дня';
@@ -217,7 +218,8 @@ function submitExam(){
  const d=examData(m,pos+1),raw=m.raw[pos].trim(),guess=m.guesses[pos];
  const ok=!!raw&&matches(d.n,raw,d.key);
  m.results.push({ok,guess});if(ok)m.score++;
- if(raw)logResult(d.id,ok,guess,'mock',raw)
+ if(raw)logResult(d.id,ok,guess,'mock',raw,{seconds:m.elapsed?.[pos]||0,conf:guess?'doubt':''});
+ else School.record(d.id,false,'','mock',d.n,{seconds:m.elapsed?.[pos]||0,skip:true})
  }
  if(m.raw[26].trim()){studyDay();const id=examData(m,27).id;if(id)state.essaySeen=toggle(state.essaySeen||[],id,true)}
  (state.mockHistory??=[]).push(m);persist();draw();examReport()
@@ -237,6 +239,7 @@ function examReport(){
  const rows=m.results.map((a,i)=>({id:examData(m,i+1).id,review:!a.ok||a.guess,guess:a.ok&&a.guess,skip:!m.raw[i].trim()}));
  rows.push({grade:true});
  studyTools.report(panel,rows,list=>focusStart('personal',list,'Разбор пробника'));
+ School.paperScore?.(panel.querySelector('.paperActions'),m);
 }
 const essayPieces=[
  ['Позиция автора','Ответь на вопрос «В чём заключается животворная сила Родины?» от лица автора текста.','В. М. Шукшин убеждён, что связь с родным краем помогает человеку в трудные минуты восстановить душевные силы и вновь обрести уверенность.',['Я дал прямой ответ на вопрос.','Я передал взгляд автора.','Мой вывод подтверждается текстом.']],
@@ -365,14 +368,15 @@ function customTask(pos){
  ${d.n===27?`<textarea id="customAnswer" aria-label="Сочинение">${esc(item.raw)}</textarea>`:`<input class="field" id="customAnswer" placeholder="Твой ответ" autocomplete="off" value="${esc(item.raw)}">`}
  <div class="row mockButtons">${pos?`<button class="outline" data-position="${pos-1}">Назад</button>`:''}${pos+1<size?`<button class="primary" data-position="${pos+1}">Дальше</button>`:''}<button class="outline" data-endcustom>Завершить</button></div>`);
 }
-function customEnd(){
+function customEnd(timeout=false){
  const m=state.customExam;
- if(m.finished||!confirm('Без ответа — '+m.items.filter(x=>!x.raw.trim()).length+'. Сдать работу?'))return;
- for(const x of m.items){
+ if(m.finished||!timeout&&!confirm('Без ответа — '+m.items.filter(x=>!x.raw.trim()).length+'. Сдать работу?'))return;
+ for(const [pos,x] of m.items.entries()){
   const d=dataFor(x.id),raw=x.raw.trim();
   if(d.n===27){if(raw)studyDay();continue}
   x.ok=!!raw&&matches(d.n,raw,d.key);
-  if(raw)logResult(x.id,x.ok,false,'custom',raw);
+  if(raw)logResult(x.id,x.ok,false,'custom',raw,{seconds:m.elapsed?.[pos]||0,conf:m.flags?.[pos]?'doubt':''});
+  else School.record(x.id,false,'','custom',d.n,{seconds:m.elapsed?.[pos]||0,skip:true});
  }
  m.finished=true;persist();draw();customReport();
 }
@@ -384,4 +388,5 @@ function customReport(){
   return `<details><summary>${i+1}. № ${d.n} · ${!x.raw.trim()?'Пропуск':d.n===27?'Самопроверка':x.ok?'Верно':'Ошибка'}</summary>${taskBody(d)}<p class="question">Твой ответ — ${esc(x.raw||'—')}</p>${d.n===27?solutionText(d,true)+checkList.map(c=>'<p>• '+esc(c)+'</p>').join(''):feedbackFor(d,x,true)}</details>`;
  }).join('')}<button class="primary" data-buildexam>Составить ещё</button>`);
  studyTools.report(panel,items.map(x=>({id:x.id,grade:topicOf(x.id)===27,review:topicOf(x.id)!==27&&!x.ok,skip:topicOf(x.id)!==27&&!x.raw.trim()})),list=>focusStart('personal',list,'Разбор варианта'));
+ School.paperScore?.(panel.querySelector('.paperActions'),state.customExam,true);
 }

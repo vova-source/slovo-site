@@ -1,0 +1,179 @@
+'use strict';
+((A)=>{
+ const {$,all,ru,sub,names,doc,put,day,date,events,cards,title,nums,pool,safe:e,handlers:H}=A;
+ const btn=(action,label,c='')=>'<button type="button" class="axBtn '+c+'" data-ax="'+e(action)+'">'+e(label)+'</button>';
+ const opt=(list,v)=>list.map(it=>{const [id,name]=Array.isArray(it)?it:[it,it];return '<option '+(String(id)===String(v)?'selected ':'')+'value="'+e(id)+'">'+e(name)+'</option>'}).join('');
+ const select=(id,list,v)=>'<select id="'+id+'" aria-label="'+e(id)+'">'+opt(list,v)+'</select>';
+ const field=(label,input)=>'<label class="axField">'+e(label)+input+'</label>';
+ const input=(id,v='',type='text',extra='')=>'<input type="'+type+'" id="'+id+'" value="'+e(v)+'" '+extra+'>';
+ const wrap=s=>'<div class="axRow">'+s+'</div>',note=s=>'<p class="axNote">'+e(s)+'</p>';
+ const perc=(x,n)=>n?Math.round(100*x/n)+'%':'—';
+ const sum=(a,fn)=>a.reduce((s,x)=>s+(fn(x)||0),0);
+ const statuses=['Не изучено','Слабая тема','Изучается','Требует повторения','Освоено','Уверенное владение'];
+ const mastery=({count,solid,now,independent,first,unique})=>!count?0:solid/count<.55?1:now?3:independent>=10&&solid/count>=.9&&first/unique>=.8?5:independent>=5&&solid/count>=.8?4:2;
+ A.mastery=mastery;
+ const stats=(n,s=sub,from=0,to=Infinity)=>{
+  const log=events.filter(a=>a.s===s&&(!n||a.n===n)&&a.day>=from&&a.day<=to);
+  const by=new Map();for(const a of log)if(!by.has(a.id))by.set(a.id,a);
+  const count=log.length,ok=log.filter(a=>a.ok).length,unique=by.size,first=[...by.values()].filter(a=>a.ok&&!a.help&&!a.guess).length;
+  const solid=log.filter(a=>a.ok&&!a.help&&!a.guess&&a.conf!=='doubt').length;
+  const due=[...cards.values()].filter(c=>c.s===s&&(!n||c.n===n)&&!c.mastered);
+  const now=due.filter(c=>c.due<=day()).length;
+  const last=log.at(-1)?.day||0,seconds=sum(log,a=>a.seconds),accuracy=count?ok/count:0;
+  const independent=[...by.values()].filter(a=>a.unit==null).length;
+  const level=mastery({count,solid,now,independent,first,unique});
+  const priority=Math.round(40*(1-(count?solid/count:.5))+Math.min(30,now*10)+Math.min(20,(day()-last)*2)+Math.min(10,(count-ok)*2));
+  return {n,count,ok,errors:count-ok,unique,first,solid,due,now,last,seconds,accuracy,level,priority,log}
+ };
+ let box,back=[],current='',returning=false;
+ function show(name,content,wide=false){
+  box.className='ax'+(wide?' wide':'');
+  box.innerHTML='<header class="axTop">'+(back.length?btn('back','Назад'):'')+'<h2>'+e(name)+'</h2><button type="button" class="axExit" aria-label="Закрыть" data-ax="exit">×</button></header><section class="axBody">'+content+'</section>';
+  if(!box.open)box.showModal();box.scrollTop=0;
+ }
+ function leaveLesson(){if(A.task?.course)A.task=A.task.previousTask}
+ function hide(){leaveLesson();if(box.open)box.close();current='';back=[]}
+ function run(path){
+  const [key,...args]=path.split(':');
+  if(!H[key])return;
+  if(A.pages.has(key)){
+   leaveLesson();
+   if(!returning&&current&&current!==path&&box.open)back.push(current);
+   current=path;
+  }
+  H[key](...args)
+ }
+ A.pages=new Set();
+ function pageFn(key,fn){A.pages.add(key);H[key]=fn}
+ function rerun(){if(current)run(current)}
+ H.exit=hide;H.back=()=>{returning=true;run(back.pop());returning=false};
+ document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-ax]');if(!b)return;
+  ev.preventDefault();ev.stopPropagation();run(b.dataset.ax)
+ },true);
+ const groups=[
+  ['Обучение',['home','Главная'],['plan','План на сегодня'],['all','Задания'],['courses','Мини-курсы'],['hw','Домашние задания'],['exams','Пробники'],['games','Игры']],
+  ['Моя подготовка',['analysis','Аналитика'],['errors','Ошибки'],['repeat','Повторение'],['saved','Избранное'],['notes','Мои заметки'],['calendar','Календарь'],['badges','Достижения']],
+  ['Материалы',['bank','Банк заданий'],['videos','Видеоуроки'],['files','Конспекты'],['pdf','Практика PDF'],['tools','Справочник'],['essay','Сочинение']],
+  ['Система',['settings','Настройки'],['sync','Синхронизация'],['transfer','Перенос данных']]
+ ];
+ const icons=['grid','clock','book','cap','pen','file','game','fire','again','clock','save','pen','grid','cap','book','video','file','file','book','pen','sliders','again','save'];
+ function menu(){
+  const nav=$('#axNav'),prefs=doc('menu');
+  let i=0;
+  nav.innerHTML=groups.map(([g,...links],j)=>'<details '+(prefs[j]??j<2?'open':'')+'><summary>'+e(g)+'</summary>'+links.map(([key,label])=>{
+   const svg=ru?icon(({game:'pad',fire:'again',clock:'again'})[icons[i]]||icons[i]):ic(icons[i]);i++;
+   return '<button type="button" title="'+label+'" aria-label="'+label+'" data-ax="nav:'+key+'">'+svg+'<span>'+label+'</span></button>'
+  }).join('')+'</details>').join('')+btn('compact',prefs.compact?'Развернуть':'Свернуть меню');
+  all('#axNav details').forEach((el,j)=>el.ontoggle=()=>put('menu',{...doc('menu'),[j]:el.open}));
+  document.documentElement.classList.toggle('axCompact',!!prefs.compact)
+ }
+ H.compact=()=>{put('menu',{...doc('menu'),compact:!doc('menu').compact});menu()};
+ H.nav=key=>{
+  if($('#materials')?.matches(':popover-open'))$('#materials').hidePopover();hide();
+  if(H[key])return run(key);
+  if(key==='essay'&&!ru)return A.jump('ru','essay');
+  const id={videos:'#links',bank:'[data-bankmenu]',files:'[data-pdfs]',pdf:'[data-library]',essay:'[data-piece]',transfer:'#transfer'}[key];
+  if(key==='transfer'&&!ru)return act('transfer');
+  if(ru&&id)return $(id).click();
+  const dest=({home:'all',bank:'all',files:'pdf'})[key]||key;
+  if(ru)$('[data-page="'+dest+'"]').click();else navigate(dest);
+  if(key==='all'||key==='bank')$('.tools')?.scrollIntoView({block:'center'});
+  else window.scrollTo(0,0)
+ };
+ H.go=(n,mode)=>A.go(+n,mode);
+ H.daily=()=>{hide();ru?daily():studyPlan.open()};
+ H.resume=()=>{hide();if(ru){const id=unfinishedTask(exerciseIds);if(id)return openTask(topicOf(id),'practice',versionOf(id));daily()}else if(drafts().length)resumeAt(0);else studyPlan.open()};
+ A.jump=(s,path)=>{
+  if(s===sub)return run(path);
+  const url=(ru?'':'../')+(s==='ru'?'':s+'/')+'index.html';
+  sessionStorage.setItem('ax-route',JSON.stringify({s,path}));location.href=url
+ };
+ H.material=(n)=>{hide();if(ru)openTask(+n,'video');else act('sheet:'+n)};
+ function dashboard(){
+  const home=$('#axHome');if(!home)return;
+  home.hidden=(ru?page:tab)!=='all'||$('#study').hidden;
+  if(home.hidden)return;
+  const p=doc('prefs'),target=p[sub]?.target,exam=p[sub]?.exam;
+  const rows=nums().map(n=>stats(n)),weak=rows.filter(x=>x.count&&x.level<4).sort((a,b)=>b.priority-a.priority)[0];
+  const recent=stats(0,sub,day()-6),due=rows.filter(x=>x.now),past=A.mocks?.()||[];
+  const days=exam?Date.parse(exam)/86400000-day():null;
+  const made=rows.filter(x=>x.level>=4).length,plan=A.planToday?.()||[];
+  const last=past.at(-1),prev=past.at(-2);
+  const txt=[target?'Цель '+target:'Указать цель',days!=null?(days<0?'Экзамен прошёл':days+' дн. до ЕГЭ'):'',plan.length?'План '+plan.filter(x=>x.done).length+' из '+plan.length:'',made?'Освоено '+made+' из '+rows.length:''].filter(Boolean);
+  const next=plan.find(x=>!x.done&&x.s===sub)||plan.find(x=>!x.done);
+  const resume=ru?unfinishedTask(exerciseIds):drafts()[0];
+  const course=A.resumeUnit?.(),actions=[];
+  if(course&&!course.done)actions.push(course);
+  if(resume)actions.push({path:'resume',label:'Задание № '+(ru?topicOf(resume):A.topic(resume.list[resume.pos])),details:'Сохранённый ответ'});
+  if(next)actions.push({path:'startSlot:'+next.id,label:names[next.s]+' № '+next.n,details:'По плану на сегодня · '+next.min+' мин'});
+  const waiting=sum(due,r=>r.now);
+  if(waiting)actions.push({path:'repeat',label:'Повторение · '+waiting,details:'На сегодня, включая просроченные'});
+  if(weak)actions.push({path:'go:'+weak.n,label:'Закрепить № '+weak.n,details:title(weak.n)+' · Точность '+perc(weak.ok,weak.count)});
+  if(course?.done)actions.push(course);
+  if(!actions.length)actions.push({path:'courses',label:'Выбрать мини-курс',details:'Объяснение, практика и контрольная'});
+  const [main,...other]=actions;
+  const weekly=recent.seconds<60?Math.round(recent.seconds)+' с':Math.round(recent.seconds/60)+' мин';
+  const keep=home.querySelector('.axMore')?.open,visible=home.querySelector('.axSummary')?.open;
+  home.innerHTML=(p.metrics===false?'':'<details class="axSummary" '+(visible?'open':'')+'><summary>'+e(txt.join(' · '))+'</summary>'+
+   note('За 7 дней · '+weekly+' активной работы · Верно '+recent.ok+' из '+recent.count+' · Ошибок '+recent.errors)+
+   note('Освоено тем — '+made+' · К повторению — '+waiting)+
+   note(last?'Последний пробник — '+last.result+(prev?' · До этого — '+prev.result:''):'Завершённых пробников пока нет')+
+   wrap(btn('settings','Цели и даты')+btn('analysis','Аналитика'))+'</details>')+
+   (p.continue===false?'':'<div class="axNext"><button type="button" class="axPrimary" data-ax="'+e(main.path)+'"><span>'+e(main.label)+'<small>'+e(main.details||'Перейти к урокам')+'</small></span><b>'+(main.path==='courses'?'Открыть':main.path==='resume'||main.path.startsWith('studyUnit:')?'Продолжить':'Начать')+'</b></button>'+
+   '<details class="axMore" '+(keep?'open':'')+'><summary>План и рекомендации'+(waiting?' · К повторению '+waiting:'')+'</summary>'+
+   other.map(x=>'<button type="button" data-ax="'+e(x.path)+'"><strong>'+e(x.label)+'</strong> '+e(x.details||'')+'</button>').join('')+
+   wrap(btn('plan','План на сегодня')+btn('settings','Настроить','plain'))+'</details></div>');
+  home.hidden=!home.innerHTML;
+ }
+ let f=doc('filters.'+sub);
+ pageFn('filters',()=>{
+  show('Отбор заданий',field('Статус',select('axLevel',[['','Любой'],...statuses.map((s,i)=>[i,s])],f.level))+field('Показать',select('axFocus',[['','Все'],['due','Пора повторить'],['bad','С ошибками'],['fresh','Без попыток'],['weak','Точность ниже 70%'],['old','Не занимался неделю']],f.focus))+field('Источник',select('axSource',['Все','Банк','Домашняя работа','Варианты'],f.source))+field('Сложность по моим ответам',select('axHard',['Любая','Высокая','Средняя','Низкая'],f.hard))+field('Сначала',select('axSort',[['','По номеру'],['priority','По приоритету'],['accuracy','Слабые темы'],['errors','Больше ошибок'],['last','Недавние занятия']],f.sort))+wrap(btn('applyFilters','Применить','solid')+btn('applyFilters:reset','Сбросить')))
+ });
+ H.applyFilters=reset=>{
+  f=reset?{}:Object.fromEntries(['level','focus','source','hard','sort'].map(k=>[k,$('#ax'+k[0].toUpperCase()+k.slice(1)).value]));
+  put('filters.'+sub,f);hide();A.refresh()
+ };
+ function paint(){
+  if(!A.loaded)return;
+  dashboard();
+  all('#axNav button').forEach(b=>b.classList.toggle('here',b.dataset.ax==='nav:'+(ru?page:tab)));
+  const articles=all('#grid>article[data-topic]');const grid=$('#grid');
+  if(!grid)return;
+  if(!$('#axFilter'))grid.before(Object.assign(document.createElement('div'),{id:'axFilter',className:'ax'}));
+  $('#axFilter').hidden=!articles.length;
+  const sorted=articles.map(el=>{
+   const n=+el.dataset.topic,r=stats(n),l=r.level,acc=perc(r.ok,r.count);
+   const valid=(!f.level||l===+f.level)&&(!f.focus||({due:r.now,bad:r.errors,fresh:!r.count,weak:r.count&&r.accuracy<.7,old:r.last&&day()-r.last>=7})[f.focus])&&(!f.hard||f.hard==='Любая'||r.count&&f.hard===(r.accuracy<.55?'Высокая':r.accuracy<.8?'Средняя':'Низкая'))&&(!f.source||f.source==='Все'||(f.source==='Домашняя работа'&&!ru?lessons.some(t=>t.topics.includes(n)):pool(n).some(id=>A.item(id).source===f.source)));
+   el.hidden=!valid;
+   const details=document.createElement('div');details.className='axSkill';
+   details.innerHTML='<button type="button" data-ax="topic:'+n+'" class="lv'+l+'">'+statuses[l]+(r.count?' · '+acc:'')+(r.now?' · ↻ '+r.now:'')+'</button>'+btn('course:'+n,'Мини-курс','plain')+
+    (r.count?'<small>С первой попытки '+perc(r.first,r.unique)+' · '+(r.last===day()?'Сегодня':date(r.last))+'</small>':'');
+   el.querySelector('.axSkill')?.remove();el.querySelector('h3').after(details);
+   return {el,...r}
+  });
+  if(f.sort)sorted.sort((a,b)=>f.sort==='accuracy'?(a.count?a.accuracy:2)-(b.count?b.accuracy:2):b[f.sort]-a[f.sort]).forEach((r,i)=>r.el.style.order=i);
+  const length=articles.filter(el=>!el.hidden).length;
+  $('#axFilter').innerHTML=btn('filters','Фильтры'+(length!==articles.length?' · '+length:''))+(f.sort||length!==articles.length?btn('applyFilters:reset','Сбросить','plain'):'');
+  if(articles.length&&$('#count'))$('#count').textContent=length
+ }
+ pageFn('topic',value=>{
+  const n=+value,r=stats(n);
+  show('№ '+n+' · '+title(n),note(statuses[r.level]+' · Всего задач '+pool(n).length)+note('Попыток '+r.count+' · Верно '+r.ok+' · Точность '+perc(r.ok,r.count))+note('С первой попытки без подсказки '+perc(r.first,r.unique)+' · Занятие '+(r.last?date(r.last):'—')+' · На повторении '+r.due.length)+wrap(btn('go:'+n,'Решать','solid')+btn('course:'+n,'Мини-курс')+btn('go:'+n+':theory','Теория')+btn('material:'+n,'Материалы')+btn('similar:'+n,'Подобрать задачи')+btn('notes:'+n,'Заметки')+(r.due.length?btn('repeat:'+n,'Повторить'):'')))
+ });
+ A.init=()=>{
+  box=document.createElement('dialog');box.id='academy';box.setAttribute('aria-label','Моя подготовка');document.body.append(box);
+  box.onclose=()=>{if(A.refreshSkills){A.refreshSkills=false;paint()}};
+  box.oncancel=()=>{leaveLesson();back=[];current=''};
+  $('#study').insertAdjacentHTML('afterend','<div id="axHome" class="ax"></div>');
+
+  $('.rail nav').insertAdjacentHTML('beforebegin','<div id="axNav" aria-label="Разделы"></div>');
+  const mobile=matchMedia('(max-width:959px)');
+  function place(){if(mobile.matches)$('#materials').append($('#axNav'));else $('.rail nav').before($('#axNav'))}
+  place();mobile.addEventListener('change',place);
+  menu();A.loaded=true;paint();A.setup?.();
+  const route=JSON.parse(sessionStorage.getItem('ax-route')||'null');
+  if(route?.s===sub){sessionStorage.removeItem('ax-route');run(route.path)}
+ };
+ Object.assign(A,{btn,opt,select,field,input,wrap,note,perc,sum,stats,statuses,show,hide,run,pageFn,rerun,paint,dashboard,box:()=>box});
+})(School);

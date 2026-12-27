@@ -146,15 +146,16 @@ function draw(){
  document.querySelectorAll('[data-page]').forEach(b=>{b.classList.toggle('active',b.dataset.page===page);b.setAttribute('aria-pressed',b.dataset.page===page)});
  $('grid').innerHTML=shown.map(n=>{
  const saved=state.saved.includes(n);
- return `<article><div class="cardtop">${numberBadge(n)}${cardProgress(n,seenTasks)}
+ return `<article data-topic="${n}"><div class="cardtop">${numberBadge(n)}${cardProgress(n,seenTasks)}
  ${hasClip(n)?'<button class="clip" data-watch="'+n+'" title="Открыть видео" aria-label="Видео к заданию '+n+'">'+icon('video')+'</button>':''}<button class="bookmark ${saved?'on':''}" data-save="${n}" aria-label="${saved?'Убрать из избранного':'В избранное'} · задание ${n}" aria-pressed="${saved}">${icon('save')}</button></div>
  <h3><button data-theory="${n}">${lessons[n-1][0]}</button></h3>
  <div class="actions"><a class="pdfQuick" href="theory/task-${n}.pdf?v=5" target="_blank" rel="noopener" title="Конспект к заданию ${n}" aria-label="Открыть PDF к заданию ${n}">PDF</a><button class="outline" data-theory="${n}">${icon('book')}Теория</button><button class="soft" data-solve="${n}">${icon('pen')}${n===27?'Писать':'Решать'}</button></div></article>`
  }).join('');
  if(!shown.length){
  const filter=$('query').value||$('section').value;
- $('grid').innerHTML='<div class="empty"><h3>'+(filter?'Ничего не найдено':page==='saved'?'Здесь будут избранные задания':'Пока нет ошибок')+'</h3>'+(filter?'Попробуй изменить номер или тему.':page==='saved'?'Нажми на закладку в карточке задания.':'Задания с неверным ответом попадут сюда для повторения.')+'<br><button class="soft" data-reset>'+(filter?'Сбросить фильтры':'Все задания')+'</button></div>';
+ $('grid').innerHTML='<div class="empty"><h3>'+(filter?'Ничего не найдено':page==='saved'?'Здесь будут избранные задания':Object.values(state.games||{}).some(g=>g.missed?.length)?'В заданиях ошибок нет. Есть слова для повторения.':'Пока нет ошибок')+'</h3>'+(filter?'Попробуй изменить номер или тему.':page==='saved'?'Нажми на закладку в карточке задания.':'Задания с неверным ответом попадут сюда для повторения.')+'<br><button class="soft" data-reset>'+(filter?'Сбросить фильтры':'Все задания')+'</button></div>';
  }
+ School.paint?.();
 }
 // Preserve a separate search and scroll position for each catalog tab.
 const catalogViews=new Map();
@@ -205,7 +206,7 @@ $('grid').onclick=e=>{
 function modal(title,content,task=false,tab=''){
  panel.innerHTML=`<div class="top"><div class="row">${task?numberBadge(current):'<h2 id="modalTitle">'+title+'</h2>'}<button class="close" data-close aria-label="Закрыть">${icon('close')}</button></div>
  ${task?'<h2 id="modalTitle">'+title+'</h2><div class="tabs">'+[['theory','book','Теория'],['video','video','Видео'],['practice','pen','Практика']].map(([k,i,t])=>'<button class="'+(k===tab?'active':'')+'" data-tab="'+k+'">'+icon(i)+t+'</button>').join('')+'</div>':''}</div><div class="content">${content}</div>`;
- if(!panel.open)panel.showModal();panel.scrollTop=0;
+ if(!panel.open)panel.showModal();panel.scrollTop=0;School.mount?.();
 }
 const ext=' target="_blank" rel="noopener noreferrer"';
 const hasClip=n=>videoURL(clip(n))||(topics[n]||[]).some(i=>videoURL(videos[i].url));
