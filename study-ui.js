@@ -1,4 +1,4 @@
-// Shared controls for all subjects. The course scripts supply their own study dates.
+// Shared controls for both subjects. The course scripts supply their own study dates.
 (() => {
   const paths = {
     bookcase:'M3 4h5v16H3zM8 4h5v16H8zM14 5l4-1 4 15-4 1zM3 8h5m0 8h5',
@@ -52,6 +52,41 @@
     window.addEventListener('scroll',sync,{passive:true});
     sync();
   }
+  // Keep the current catalog and filters while returning to the search box.
+  const bar=document.querySelector('header .bar');
+  const jump=document.createElement('button');
+  jump.id='findOnPage';
+  jump.setAttribute('aria-label','Вернуться к поиску');
+  jump.title='К поиску (/)';
+  jump.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>';
+  bar.querySelector('#themeToggle,#theme').before(jump);
+  const activeSearch=()=>document.querySelector('#query,#search');
+  window.focusStudySearch=()=>{
+    const box=activeSearch();
+    if(!box?.offsetWidth)return;
+    box.closest('.tools').scrollIntoView({block:'start',behavior:'instant'});
+    box.focus({preventScroll:true});box.select();
+  };
+  jump.onclick=window.focusStudySearch;
+  let queued=false;
+  function syncSearch(){
+    if(queued)return;
+    queued=true;
+    requestAnimationFrame(()=>{
+      queued=false;
+      const box=activeSearch();
+      bar.classList.toggle('searchAway',!!box?.offsetWidth&&box.getBoundingClientRect().bottom<bar.getBoundingClientRect().bottom);
+    });
+  }
+  for(const type of ['scroll','resize','pageshow','hashchange'])window.addEventListener(type,syncSearch,{passive:true});
+  new MutationObserver(syncSearch).observe(document.querySelector('main'),{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+  syncSearch();
+  window.studyQuery=s=>{
+    const q=s.toLowerCase().trim().replaceAll('ё','е').replace(/^(?:(?:задание|номер|зад\.)\s*)?[№#]?\s*(?=\d)/,'').replace(/^0+(?=\d)/,'');
+    if(!/^[a-z\[\];',.]+$/i.test(q)||['id','pdf','sin','cos','tg','ctg','tan','ln','log','exp','arcsin','arccos','arctg'].includes(q)||q.length<3)return q;
+    const en="qwertyuiop[]asdfghjkl;'zxcvbnm,.";
+    return [...q].map(c=>"йцукенгшщзхъфывапролджэячсмитьбю"[en.indexOf(c)]||c).join('');
+  };
   const week=document.getElementById('studyWeek');
   week.onclick=()=>document.querySelector('.bar #stats, .bar #progress').click();
   window.showStudyWeek=isStudied=>{
@@ -69,8 +104,8 @@
     week.setAttribute('aria-label','На этой неделе дней занятий — '+count+'. Открыть прогресс');
   };
 
-  let layout='list';
-  try{if(localStorage.getItem('slovo-layout')==='tiles')layout='tiles'}catch{}
+  let layout='tiles';
+  try{if(localStorage.getItem('slovo-layout')==='list')layout='list'}catch{}
   window.setupLayout=()=>{
     const group=document.querySelector('.layoutChoice');
     if(!group)return;
@@ -96,7 +131,7 @@
   };
   window.setupLayout();
   window.addEventListener('pageshow',()=>{
-    try{layout=localStorage.getItem('slovo-layout')==='tiles'?'tiles':'list'}catch{}
+    try{layout=localStorage.getItem('slovo-layout')==='list'?'list':'tiles'}catch{}
     window.setupLayout();
   });
 })();

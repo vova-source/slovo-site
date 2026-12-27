@@ -1,0 +1,52 @@
+@media screen{
+.mathSite #chips{scroll-margin-top:96px}
+.mathSite .chip[data-do="group:live"]{color:var(--blue);border-color:var(--line);background:var(--soft)}
+.mathSite .chip[data-do="group:live"][aria-pressed=true]{color:white;background:var(--btn);border-color:var(--btn)}
+.liveIntro,.liveHead,.liveView,.liveAdjust,.padTools{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.liveIntro{margin:0 0 14px;flex-wrap:wrap}
+.liveIntro b{font-size:18px;letter-spacing:-.5px}
+.liveIntro .primary{min-height:40px;padding:9px 14px;font-size:14px}
+#grid .liveCard .liveSub{display:block;margin:0 0 14px;font-size:13px}
+#grid article.liveCard h3{margin-bottom:6px;flex:none}
+#grid .liveCard .actions{margin-top:auto}
+.listMode #grid article.liveCard .actions{margin:auto 0}
+.listMode #grid .liveCard .liveSub{display:none}
+.liveMenu{padding:13px 16px;border-radius:12px;background:var(--soft)}
+.liveMenu summary,.pad summary{color:var(--blue);font-size:15px;font-weight:700;cursor:pointer}
+.liveMenu[open] button{background:var(--bg2);margin:10px 8px 0 0;text-align:left}
+.liveModel,.pad{border:1px solid var(--line);border-radius:14px;min-width:0;background:var(--bg2);overflow:hidden}
+.liveModel{--liveA:var(--blue);--liveB:#c34a0f;--liveC:#008362}
+.dark .liveModel{--liveB:#ffab68;--liveC:#7fe7a1}
+.liveHead,.liveView,.liveAdjust,.padTools{padding:8px 15px}
+.liveHead{border-bottom:1px solid var(--line);font-size:15px}
+.liveModel button,.pad button{border-radius:9px;min-height:34px;padding:6px 9px;font-size:13px;font-weight:700;color:var(--blue)}
+:is(.liveModel,.pad) button:is(:hover,[aria-pressed=true]){background:var(--soft)}
+.liveModel button:disabled,.pad button:disabled{opacity:.38}
+.liveModel svg{width:100%;height:auto;display:block;margin:0 auto;max-width:505px;user-select:none}
+.liveModel .turnable{touch-action:pan-y;cursor:grab}
+.liveModel .turnable:active{cursor:grabbing}
+.modelCaption{padding:4px 14px 8px;text-align:center;line-height:1.4;font-size:14px;color:var(--ink);font-weight:600}
+.liveAdjust{background:var(--bg);border-top:1px solid var(--line)}
+.liveAdjust input{flex:1;min-width:50px;width:100%;accent-color:var(--btn);min-height:36px;cursor:pointer}
+.liveAdjust button{min-width:38px;font-size:21px;background:var(--bg2);border:1px solid var(--line)}
+.liveAdjust output{min-width:92px;text-align:right;font-weight:750;font-size:14px;font-variant-numeric:tabular-nums}
+.pad summary{display:flex;align-items:center;gap:9px;padding:12px 14px}
+.pad summary:after{content:'+';margin-left:auto;font-size:18px}
+.pad[open] summary:after{content:'−'}
+.pad .padTools{padding:0 10px 9px;gap:3px;justify-content:start;flex-wrap:wrap}
+.pad svg:not(.ico){display:block;width:100%;height:auto;touch-action:none;cursor:crosshair;border-top:1px solid var(--line)}
+@media(max-width:620px){
+ .mathSite #chips{scroll-margin-top:144px;gap:5px;flex-wrap:wrap}
+ .mathSite:not(.physicsSite) #chips:has([data-do="group:live"]) .chip{font-size:12px;padding:7px 8px}
+ .liveIntro b{font-size:15px}
+ .liveIntro .primary{padding:8px 10px;font-size:13px}
+ .liveHead,.liveView,.liveAdjust{padding:6px 9px;gap:5px}
+ .liveAdjust button{min-height:40px}
+ .liveAdjust output{min-width:73px;font-size:13px}
+ .liveModel .modelCaption{font-size:13px}
+ .liveHead{font-size:14px}
+ .liveHead button{flex:none}
+ .pad .padTools button{font-size:12px;padding:5px 6px;min-height:40px}
+ .liveView button{flex:none}
+}
+}

@@ -81,8 +81,74 @@ const modes={
 };
 let pictureCounter=0;
 function gameArt(key){
- const sample={formula:'F <em>=</em> ma',speed:'5<em>:</em>00',survive:'x <em>≠</em> 0',choice:'<em>1</em> из 4'};
- return '<span aria-hidden="true" class="gameSample">'+sample[key]+'</span>';
+ if(key==='formula')return '<img alt="" class="g-art" src="pendulum.svg">';
+ const u='gamePic'+(++pictureCounter);
+ const grad=(id,a,b,c)=>`<linearGradient id="${u+id}" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="${a}"/><stop offset=".57" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
+ const ink='#182846',spark=(x,y,k=1,fill='#ffdc48')=>`<path transform="translate(${x} ${y})scale(${k})" d="M0-13Q2-2 11 0Q2 2 0 13Q-2 2-11 0Q-2-2 0-13Z" fill="${fill}" stroke="${ink}" stroke-width="2.5"/>`;
+ const rocket=`
+ <g stroke="#668dff" stroke-width="3"><path d="m68 132 45-37M86 156l28-24m82 27 23-20M219 171l21-18"/><path d="M263 74q25 1 25 9c0 20-153 79-195 71-12-3-4-13 6-22" stroke-width="2.2" stroke-dasharray="5 7"/></g>
+ <g class="lift" transform="rotate(44 180 108)">
+ <g stroke="${ink}" stroke-width="3.5">
+ <path d="M153 154q-5 12 3 36l8-6q-2 15 15 37 17-20 17-40l9 9q7-20-2-38Z" fill="#ff8832"/>
+ <path d="M167 159q-5 12 0 20l4-4 8 28q12-15 12-37Z" fill="#ffea5e" stroke="none"/>
+ <path fill="url(#${u}b)" d="M152 99q-35 13-37 62c16-13 25-13 43-12l42-1c22 0 32 2 44 13q-2-47-38-63Z"/>
+ <path d="M122 143q3-18 15-27" stroke="#bfe6ff" stroke-width="4"/>
+ <path d="M155 141h48v17q0 7-7 7h-34q-7 0-7-7Z" fill="#455886"/>
+ <path fill="url(#${u}w)" d="M179 5q-61 52-29 144h58Q239 58 179 5Z"/>
+ <path d="M179 5c34 53 31 98 14 144h15Q239 58 179 5Z" stroke="none" fill="#a0baff" opacity=".7"/>
+ <path d="M179 5q-18 15-28 39 27 7 56 0-10-24-28-39Z" fill="url(#${u}b)"/>
+ <path d="M175 21l-10 14" stroke="#bbdcff" stroke-width="4.5"/>
+ <path d="M145 131h68l-5 18h-58Z" fill="#5084fc"/>
+ <circle cx="179" cy="85" r="24" fill="#ffcb39"/>
+ <circle cx="179" cy="85" r="17" fill="url(#${u}b)"/>
+ <path stroke="white" stroke-width="5" d="M169 85q1-8 9-10"/>
+ <path d="M175 165q-10-26 4-49 14 21 4 49Z" fill="#316afd"/>
+ </g></g>
+ <g stroke="${ink}" stroke-width="2.5" transform="translate(70 88) rotate(-20)">
+ <circle r="15" fill="#b195ff"/><ellipse rx="26" ry="6" fill="none"/><path d="M-14-3q3-12 14-12T14-3" fill="#c9aeff" stroke="none"/><path d="M-9-6q3-5 8-5" stroke="white" stroke-width="3"/></g>
+ ${spark(267,134,1.1)}${spark(134,53,.74,'#fff')}${spark(312,63,.65)}${spark(46,161,.6,'white')}
+ `;
+ const flame=`
+ <ellipse cx="180" cy="182" rx="67" ry="7" fill="#ff984d" opacity=".32"/>
+ <g transform="translate(180 106) rotate(-7)">
+ <path d="M-24 71C-61 58-80 14-53-24c1 14 6 21 14 25-9-39 35-50 27-91 27 12 52 45 40 79 11-3 19-17 17-34C84-7 78 55 29 70Q1 82-24 71Z" stroke="${ink}" stroke-width="3.8" fill="url(#${u}f)"/>
+ <path d="M-30 59C-65 27-36 4-35-10Q-33 3-24 5C-28-13 4-28 0-51Q22-31 14 7q19-3 25-19c27 41-1 78-35 81-13 1-25-3-34-10Z" fill="#ffda3d"/>
+ <path d="M-24 57C-33 34-13 22 0 3c0 13 26 27 22 54-10 14-37 14-46 0Z" fill="#fff493"/>
+ <path d="M-21-29q12-15 16-28" stroke="#fff7b3" stroke-width="6"/>
+ <g stroke="${ink}" stroke-width="3.4" fill="#ff6c38"><path d="M-55 5q-26-23-41-2 24-2 35 14M-54 8q-25-2-37 26 11-6 34-12"/></g>
+ <path d="M-63-3Q-10-18 65-8L65 9Q2 0-64 16Z" fill="url(#${u}b)" stroke="${ink}" stroke-width="3.4"/>
+ <path d="M-52 3Q-23-5 2-4" stroke="#acd5ff" stroke-width="4"/>
+ <path d="M-6 2 4-10h7L6-3h8L1 12l3-10Z" fill="#fff"/>
+ <g fill="${ink}"><ellipse cx="-20" cy="28" rx="5.2" ry="9"/><ellipse cx="21" cy="28" rx="5.2" ry="9"/></g>
+ <path d="m-28 14 14 5m42-5-14 5M-10 42q8 11 21 0Z" stroke="${ink}" stroke-width="4"/>
+ <g fill="#ff8a48"><ellipse cx="-34" cy="41" rx="8" ry="4.5"/><ellipse cx="34" cy="41" rx="8" ry="4.5"/></g>
+ </g>
+ <path d="M98 151l-15-5m18 16-8 3M260 138l18-8m-14 20h9" stroke="#ef7640" stroke-width="3.2"/>
+ <path d="m268 45-21 28 13 1-6 19 27-33h-14Z" fill="#ffcf28" stroke="${ink}" stroke-width="2.8"/>
+ ${spark(104,65,1.04)}${spark(306,121,.75,'#fff')}${spark(50,130,.67)}${spark(228,30,.54,'#fff')}
+ `;
+ const target=`
+ <ellipse cx="179" cy="182" rx="86" ry="7" fill="#28aa92" opacity=".22"/>
+ <g transform="translate(171 107) rotate(12)" stroke="${ink}" stroke-width="3.5">
+ <path d="m-22 46-7 34h-13l6-37m75-5 14 23-12 2-14-20" fill="#475c93"/>
+ <ellipse cx="-10" cy="0" rx="65" ry="71" fill="#238991"/>
+ <ellipse cx="0" cy="0" rx="65" ry="71" fill="url(#${u}t)"/>
+ <ellipse rx="52" ry="57" fill="url(#${u}w)"/>
+ <ellipse rx="39" ry="43" fill="#30ceb6"/>
+ <ellipse rx="26" ry="29" fill="#fff"/>
+ <ellipse rx="13" ry="15" fill="#ffba2d"/>
+ <path d="M-54-24q11-32 39-39" stroke="white" stroke-width="4.2" opacity=".87"/>
+ </g>
+ <g transform="translate(171 107) rotate(-35)" stroke="${ink}" stroke-width="3.3">
+ <path d="M0 0 17-5h111q5 0 5 5t-5 5H17Z" fill="#fcce47"/>
+ <path d="M80-5 99-27h37L117-5Zm1 10 22 22h33L117 5Z" fill="url(#${u}b)"/>
+ <path d="M97-12 105-21h17" stroke="#9edcff" stroke-width="3.5"/>
+ <path d="m109 8 10 12" stroke="#bcb6ff"/>
+ </g>
+ <path d="M83 105 59 98m28-6-12-11m165 53 18 5m-24 6 12 10" stroke="#38b59f" stroke-width="3.5"/>
+ ${spark(96,51,1)}${spark(297,107,.84)}${spark(83,157,.8,'white')}${spark(224,25,.6,'white')}
+ `;
+ return `<svg class="g-art" viewBox="0 0 360 204" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs>${grad('b','#79c7ff','#497bff','#3640cc')}${grad('f','#ffcf3c','#ff832c','#ff4926')}${grad('t','#83f7df','#32d3b9','#0eac9b')}${grad('w','#fff','#f3f9ff','#ccdafd')}</defs>${key==='speed'?rocket:key==='survive'?flame:target}</svg>`
 }
 
 const isGame=()=>!!quiz&&Object.hasOwn(modes,quiz.mode);
@@ -212,6 +278,7 @@ function setup(){
  for(const [key,v] of Object.entries(defaults()))if(state[key]===undefined)state[key]=v;
  if(!navReady){
    const requested=location.hash.slice(1);
+   if(!physics&&requested==='interactive')group='live';
    tab=['all','videos','hw','games','pdf','wrong','saved'].includes(requested)?requested:'all';
    history.replaceState({tab},'',location.href);
    history.scrollRestoration='manual';navReady=true;
@@ -260,7 +327,7 @@ function render(){
  const title=({all:'Все задания',saved:'Избранное',wrong:'Ошибки',hw:'Домашки',videos:'Видеоуроки',pdf:'Материалы PDF'})[tab];
  const themeMode=physics&&all&&state.byTheme;
  const choices=lib?[['','Все задания'],...ns.map(n=>[n,'Задание '+n])]:(themeMode?physSections:cats).map((v,i)=>[i||'',v]);
- const groups=all?[['','Все'],['one','Часть 1'],['two','Часть 2']]:tab==='saved'?[['','Всё'],['topics','Темы'],['items','Задачи'],['lessons','Уроки']]:[];
+ const groups=all?[['','Все'],['one','Часть 1'],['two','Часть 2'],...(!physics?[['live','Интерактив']]:[])]:tab==='saved'?[['','Всё'],['topics','Темы'],['items','Задачи'],['lessons','Уроки']]:[];
  area.innerHTML=`${!all?btn('home','К заданиям','home','grid'):''}
  <div class="tools">${physics&&all?physToggle():'<h2>'+title+' <span class="count" id="count" aria-live="polite"></span></h2>'}
  ${lib?(tab==='pdf'?btn('print','Собрать лист','soft','file'):btn('tab:pdf','Материалы PDF','soft','file')):''}
@@ -273,7 +340,7 @@ function render(){
  <div id="extra"></div><div id="${lib?'library':'grid'}" class="${lib?'list':''}"></div><div id="tails"></div>`;
  setupLayout();
  const input=$('#search');
- input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();const hits=document.querySelectorAll('.taskLink, #grid article .entryStart, #grid .physTopic h3 button');if(hits.length===1)hits[0].click();else input.blur()}};
+ input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();const hits=document.querySelectorAll('.taskLink, #grid .actions :is([data-do^="choose:"],[data-do^="retry:"],[data-do^="single:"],[data-do^="themeOpen:"])');if(hits.length===1)hits[0].click();else input.blur()}};
  input.oninput=()=>{query=input.value;results()};
  $('#filter').value=filter;$('#filter').onchange=e=>{filter=e.target.value;results()};
  if(lib){$('#block').value=block;$('#block').onchange=e=>{block=e.target.value;results()}}
@@ -310,11 +377,12 @@ function lessonResults(q){
  if(!q&&!filter&&!block)$('#tails').innerHTML=`<div class="courseLinks">${physics?link(courseUrl+'courses/3085','Физика с Эбонитом')+' '+link(courseUrl+'courses/3848','Клуб 110'):link(courseUrl+'courses/3082','Легион с Ильичом')+' '+link(courseUrl+'courses/2175','Теория планиметрии')}</div>`;
 }
 function results(){
- const q=normalize(query).replace(/^(?:задание\s*)?№?\s*/,''),extra=$('#extra');extra.innerHTML='';$('#tails').innerHTML='';
+ const q=studyQuery(normalize(query)),extra=$('#extra');extra.innerHTML='';$('#tails').innerHTML='';
  $('#resetSearch').hidden=!(filter||q||view!=='all'||block||group);
  if($('#library'))return lessonResults(q);
  if(physics&&tab==='all'&&state.byTheme)return physCatalogue(q);
  const match=n=>(!filter||cat[n]===+filter)&&(group==='one'?n<=firstPart:group==='two'?n>firstPart:true);
+ if(!physics&&tab==='all'&&group==='live')return mathLab.cards(q,match);
  let pinned=(tab==='saved'&&(!group||group==='items')?state.pinned:tab==='wrong'?state.wrong:[]).map(id=>ids.get(id)).filter(t=>t&&match(t[1])&&(!q||normalize(t[2]+' '+titles[t[1]]).includes(q)||[t[0],t[1]].includes(+q)));
  const nums=ns.filter(n=>match(n)&&(tab==='all'||(tab==='saved'?(!group||group==='topics')&&state.fav.includes(n):pinned.some(t=>t[1]===n)))&&(!q||String(n)===q.replace(/^задание\s*/,'')||!/^\d+$/.test(q)&&(normalize(titles[n]).includes(q)||byN[n].some(t=>normalize(t[2]).includes(q)))));
  const saved=tab==='saved'&&(!group||group==='lessons')?lessons.filter(l=>state.bookmarks.includes(l.id)&&(!filter||l.topics.some(match))&&lessonMatches(l,q)):[];
@@ -331,13 +399,10 @@ function results(){
  $('#grid').innerHTML=nums.map(n=>{
  const total=byN[n].length,k=byN[n].filter(t=>done.has(t[0])).length,wrong=state.wrong.filter(id=>ids.get(id)?.[1]===n).length;
  const clips=lessons.filter(l=>l.clip&&l.topics.includes(n)).length+(physics?byN[n].filter(t=>t[8]).length:0);
- return `<article class="taskEntry">
- <span class="entryNum" aria-label="Задание ${n}">${String(n).padStart(2,'0')}</span>
- <h3>${btn('theory:'+n,titles[n],'','','Теория · '+titles[n])}</h3>
- <div class="entryScore">${wrong&&tab!=='wrong'?btn('mistakes:'+n,plural(wrong,['ошибка','ошибки','ошибок']),'bad'):''}
- <small class="${wrong?'bad':k===total?'ok':''}" style="--solved:${100*k/total}%">${tab==='wrong'?plural(wrong,['ошибка','ошибки','ошибок']):k+' / '+total}</small></div>
- <div class="entryMedia">${clips?btn('clips:'+n,'','entryFilm','video','Видео к заданию '+n+' · '+clips):''}${btn('sheet:'+n,'PDF','','','PDF к заданию '+n)}${btn('theory:'+n,'Теория','')}</div>
- ${btn((tab==='wrong'?'retry:':'choose:')+n,'Решать','entryStart','','Решать задание '+n)}${favBtn(n)}</article>`
+ return `<article><div class="row">${badge(n)}<small class="${wrong?'bad':k===total?'ok':''}" ${k&&tab!=='wrong'?'style="--solved:'+100*k/total+'%"':''}>${tab==='wrong'?plural(wrong,['ошибка','ошибки','ошибок']):k+' / '+total}</small>${favBtn(n)}</div>
+ <h3>${btn('theory:'+n,titles[n],'')}</h3>
+ <div class="actions">${btn('theory:'+n,'Теория','outline','book')}${btn((tab==='wrong'?'retry:':'choose:')+n,'Решать','soft','pen')}</div>
+ <div class="cardlinks">${clips?btn('clips:'+n,'Видео · '+clips,'','video','Видеоуроки к заданию '+n):''}${btn('sheet:'+n,'PDF','','file','PDF к заданию '+n)}${wrong&&tab!=='wrong'?btn('mistakes:'+n,plural(wrong,['ошибка','ошибки','ошибок']),'bad right'):''}</div></article>`
  }).join('')||(!pinned.length&&!saved.length&&!matches.length?empty():'');
  if(saved.length)$('#tails').innerHTML='<div class="list">'+saved.map(lessonRow).join('')+'</div>';
 }
@@ -391,7 +456,7 @@ function theory(n){
 }
 function choose(n){
  const groups=[...new Set(byN[n].map(t=>t[2]))];
- modal('№ '+n+' · '+titles[n],`${drafts().map((p,j)=>p.list.every(id=>ids.get(id)?.[1]===n)?btn('resume:'+j,'Продолжить · '+esc(p.name)+' · '+(p.pos+1)+' из '+p.list.length,'soft','play'):'').join('')}<b>Тема тренировки</b>${sel('sub',[['','Все темы'],...groups.map((v,i)=>[i,v+' · '+byN[n].filter(t=>t[2]==v).length])],'Тема')}<b>Количество заданий</b>${sel('amount',[5,10,15,25,50].map(i=>[i,i]),'Количество')}<div class="tags">${btn('train:'+n,'Начать тренировку','primary','play') }${btn('theory:'+n,'Теория','soft','book')}</div><small>Сначала появятся нерешённые задачи. Если в теме меньше заданий, тренировка будет короче.</small>`)
+ modal('№ '+n+' · '+titles[n],`${drafts().map((p,j)=>p.list.every(id=>ids.get(id)?.[1]===n)?btn('resume:'+j,'Продолжить · '+esc(p.name)+' · '+(p.pos+1)+' из '+p.list.length,'soft','play'):'').join('')}${physics?'':mathLab.menu(n)}<b>Тема тренировки</b>${sel('sub',[['','Все темы'],...groups.map((v,i)=>[i,v+' · '+byN[n].filter(t=>t[2]==v).length])],'Тема')}<b>Количество заданий</b>${sel('amount',[5,10,15,25,50,1].map(i=>[i,i]),'Количество')}<div class="tags">${btn('train:'+n,'Начать тренировку','primary','play') }${btn('theory:'+n,'Теория','soft','book')}</div><small>Сначала появятся нерешённые задачи. Если в теме меньше заданий, тренировка будет короче.</small>`)
 }
 function pick(arr,k){
  const passed=new Set(state.done);const sorted=shuffle(arr).sort((a,b)=>Number(passed.has(a[0]))-Number(passed.has(b[0]))||Number(!a[5])-Number(!b[5]));
@@ -446,6 +511,7 @@ function record(id,yes){
  if(!state.days.includes(date()))state.days.push(date());save();update()
 }
 function solution(t,open=false){
+ if(!physics&&mathLab.special[t[0]])return '<div class="feedback"><b>Решение</b><p>'+mathLab.special[t[0]]+'</p>'+source(t)+'</div>';
  let answer=t[4]?' <b>Ответ</b><div class="math">'+math(t[4])+'</div>':'';
  return `<div class="feedback">${answer}${t[5]?`<details ${open||!t[4]?'open':''}><summary>Решение</summary><div class="math">${math(t[5])}</div></details>`:'<p class="muted">У школы есть только ответ к этой задаче.</p>'}${source(t)}</div>`
 }
@@ -472,17 +538,27 @@ function showTask(){
  let nav=exam?`<div class="numbers examNav">${list.map((v,j)=>btn('jump:'+j,ids.get(v)[1],(j==pos?'current':inputs[j]?.trim()?'mark':''))).join('')}</div>`:'';
  let entry=long?`<p class="muted">Решай на бумаге или в поле ниже. ${exam?'Проверка после завершения варианта.':'Сравни решение с образцом и оцени себя.'}</p><textarea id="response" aria-label="Решение" placeholder="Решение или ответ">${esc(inputs[pos])}</textarea>`:`<div class="numeric"><label class="field"><input id="response" inputmode="decimal" enterkeyhint="done" aria-label="Ответ" placeholder="Число или дробь" autocomplete="off" value="${esc(inputs[pos])}"></label>${btn('symbol:minus','−','outline','','Сменить знак') }${btn('symbol:frac','/','outline','','Ввести дробь')}</div>`;
 
+ if(practice&&list.length>1){
+  nav='<details class="practiceNav"><summary>К заданию · проверено '+completed(quiz)+' из '+list.length+'</summary><div class="numbers">'+list.map((task,j)=>{
+   const label=(j+1)+' · № '+ids.get(task)[1]+(j in marks?(marks[j]?' · верно':' · ошибка'):inputs[j]?' · есть ответ':'');
+   return btn('jump:'+j,(j+1)+(j in marks?(marks[j]?' ✓':' ×'):inputs[j]?' •':''),j===pos?'current':j in marks?(marks[j]?'doneTask':'wrongTask'):'','',label)
+  }).join('')+'</div></details>';
+ }
  if(!long&&answerKind(t)!=='number'){
   const kind=answerKind(t),msg={measure:'Показание и погрешность подряд',word:'Ответ словами',set:'Цифры в любом порядке',sequence:'Цифры по порядку'}[kind];
   entry='<label class="field"><input id="response" autocomplete="off" enterkeyhint="done" inputmode="'+(kind==='word'?'text':kind==='measure'?'decimal':'numeric')+'" aria-label="Ответ" placeholder="'+msg+'" value="'+esc(inputs[pos])+'"></label>'+(kind==='measure'?'<small>Сохрани значащие нули. Например, 5,2 ± 0,1 запиши как 5,20,1.</small>':'')
  }
  let controls=exam?`<div class="tags answerBtns">${pos?btn('jump:'+(pos-1),'Назад'):''}${!last?btn('jump:'+(pos+1),'Дальше','primary'):''}${btn('confirm','Завершить вариант',last?'primary':'outline')}</div>`:`<div class="tags answerBtns">${btn(long?'reveal':'check',long?'Сверить решение':'Проверить','primary')}${practice&&left>1?btn('skip','Пропустить','outline'):''}${practice?btn('giveup','Не знаю','ghost'):''}</div>`;
  const final=practice?left===0:last;
- let feedback=`<div class="row flex"><b class="${marks[pos]?'ok':'bad'}">${marks[pos]?'Верно!':'Нужно повторить'}</b>${inputs[pos]?'<small class="userAnswer">Твой ответ — '+esc(inputs[pos])+'</small>':''}</div>${solution(t,!marks[pos])}<div class="continue">${btn(final?'finish':'next',final?'Итоги':'Дальше','primary')}</div>`;
+ const canAdd=practice&&final&&byN[n].some(u=>u[2]===title&&!list.includes(u[0]));
+ let feedback=`<div class="row flex"><b class="${marks[pos]?'ok':'bad'}">${marks[pos]?'Верно!':'Нужно повторить'}</b>${inputs[pos]?'<small class="userAnswer">Твой ответ — '+esc(inputs[pos])+'</small>':''}</div>${solution(t,!marks[pos])}<div class="continue">${btn(final?'finish':'next',final?'Итоги':'Дальше','primary')}${canAdd?btn('another','Похожая задача','soft','again'):''}</div>`;
  const filled=exam?Object.values(inputs).filter(s=>s.trim()).length:completed(quiz);
  const info=`<div class="taskInfo"><div class="row">${badge(n)}<small>${pos+1} из ${list.length}</small><b id="time" class="right"></b>${favBtn(id,true)}</div><div class="barline"><div style="width:${100*filled/list.length}%"></div></div></div>`;
- const tip=practice&&!answered?`<details class="hint"><summary>Подсказка по теме</summary><div class="math">${math(guides[n])}</div></details>`:'';
- modal(esc(name),`${info}${nav}<div class="row flex"><h3>${esc(title)}</h3><small class="right">ID ${id}</small></div><div class="math">${math(q)}</div>${tip}<div class="stack" id="answerZone">${answered?feedback:entry+'<small class="bad" role="alert" id="warn" hidden></small>'+controls}</div>${exam||practice?'<small class="saveHint">'+ic('check')+'Черновик сохраняется на этом устройстве'+(exam?' · Время идёт после закрытия':'')+'</small>':''}`);
+ const live=!physics&&practice?mathLab.entry(id):null;
+ const tip=practice&&!answered?`<details class="hint"><summary>${live?'Подсказка к задаче':'Подсказка по теме'}</summary><div class="math">${live?live[8]:math(guides[n])}</div></details>`:'';
+ modal(esc(name),`${info}${nav}<div class="row flex"><h3>${esc(title)}</h3><small class="right">ID ${id}</small></div><div class="math">${math(q)}</div>${live?mathLab.markup(id):''}${tip}${!physics&&(practice||exam)?scratchpad.markup():''}<div class="stack" id="answerZone">${answered?feedback:entry+'<small class="bad" role="alert" id="warn" hidden></small>'+controls}</div>${exam||practice?'<small class="saveHint">'+ic('check')+'Черновик сохраняется на этом устройстве'+(exam?' · Время идёт после закрытия':'')+'</small>':''}`);
+ if(live)mathLab.mount(id);
+ if(!physics&&(practice||exam))scratchpad.mount();
  const input=$('#response');if(input){input.oninput=()=>{quiz.inputs[pos]=input.value;persist();if($('#warn'))$('#warn').hidden=true};input.onkeydown=e=>{if(e.key==='Enter'&&!long){e.preventDefault();if(exam)act(last?'confirm':'jump:'+(pos+1));else act('check')}};if(innerWidth>700)input.focus({preventScroll:true})}
  runClock()
 }
@@ -522,7 +598,7 @@ $('#zoom').onclick=()=>$('#zoom').close();
 document.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing||$('#zoom').open)return;
  if(!dlg.open&&e.key==='/'&&$('#search')&&e.target.tagName!=='INPUT'){
-  e.preventDefault();$('#search').focus();$('#search').select()
+  e.preventDefault();focusStudySearch()
  }
  if(dlg.open&&e.key==='Enter'&&!e.repeat&&!e.target.closest('button,a,summary,input,textarea,select')){
   const b=dlg.querySelector('.continue button');if(b){e.preventDefault();b.click()}
@@ -621,8 +697,10 @@ function act(action){
  switch(k){
  case 'tab':if(tab===v&&window.scrollY>300&&!dlg.open)window.scrollTo({top:0,behavior:'instant'});else navigate(v);break;
  case 'home':navigate('all',{});break;
- case 'reset':filter=group=block=query='';view='all';render();break;
- case 'group':group=v;render();break;
+ case 'reset':filter=group=block=query='';view='all';if(location.hash==='#interactive')history.replaceState({tab},'','#all');render();break;
+ case 'group':group=v;render();
+   if(!physics&&tab==='all'&&(v==='live'||location.hash==='#interactive'))history.replaceState({tab},'',v==='live'?'#interactive':'#all');
+   break;
  case 'view':view=v;results();break;
  case 'sort':sort=sort==='new'?'old':'new';render();break;
  case 'clips':if(physics)physicsVideos(n);else navigate('videos',{filter:v});break;
@@ -635,13 +713,19 @@ function act(action){
  case 'discard':removeDraft(n);break;
  case 'resume':resumeAt(n);break;
  case 'fresh':begin(ns.slice(0,firstPart).flatMap(i=>range(i)),'Тренировка');break;
+ case 'another':{
+  if(!quiz||quiz.mode!=='practice'||completed(quiz)!==quiz.list.length)return;
+  const t=current(),more=pick(byN[t[1]].filter(a=>a[2]===t[2]&&!quiz.list.includes(a[0])),1)[0];
+  if(more){quiz.list.push(more[0]);quiz.pos=quiz.list.length-1;if(quiz.list.length===2)quiz.name=t[2];persist();showTask()}
+  break;
+ }
  case 'skip':advance();break;
  case 'symbol':changeNumber(v);break;
  case 'top':window.scrollTo({top:0,behavior:'instant'});break;
  case 'close':if(isGame()&&!quiz.finished&&completed(quiz)&&dlg.querySelector('#answerZone'))confirmGameEnd();else close();break;
  case 'theme':state.dark=!state.dark;saveSubjectTheme();save();update();break;
  case 'fav':toggle(state.fav,n);save();results();break;
- case 'pin':toggle(state.pinned,n);save();dlg.querySelector('[data-do="pin:'+n+'"]').outerHTML=favBtn(n,true);break;
+ case 'pin':toggle(state.pinned,n);save();document.querySelectorAll('[data-do="pin:'+n+'"]').forEach(el=>el.outerHTML=favBtn(n,true));break;
  case 'hw':toggle(state.hw,n);save();results();break;
  case 'stats':stats();break;
  case 'transfer':transfer();break;
@@ -652,7 +736,7 @@ function act(action){
  case 'train':{let g=$('#sub').value,key=[...new Set(byN[n].map(t=>t[2]))][g];begin(pick(byN[n].filter(t=>!key||t[2]===key),+$('#amount').value),key||titles[n]);break}
  case 'begin':if(state.practice){quiz=state.practice;showTask()}else begin(ns.slice(0,firstPart).flatMap(i=>range(i)),'Тренировка');break;
  case 'daily':{let bad=shuffle(state.wrong.map(id=>ids.get(id)).filter(t=>t[1]<=firstPart)).slice(0,2);begin([...bad,...shuffle(ns.slice(0,firstPart).filter(i=>!bad.some(t=>t[1]===i))).slice(0,5-bad.length).flatMap(i=>range(i))],'Задания дня');break}
- case 'review':begin(topicList,'Подборка');break;
+ case 'review':begin(topicList,group==='live'?'Интерактивные задачи':'Подборка');break;
  case 'single':begin([ids.get(n)],'Задача № '+n);break;
  case 'retry':begin(topicList.filter(t=>t[1]===n),'Работа над ошибками');break;
  case 'endGame':confirmGameEnd();break;
@@ -691,7 +775,8 @@ document.addEventListener('click',e=>{let el=e.target.closest('[data-do]');if(el
 update();
 async function boot(){
  db=taskBank;ids=new Map(db.map(t=>[t[0],t]));byN=titles.map((_,n)=>db.filter(t=>t[1]===n));
- $('#begin').disabled=false;render()
+ $('#begin').disabled=false;render();
+ if(group==='live')requestAnimationFrame(()=>$('#chips')?.scrollIntoView({block:'start'}));
 }
 boot().catch(e=>{$('#meta').textContent='Не удалось открыть банк. Открой сайт в актуальной версии Chrome, Яндекс Браузера или Edge.';console.error(e)});
 
