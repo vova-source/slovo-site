@@ -68,19 +68,6 @@
     box.focus({preventScroll:true});box.select();
   };
   jump.onclick=window.focusStudySearch;
-  let queued=false;
-  function syncSearch(){
-    if(queued)return;
-    queued=true;
-    requestAnimationFrame(()=>{
-      queued=false;
-      const box=activeSearch();
-      bar.classList.toggle('searchAway',!!box?.offsetWidth&&box.getBoundingClientRect().bottom<bar.getBoundingClientRect().bottom);
-    });
-  }
-  for(const type of ['scroll','resize','pageshow','hashchange'])window.addEventListener(type,syncSearch,{passive:true});
-  new MutationObserver(syncSearch).observe(document.querySelector('main'),{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
-  syncSearch();
   window.studyQuery=s=>{
     const q=s.toLowerCase().trim().replaceAll('ё','е').replace(/^(?:(?:задание|номер|зад\.)\s*)?[№#]?\s*(?=\d)/,'').replace(/^0+(?=\d)/,'');
     if(!/^[a-z\[\];',.]+$/i.test(q)||['id','pdf','sin','cos','tg','ctg','tan','ln','log','exp','arcsin','arccos','arctg'].includes(q)||q.length<3)return q;

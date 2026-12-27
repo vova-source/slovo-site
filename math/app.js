@@ -61,6 +61,7 @@ function update(){
  $('#year').innerHTML=ic('cap')+'ЕГЭ 2027';$('#meta').textContent=(physics?physThemes.length:ns.length)+' тем · '+plural(db.length,['задание','задания','заданий']).replace(/^\d+/,db.length.toLocaleString('ru'));
  $('#begin').innerHTML=ic('play')+(state.practice?'Продолжить':'Начать тренировку');
  $('#drafts').innerHTML=state.practice?btn('drafts','Мои тренировки · '+drafts().length,'outline'):'';
+ if(db.length)studyPlan.updateHome();
  if(state.practice)$('#meta').textContent=state.practice.name+' · '+(state.practice.pos+1)+' из '+state.practice.list.length;
 }
 const gameIcons={
@@ -463,9 +464,9 @@ function pick(arr,k){
  return sorted.slice(0,k)
 }
 const range=(n,k=1)=>pick(byN[n],k);
-function begin(list,name,mode='practice',variant=0){
+function begin(list,name,mode='practice',variant=0,options={}){
  if(!list.length)return;
- quiz={list:list.map(t=>t[0]),pos:0,name,mode,inputs:{},marks:{},start:Date.now()};
+ quiz={list:list.map(t=>t[0]),pos:0,name,mode,inputs:{},marks:{},start:Date.now(),...options};
  if(mode==='exam'){quiz.variant=variant;quiz.end=Date.now()+235*60000}
  if(mode==='speed')quiz.end=Date.now()+300000;
  persist();showTask()
@@ -505,10 +506,12 @@ function answerOK(t,value){
  }
  return !!value.trim()&&t[4].split(';').some(s=>norm(s)===norm(value))
 }
-function record(id,yes){
+function record(id,yes,batch=false){
+ studyPlan.recordResult(id,yes);
  state.attempts++;if(yes){state.correct++;if(!state.done.includes(id))state.done.push(id);state.wrong=state.wrong.filter(x=>x!==id)}
  else if(!state.wrong.includes(id))state.wrong.push(id);
- if(!state.days.includes(date()))state.days.push(date());save();update()
+ if(!state.days.includes(date()))state.days.push(date());
+ if(!batch){save();update()}
 }
 function solution(t,open=false){
  if(!physics&&mathLab.special[t[0]])return '<div class="feedback"><b>Решение</b><p>'+mathLab.special[t[0]]+'</p>'+source(t)+'</div>';
@@ -556,7 +559,7 @@ function showTask(){
  const info=`<div class="taskInfo"><div class="row">${badge(n)}<small>${pos+1} из ${list.length}</small><b id="time" class="right"></b>${favBtn(id,true)}</div><div class="barline"><div style="width:${100*filled/list.length}%"></div></div></div>`;
  const live=!physics&&practice?mathLab.entry(id):null;
  const tip=practice&&!answered?`<details class="hint"><summary>${live?'Подсказка к задаче':'Подсказка по теме'}</summary><div class="math">${live?live[8]:math(guides[n])}</div></details>`:'';
- modal(esc(name),`${info}${nav}<div class="row flex"><h3>${esc(title)}</h3><small class="right">ID ${id}</small></div><div class="math">${math(q)}</div>${live?mathLab.markup(id):''}${tip}${!physics&&(practice||exam)?scratchpad.markup():''}<div class="stack" id="answerZone">${answered?feedback:entry+'<small class="bad" role="alert" id="warn" hidden></small>'+controls}</div>${exam||practice?'<small class="saveHint">'+ic('check')+'Черновик сохраняется на этом устройстве'+(exam?' · Время идёт после закрытия':'')+'</small>':''}`);
+ modal(esc(name),`${info}${nav}${practice&&quiz.reasons?.[pos]?'<small class="dayReason">'+esc(quiz.reasons[pos])+'</small>':''}<div class="row flex"><h3>${esc(title)}</h3><small class="right">ID ${id}</small></div><div class="math">${math(q)}</div>${live?mathLab.markup(id):''}${tip}${!physics&&(practice||exam)?scratchpad.markup():''}<div class="stack" id="answerZone">${answered?feedback:entry+'<small class="bad" role="alert" id="warn" hidden></small>'+controls}</div>${exam||practice?'<small class="saveHint">'+ic('check')+'Черновик сохраняется на этом устройстве'+(exam?' · Время идёт после закрытия':'')+'</small>':''}`);
  if(live)mathLab.mount(id);
  if(!physics&&(practice||exam))scratchpad.mount();
  const input=$('#response');if(input){input.oninput=()=>{quiz.inputs[pos]=input.value;persist();if($('#warn'))$('#warn').hidden=true};input.onkeydown=e=>{if(e.key==='Enter'&&!long){e.preventDefault();if(exam)act(last?'confirm':'jump:'+(pos+1));else act('check')}};if(innerWidth>700)input.focus({preventScroll:true})}
@@ -615,19 +618,21 @@ function finish(){
  if(isGame())return gameEnd();
  clearInterval(timer);let {list,marks,inputs,mode,name}=quiz;
  if(mode==='exam'){
-  list.forEach((id,i)=>{let t=ids.get(id);if(t[1]<=firstPart){marks[i]=answerOK(t,inputs[i]||'');record(id,marks[i])}});
+  list.forEach((id,i)=>{let t=ids.get(id);if(t[1]<=firstPart){marks[i]=answerOK(t,inputs[i]||'');record(id,marks[i],true)}});
   state.draft=null;state.papers.unshift(quiz);state.papers=state.papers.slice(0,100);save();update();report(0);return
  }
- if(mode==='practice'){quiz.finished=true;state.practice=state.backlog.shift()||null;}
+ if(mode==='practice'){if(quiz.daily&&completed(quiz)===list.length)state.lastDaily={day:studyPlan.today(),total:list.length};quiz.finished=true;state.practice=state.backlog.shift()||null;}
  let score=Object.values(marks).filter(Boolean).length,total=Object.keys(marks).length,miss=list.filter((id,i)=>marks[i]===false);
  
  save();modal('Итоги · '+esc(name),`<div class="note"><h2>${score} из ${total} верно</h2><p>${total<list.length?'Без ответа — '+(list.length-total)+'. ':''}${miss.length?'Задания с ошибками можно решить ещё раз.':total?'Все проверенные задания решены верно.':''}</p></div><div class="tags">${miss.length?btn('repeat','Повторить ошибки','primary','again'):''}${btn('again','Ещё раз','soft') }${btn('close','К каталогу')}</div>`)
 }
 function report(j){
+ const selected=dlg.querySelector('.paperTabs [aria-pressed=true]')?.dataset.view;
  let p=state.papers[j];let valid=Object.values(p.marks).filter(Boolean).length,count=Object.keys(p.marks).length;
- modal('Разбор · '+esc(p.name),`<div class="note"><h2>Верно ${valid} из ${p.list.length}</h2><p>Проверено ${count} из ${p.list.length}. ${count<p.list.length?'Раскрой задания второй части и оцени решение по образцу.':''}</p></div>${p.list.map((id,i)=>{
- let t=ids.get(id),done=i in p.marks;return `<details id="item${i}"><summary class="${done?p.marks[i]?'ok':'bad':''}">№ ${t[1]} · ${titles[t[1]]} · ${done?p.marks[i]?'Верно':'Ошибка':'Самопроверка'}</summary><div class="stack"><div class="math">${math(t[3])}</div><div class="note">Твой ответ — ${esc(p.inputs[i]||'не записан')}</div>${solution(t,true)}${done?'':`<div class="tags">${btn('grade:'+j+':'+i+':1','Решено верно','soft') }${btn('grade:'+j+':'+i+':0','Нужно повторить')}</div>`}</div></details>`
+ modal('Разбор · '+esc(p.name),`<div class="note"><h2>Верно ${valid} из ${p.list.length}</h2><p>Проверено ${count} из ${p.list.length}. ${count<p.list.length?'Раскрой задания второй части и оцени решение по образцу.':''}</p></div><div class="paperActions"></div>${p.list.map((id,i)=>{
+ let t=ids.get(id),done=i in p.marks;return `<details id="item${i}"><summary class="${done?p.marks[i]?'ok':'bad':''}">№ ${t[1]} · ${titles[t[1]]} · ${done?p.marks[i]?'Верно':t[1]<=firstPart&&!p.inputs[i]?.trim()?'Пропуск':'Ошибка':'Самопроверка'}</summary><div class="stack"><div class="math">${math(t[3])}</div><div class="note">Твой ответ — ${esc(p.inputs[i]||'не записан')}</div>${solution(t,true)}${done?'':`<div class="tags">${btn('grade:'+j+':'+i+':1','Решено верно','soft') }${btn('grade:'+j+':'+i+':0','Нужно повторить')}</div>`}</div></details>`
  }).join('')}${btn('close','Готово','primary')}`)
+ studyTools.report(dlg,p.list.map((id,i)=>({id,grade:!(i in p.marks),review:p.marks[i]===false,skip:ids.get(id)[1]<=firstPart&&!p.inputs[i]?.trim()})),list=>begin(list.map(id=>ids.get(id)),'Разбор пробника'),selected);
 }
 function examMenu(){
  const draft=state.draft;
@@ -657,12 +662,58 @@ function paperMenu(n){
 function build(type){
  if(type==='exam')return examMenu();
  const print=type==='print';
- modal(print?'Практика PDF':'Свой вариант',`<p>${print?'Выбери номера для печати. В окне печати выбери «Сохранить как PDF».':'В вариант войдёт по одной задаче каждого выбранного номера.'}</p>
- <div class="tags">${btn('all','Все','soft')}${btn('part1','Часть 1','soft')}${btn('part2','Часть 2','soft')}${btn('none','Снять выбор','ghost')}</div>
+ modal(print?'Практика PDF':'Свой вариант',`${print?'<p>Выбери номера для печати. В окне печати выбери «Сохранить как PDF».</p>':`
+ <div class="builderModes" role="group" aria-label="Режим решения">
+  <button id="asExam" aria-pressed="true">Пробник</button>
+  <button id="asPractice" aria-pressed="false">Тренировка</button>
+ </div>
+ <p id="modeHint"></p>`}
+ <div class="tags builderTools">${btn('all','Все','soft')}${btn('part1','Часть 1','soft')}${btn('part2','Часть 2','soft')}${btn('none','Сбросить','ghost')}</div>
+ <div class="builderLine"><b id="numberCount" aria-live="polite"></b><button id="showTopics" aria-pressed="false">Названия тем</button></div>
  <div class="numbers" id="numbers">${ns.map(i=>btn('num:'+i,i,'mark')).join('')}</div>
+ ${print?'':`<div class="builderCount" hidden><b>На каждый номер</b>${sel('perNumber',[1,2,3,5].map(i=>[i,i]),'Задач на каждый номер')}</div>`}
  <small class="bad" id="warn" hidden></small>
- ${!print&&state.draft?'<small>Начало нового варианта заменит текущий черновик.</small>':''}
+ ${!print&&state.draft?'<small id="replaceDraft">Новый пробник заменит текущий черновик.</small>':''}
  ${btn(print?'makePDF':'startExam',print?'Подготовить лист':state.draft?'Заменить черновик и начать':'Начать пробник','primary',print?'file':'play')}`)
+ if(!print){
+  $('#asExam').onclick=()=>refreshBuilder(false);
+  $('#asPractice').onclick=()=>refreshBuilder(true);
+  $('#perNumber').onchange=()=>refreshBuilder(true);
+ }
+ $('#showTopics').onclick=e=>{
+  const on=$('#numbers').classList.toggle('withNames');
+  e.currentTarget.setAttribute('aria-pressed',String(on));
+  e.currentTarget.textContent=on?'Только номера':'Названия тем';
+ };
+ refreshBuilder(false)
+}
+function selectedNumbers(){
+ return [...document.querySelectorAll('#numbers .mark')].map(el=>+el.textContent)
+}
+function refreshBuilder(practice=$('#asPractice')?.getAttribute('aria-pressed')==='true'){
+ const numbers=selectedNumbers(),count=practice?+$('#perNumber').value:1;
+ const total=numbers.reduce((s,i)=>s+Math.min(byN[i].length,count),0);
+ $('#numberCount').textContent='Выбрано '+numbers.length+' из '+ns.length;
+ for(const button of dlg.querySelectorAll('#numbers button')){
+  button.setAttribute('aria-pressed',String(button.classList.contains('mark')));
+  button.title=titles[+button.textContent];
+  button.setAttribute('aria-label','№ '+button.textContent+' · '+button.title)
+ }
+ const print=!$('#asExam');
+ if(!print){
+  $('#asExam').setAttribute('aria-pressed',String(!practice));
+  $('#asPractice').setAttribute('aria-pressed',String(practice));
+  $('.builderCount').hidden=!practice;
+  $('#modeHint').textContent=practice?'Без таймера. Проверяй ответы по ходу решения.':'3 ч 55 мин · по одной задаче на номер. Проверка после сдачи.';
+  if($('#replaceDraft'))$('#replaceDraft').hidden=practice;
+ }
+ const start=dlg.querySelector('[data-do="startExam"],[data-do="customPractice"],[data-do="makePDF"]');
+ start.dataset.do=print?'makePDF':practice?'customPractice':'startExam';
+ const action=print?'Подготовить лист':practice?'Начать тренировку':state.draft?'Заменить черновик и начать':'Начать пробник';
+ start.innerHTML=ic(print?'file':'play')+action+' · '+total;
+ start.disabled=!total;
+ $('#warn').hidden=!!total;
+ if(!total)warn('Выбери хотя бы один номер.')
 }
 function sheetMenu(n){
  let files=lessons.filter(l=>l.files.length&&l.topics.includes(n));
@@ -675,7 +726,8 @@ async function printTasks(tasks,name=''){
 
 
 function stats(){
- modal('Мой прогресс',`<div class="grid">${[[state.done.length,'Решено'],[state.attempts?Math.round(100*state.correct/state.attempts)+'%':'—','Точность'],[streak(),'Дней подряд']].map(([v,k])=>`<div class="tile"><b>${v}</b><small>${k}</small></div>`).join('')}</div><p>Всего попыток — ${state.attempts}. Дней занятий — ${state.days.length}.</p>${state.practice?btn('drafts','Мои тренировки · '+drafts().length,'primary'):''}${state.draft?btn('continueExam','Открыть пробник','soft'):''}${state.wrong.length?btn('tab:wrong','Повторить ошибки · '+state.wrong.length,'soft'):''}${state.papers.length?'<h3>Мои варианты</h3>'+state.papers.map((p,j)=>btn('report:'+j,esc(p.name)+' · '+new Date(p.start).toLocaleDateString('ru')+' · верно '+Object.values(p.marks).filter(Boolean).length+' из '+p.list.length,'resource')).join(''):''}<h3>По заданиям</h3>${ns.map(n=>{let k=byN[n].filter(t=>state.done.includes(t[0])).length;return `<div><div class="row"><button data-do="choose:${n}" style="text-align:left">${n}. ${titles[n]}</button><small class="right" style="white-space:nowrap">${k} / ${byN[n].length}</small></div><div class="barline"><div style="width:${100*k/byN[n].length}%"></div></div></div>`}).join('')}${btn('transfer','Перенести данные','soft')}`)
+ modal('Мой прогресс',`<div class="grid">${[[state.done.length,'Решено'],[state.attempts?Math.round(100*state.correct/state.attempts)+'%':'—','Точность'],[streak(),'Дней подряд']].map(([v,k])=>`<div class="tile"><b>${v}</b><small>${k}</small></div>`).join('')}</div><p>Всего попыток — ${state.attempts}. Дней занятий — ${state.days.length}.</p>${studyPlan.stats()}${state.practice?btn('drafts','Мои тренировки · '+drafts().length,'primary'):''}${state.draft?btn('continueExam','Открыть пробник','soft'):''}${state.wrong.length?btn('tab:wrong','Повторить ошибки · '+state.wrong.length,'soft'):''}${state.papers.length?'<h3>Мои варианты</h3>'+state.papers.map((p,j)=>btn('report:'+j,esc(p.name)+' · '+new Date(p.start).toLocaleDateString('ru')+' · верно '+Object.values(p.marks).filter(Boolean).length+' из '+p.list.length,'resource')).join(''):''}<h3>По заданиям</h3>${ns.map(n=>{let k=byN[n].filter(t=>state.done.includes(t[0])).length;return `<div><div class="row"><button data-do="choose:${n}" style="text-align:left">${n}. ${titles[n]}</button><small class="right" style="white-space:nowrap">${k} / ${byN[n].length}</small></div><div class="barline"><div style="width:${100*k/byN[n].length}%"></div></div></div>`}).join('')}${btn('transfer','Перенести данные','soft')}`)
+ studyPlan.week();
 }
 function transfer(){
  modal(physics?'Перенос физики':'Перенос математики',`<p>Прогресс, избранное и черновики сохраняются в этом браузере. Для другого устройства или локальной копии скачай файл и загрузи его там.</p>${btn('download','Скачать прогресс','primary')}<label class="stack">Загрузить копию вместо текущего прогресса<input type="file" id="backup" accept=".json"></label><small id="warn" class="bad" hidden></small>${btn('restore','Восстановить из файла')}`)
@@ -735,7 +787,8 @@ function act(action){
  case 'choose':choose(n);break;
  case 'train':{let g=$('#sub').value,key=[...new Set(byN[n].map(t=>t[2]))][g];begin(pick(byN[n].filter(t=>!key||t[2]===key),+$('#amount').value),key||titles[n]);break}
  case 'begin':if(state.practice){quiz=state.practice;showTask()}else begin(ns.slice(0,firstPart).flatMap(i=>range(i)),'Тренировка');break;
- case 'daily':{let bad=shuffle(state.wrong.map(id=>ids.get(id)).filter(t=>t[1]<=firstPart)).slice(0,2);begin([...bad,...shuffle(ns.slice(0,firstPart).filter(i=>!bad.some(t=>t[1]===i))).slice(0,5-bad.length).flatMap(i=>range(i))],'Задания дня');break}
+ case 'daily':studyPlan.open();break;
+ case 'due':begin(studyPlan.pending().slice(0,10).map(id=>ids.get(id)),'Плановое повторение');break;
  case 'review':begin(topicList,group==='live'?'Интерактивные задачи':'Подборка');break;
  case 'single':begin([ids.get(n)],'Задача № '+n);break;
  case 'retry':begin(topicList.filter(t=>t[1]===n),'Работа над ошибками');break;
@@ -760,12 +813,16 @@ function act(action){
  case 'startSet':begin(n?examSets[n-1].tasks.map(id=>ids.get(id)):ns.flatMap(i=>range(i)),n?'Пробник № '+n:'Случайный вариант','exam',n);break;
  case 'printSet':printTasks(examSets[n-1].tasks.map(id=>ids.get(id)),'Пробник № '+n);break;
  case 'print':case 'exam':case 'build':build(k);break;
- case 'num':$('#numbers [data-do="num:'+n+'"]').classList.toggle('mark');break;
- case 'all':case 'part1':case 'part2':case 'none':document.querySelectorAll('#numbers button').forEach((el,i)=>el.classList.toggle('mark',k==='all'||k==='part1'&&i<firstPart||k==='part2'&&i>=firstPart));break;
- case 'makePDF':case 'startExam':{
- let numbers=$('#numbers')?[...document.querySelectorAll('#numbers .mark')].map(el=>+el.textContent):ns;
+ case 'num':$('#numbers [data-do="num:'+n+'"]').classList.toggle('mark');refreshBuilder();break;
+ case 'all':case 'part1':case 'part2':case 'none':document.querySelectorAll('#numbers button').forEach((el,i)=>el.classList.toggle('mark',k==='all'||k==='part1'&&i<firstPart||k==='part2'&&i>=firstPart));refreshBuilder();break;
+ case 'makePDF':case 'startExam':case 'customPractice':{
+ const numbers=$('#numbers')?selectedNumbers():ns;
  if(!numbers.length)return warn('Выбери хотя бы один номер.');
- let list=numbers.flatMap(i=>range(i));if(k==='makePDF')printTasks(list);else begin(list,'Свой вариант','exam');break}
+ const list=numbers.flatMap(i=>range(i,k==='customPractice'?+$('#perNumber').value:1));
+ if(k==='makePDF')printTasks(list);
+ else if(k==='customPractice')begin(list,'Своя тренировка');
+ else begin(list,'Свой вариант','exam');
+ break}
  case 'confirm':modal('Завершить пробник?',`<p><b id="time"></b> · Записано ответов — ${Object.values(quiz.inputs).filter(x=>x.trim()).length} из ${quiz.list.length}. После проверки изменить их уже не получится.</p><div class="tags">${btn('finish','Проверить вариант','primary') }${btn('jump:'+quiz.pos,'Продолжить')}</div>`);runClock();break;
  case 'report':report(n);break;
  case 'grade':{let p=state.papers[n];if(b in p.marks)return;p.marks[b]=!!+c;record(p.list[b],!!+c);let y=dlg.scrollTop;report(n);dlg.scrollTop=y;break}

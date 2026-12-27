@@ -225,7 +225,7 @@ function submitExam(){
 function examReport(){
  const m=state.mock;if(!m?.finished)return;
  const skipped=m.raw.slice(0,26).filter(x=>!x.trim()).length;
- modal('Пробник · '+m.score+' из 26',`<div class="muted">${examTitle(m)}</div><p>Верных ответов — ${m.score}. Пропущено — ${skipped}. Сочинение в счёт не входит.</p>
+ modal('Пробник · '+m.score+' из 26',`<div class="muted">${examTitle(m)}</div><p>Верных ответов — ${m.score}. Пропущено — ${skipped}. Сочинение в счёт не входит.</p><div class="paperActions"></div>
  ${m.results.map((a,pos)=>{
  const d=examData(m,pos+1);
  return `<details><summary class="${a.ok?'rightText':'redText'}">№ ${pos+1} · ${a.ok?'Верно':m.raw[pos].trim()?'Ошибка':'Пропуск'}${a.guess?' · наугад':''}</summary>
@@ -234,6 +234,9 @@ function examReport(){
  }).join('')}
  <details><summary>№ 27 · Самопроверка</summary>${taskBody(examData(m,27))}<p class="question">${esc(m.raw[26]||'Нет текста')}</p><p>${esc(examData(m,27).why)}</p>${checkList.map(c=>'<p>• '+c+'</p>').join('')}</details>
  <button class="primary" data-exammenu>К вариантам</button>`)
+ const rows=m.results.map((a,i)=>({id:examData(m,i+1).id,review:!a.ok||a.guess,guess:a.ok&&a.guess,skip:!m.raw[i].trim()}));
+ rows.push({grade:true});
+ studyTools.report(panel,rows,list=>focusStart('personal',list,'Разбор пробника'));
 }
 const essayPieces=[
  ['Позиция автора','Ответь на вопрос «В чём заключается животворная сила Родины?» от лица автора текста.','В. М. Шукшин убеждён, что связь с родным краем помогает человеку в трудные минуты восстановить душевные силы и вновь обрести уверенность.',['Я дал прямой ответ на вопрос.','Я передал взгляд автора.','Мой вывод подтверждается текстом.']],
@@ -260,7 +263,7 @@ function studyAction(d,b){
  else if('pairreview'in d)pairSummary(state.lastPair);
  else if('daily'in d)daily();
  else if('newday'in d)daily(true);
- else if('daynext'in d){state.daily.pos++;daily()}
+ else if('daynext'in d){state.daily.pos++;daily();refreshShortcuts()}
  else if('queue'in d)reviewQueue();
  else if('exammenu'in d)mockMenu();
  else if('mock'in d)chooseExam(+d.mock);
@@ -375,9 +378,10 @@ function customEnd(){
 }
 function customReport(){
  const items=state.customExam.items,graded=items.filter(x=>topicOf(x.id)!==27);
- modal('Свой вариант · итоги',`<p>${graded.length?'Верно — '+graded.filter(x=>x.ok).length+' из '+graded.length+'. ':''}Без ответа — ${items.filter(x=>!x.raw.trim()).length}.</p>
+ modal('Свой вариант · итоги',`<p>${graded.length?'Верно — '+graded.filter(x=>x.ok).length+' из '+graded.length+'. ':''}Без ответа — ${items.filter(x=>!x.raw.trim()).length}.</p><div class="paperActions"></div>
  ${items.map((x,i)=>{
   const d=dataFor(x.id);
   return `<details><summary>${i+1}. № ${d.n} · ${!x.raw.trim()?'Пропуск':d.n===27?'Самопроверка':x.ok?'Верно':'Ошибка'}</summary>${taskBody(d)}<p class="question">Твой ответ — ${esc(x.raw||'—')}</p>${d.n===27?solutionText(d,true)+checkList.map(c=>'<p>• '+esc(c)+'</p>').join(''):feedbackFor(d,x,true)}</details>`;
  }).join('')}<button class="primary" data-buildexam>Составить ещё</button>`);
+ studyTools.report(panel,items.map(x=>({id:x.id,grade:topicOf(x.id)===27,review:topicOf(x.id)!==27&&!x.ok,skip:topicOf(x.id)!==27&&!x.raw.trim()})),list=>focusStart('personal',list,'Разбор варианта'));
 }

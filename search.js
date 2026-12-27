@@ -1,0 +1,102 @@
+'use strict';
+// Lightweight index of the three subjects. Never load another subject’s task bank to search.
+(()=>{
+const book={"ru":[["Средства связи предложений","Анализ текста"],["Лексическое значение слова","Лексика"],["Стилистический анализ текста","Анализ текста"],["Орфоэпические нормы","Орфоэпия"],["Паронимы","Лексика"],["Лексические нормы","Лексика"],["Образование форм слов","Грамматика"],["Грамматические ошибки","Грамматика"],["Гласные в корне","Орфография"],["Правописание приставок","Орфография"],["Суффиксы разных частей речи","Орфография"],["Глаголы и причастия","Орфография"],["Правописание НЕ и НИ","Орфография"],["Слитно, раздельно, через дефис","Орфография"],["Н и НН в разных частях речи","Орфография"],["Однородные члены и сложные предложения","Пунктуация"],["Обособленные члены предложения","Пунктуация"],["Вводные слова и обращения","Пунктуация"],["Запятые в сложноподчинённом предложении","Пунктуация"],["Предложения с разными видами связи","Пунктуация"],["Пунктуационный анализ","Пунктуация"],["Средства выразительности","Выразительность"],["Содержание текста","Анализ текста"],["Типы речи и логика текста","Анализ текста"],["Лексика и фразеология","Лексика"],["Связь предложений в тексте","Анализ текста"],["Сочинение-рассуждение","Сочинение"]],"math":[["Планиметрия","Геометрия"],["Векторы","Геометрия"],["Стереометрия","Геометрия"],["Начала теории вероятностей","Вероятность"],["Вероятности сложных событий","Вероятность"],["Простейшие уравнения","Алгебра"],["Вычисления и преобразования","Алгебра"],["Производная функции и её график","Функции"],["Задачи с прикладным содержанием","Задачи"],["Текстовые задачи","Задачи"],["Графики функций","Функции"],["Исследование функции с помощью производной","Функции"],["Уравнения","Алгебра"],["Стереометрическая задача","Геометрия"],["Неравенства","Алгебра"],["Финансовая математика","Задачи"],["Планиметрическая задача","Геометрия"],["Задача с параметром","Алгебра"],["Числа и их свойства","Алгебра"]],"physics":[["Кинематика","Механика"],["Динамика и силы","Механика"],["Импульс, работа и энергия","Механика"],["Статика, жидкости и колебания","Механика"],["Механика. Выбор утверждений","Механика"],["Механика. Соответствия","Механика"],["МКТ и газовые законы","Молекулярная физика"],["Тепловые явления","Молекулярная физика"],["Молекулярная физика. Утверждения","Молекулярная физика"],["Термодинамика. Соответствия","Молекулярная физика"],["Электрическое поле и ток","Электродинамика"],["Магнитное поле и индукция","Электродинамика"],["Оптика и электромагнитные волны","Электродинамика"],["Электродинамика. Утверждения","Электродинамика"],["Электродинамика. Соответствия","Электродинамика"],["Атом и атомное ядро","Квантовая физика"],["Квантовая физика","Квантовая физика"],["Законы и явления","Общая физика"],["Погрешности измерений","Эксперимент"],["Планирование эксперимента","Эксперимент"],["Качественная задача","Общая физика"],["Расчётная задача по механике","Механика"],["Тепловые процессы","Молекулярная физика"],["МКТ и термодинамика","Молекулярная физика"],["Задача по электродинамике","Электродинамика"],["Механика с обоснованием","Механика"]]};
+const names={ru:'Русский',math:'Математика',physics:'Физика'};
+const here=document.body.classList.contains('physicsSite')?'physics':document.body.classList.contains('mathSite')?'math':'ru';
+const more={
+ ru:{4:'ударения',8:'согласование деепричастный оборот',9:'словарные слова чередование',10:'приставки ъ ы',12:'причастия глаголы окончания',15:'двойная н',17:'обособленные определения причастный оборот',27:'эссе текст аргументы'},
+ math:{1:'треугольник окружность ромб',2:'координаты длина скалярное произведение',3:'объем призма конус шар пирамида куб 3d',8:'касательная парабола',10:'проценты смеси сплавы',11:'графики прямая парабола гипербола',12:'экстремум минимум максимум',13:'тригонометрия',16:'кредит вклад экономическая задача',18:'параметр'},
+ physics:{1:'путь скорость ускорение',2:'силы ньютона',3:'энергия работа мощность',4:'качели маятник статика',7:'идеальный газ',11:'ток напряжение сопротивление ом',13:'линзы свет оптика'}
+};
+const norm=s=>s.toLowerCase().replaceAll('ё','е').trim().replace(/\s+/g,' ');
+const collection=Object.keys(names).sort((a,b)=>Number(b===here)-Number(a===here)).flatMap(subject=>
+ book[subject].map(([title,section],index)=>({subject,n:index+1,title,section,words:norm([title,section,names[subject],more[subject]?.[index+1]||''].join(' '))})));
+function openHit(hit,read){
+ const {subject,n}=hit;
+ if(subject!==here){
+  const path=(here==='ru'?'':'../')+(subject==='ru'?'':subject+'/')+'index.html';
+  location.assign(path+'?open='+n+(read?'&mode=theory':''));
+  return;
+ }
+ if(here==='ru'){
+  if(page!=='all'||document.getElementById('catalog').hidden)switchPage('all');
+  openTask(n,read?'theory':'practice');
+ }else if(read)theory(n);
+ else choose(n);
+}
+function setup(){
+ const trigger=document.getElementById('findOnPage');
+ const finder=document.createElement('dialog');
+ finder.id='finder';finder.setAttribute('aria-label','Поиск по всем предметам');
+ finder.innerHTML='<div class="finderHead">'+trigger.innerHTML+'<input id="findText" type="search" aria-label="Номер или тема" placeholder="Номер или тема" autocomplete="off" enterkeyhint="search"><button class="findClose" aria-label="Закрыть поиск">×</button></div>'+
+  '<div class="findScope">'+Object.entries({any:'Все',...names}).map(([key,label])=>'<button data-subject="'+key+'">'+label+'</button>').join('')+'</div>'+
+  '<div class="findStatus" aria-live="polite"></div><div class="findList"></div><div class="findHint"><span>↑ ↓ &nbsp;Выбрать</span><span>Enter &nbsp;Решать</span><span>Esc &nbsp;Закрыть</span></div>';
+ document.body.append(finder);
+ const input=finder.querySelector('input'),list=finder.querySelector('.findList');
+ let scope='any',active=0,hits=[];
+ function highlight(i){
+  active=Math.max(0,Math.min(hits.length-1,i));
+  [...list.children].forEach((el,k)=>el.classList.toggle('picked',k===active));
+  list.children[active]?.scrollIntoView({block:'nearest',behavior:'instant'});
+ }
+ function draw(){
+  const val=norm(input.value);
+  const parts=val.split(' ').map(t=>studyQuery(t)).filter(t=>!['егэ','№','номер','задание','задача','по',''].includes(t));
+  const digits=parts.filter(t=>/^\d+$/.test(t));
+  hits=collection.filter(o=>(scope==='any'||scope===o.subject)&&parts.every(t=>/^\d+$/.test(t)?o.n===+t:o.words.includes(t)));
+  if(val&&!digits.length)hits.sort((a,b)=>Number(norm(b.title).includes(val))-Number(norm(a.title).includes(val)));
+  finder.querySelectorAll('[data-subject]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.subject===scope)));
+  finder.querySelector('.findStatus').textContent=hits.length?(val?'Найдено · '+hits.length:scope==='any'?'Сначала текущий предмет':'Темы по номерам'):'Ничего не найдено. Попробуй номер или часть слова.';
+  list.replaceChildren();
+  for(const [i,h] of hits.entries()){
+   const row=document.createElement('div');row.className='findRow';
+   const title=document.createElement('button');title.className='findMain';
+   title.innerHTML='<span class="findNum">№ '+h.n+'</span><span><strong></strong><small></small></span>';
+   title.querySelector('strong').textContent=h.title;
+   title.querySelector('small').textContent=names[h.subject]+' · '+h.section;
+   const read=document.createElement('button');read.className='findRead';read.textContent='Теория';
+   read.setAttribute('aria-label','Теория · '+names[h.subject]+' · '+h.title);
+   title.onclick=()=>select(i,false);read.onclick=()=>select(i,true);
+   row.append(title,read);list.append(row);
+  }
+  list.scrollTop=0;highlight(0);
+ }
+ function select(i,read){if(!hits[i])return;finder.close();openHit(hits[i],read)}
+ finder.querySelector('.findClose').onclick=()=>finder.close();
+ finder.querySelector('.findScope').onclick=e=>{
+  if(!e.target.dataset.subject)return;scope=e.target.dataset.subject;draw();input.focus({preventScroll:true});
+ };
+ input.oninput=draw;
+ input.onkeydown=e=>{
+  if(e.isComposing)return;
+  if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();highlight(active+(e.key==='ArrowUp'?-1:1))}
+  if(e.key==='Enter'){e.preventDefault();select(active,false)}
+ };
+ finder.onclick=e=>{
+  if(e.target!==finder)return;
+  const r=finder.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)finder.close();
+ };
+ function show(){
+  if(document.querySelector('dialog[open]'))return;
+  scope='any';input.value='';finder.showModal();draw();input.focus();
+ }
+ trigger.onclick=show;
+ trigger.setAttribute('aria-label','Поиск по всем трём предметам');trigger.title='Поиск по всем предметам · Ctrl+K';
+ trigger.setAttribute('aria-keyshortcuts','Control+k Meta+k');
+ document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.code==='KeyK'&&!e.altKey&&!document.querySelector('dialog[open]')){
+   e.preventDefault();show();
+  }
+ });
+ const url=new URL(location.href),n=Number(url.searchParams.get('open'));
+ if(Number.isInteger(n)&&n>0&&n<=book[here].length){
+  const read=url.searchParams.get('mode')==='theory';
+  url.searchParams.delete('open');url.searchParams.delete('mode');
+  history.replaceState(history.state,'',url);
+  openHit({n,subject:here},read);
+ }
+}
+document.addEventListener('DOMContentLoaded',setup,{once:true});
+})();

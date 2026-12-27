@@ -117,6 +117,12 @@ function refreshShortcuts(){
  if(last)$('begin').querySelector('span').textContent='Продолжить № '+topicOf(last);
  const run=state.daily;
  $('hint-sun').textContent=run&&run.pos<run.plan.length?'Задание '+(run.pos+1)+' из '+run.plan.length:'4 задания · 10 мин';
+ const count=run?.plan.filter(x=>'ok'in x).length||0;
+ const show=run&&(run.pos<run.plan.length||dayNumber(run.started)===dayNumber());
+ studyTools.meter($('hint-sun'),show?count:0,run?.plan.length||4);
+ if(show&&count===run.plan.length)$('hint-sun').textContent='Открыть итоги';
+ const ready=scheduled(),errors=reviewIds();
+ studyTools.review(errors,ready&&!errors.includes(ready)?[ready]:[],id=>[topicOf(id),lessons[topicOf(id)-1][0]],list=>focusStart('personal',list,'Повторение'));
  $('hint-timer').textContent=state.mock&&!state.mock.finished?'Продолжить № '+(state.mock.pos+1):'27 заданий';
  $('hint-mix').textContent=state.customExam&&!state.customExam.finished?'Есть черновик':'Выбрать задания';
 }
@@ -124,7 +130,7 @@ function draw(){
  const shown=filterNumbers();
  $('clearSearch').hidden=!shown.length||(!$('query').value&&!$('section').value);
  $('reviewCount').textContent='Повторить · '+reviewIds().length;
- $('reviewCount').hidden=page==='wrong'||!reviewIds().length;
+ $('reviewCount').hidden=page==='all'||page==='wrong'||!reviewIds().length;
  drawStudy();
  $('heading').textContent={all:'Все задания',hw:'Темы домашних работ',saved:'Избранное',wrong:'Мои задания на повторение'}[page];
  $('count').textContent=shown.length;
