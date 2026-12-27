@@ -214,3 +214,26 @@ button.axBtn.plain{color:var(--hint);background:transparent}
 .axSolving .axDock{bottom:0}
 .axSolving :is(.question,.passage,.body>.math){user-select:text;-webkit-user-select:text}
 }
+
+@media screen{
+#axFilter{flex-wrap:wrap;align-items:center}
+#axFilter small{color:var(--hint);font-weight:650}
+#grid .axSkill button.axFiltered{flex:1 0 100%;color:var(--accent);background:var(--tint);min-height:36px}
+}
+
+.axMark{min-width:0;max-width:100%;margin:10px 0;border:1px solid var(--edge);border-radius:14px;padding:12px;color:var(--ink)}
+.axMark summary{cursor:pointer;font-weight:750;line-height:1.5}
+.axMark[open]>summary,.axMark details[open]>summary{margin-bottom:10px}
+.axMark .axField{flex-basis:100px}
+.axMark input[type=number]{max-width:100%;min-width:0;min-height:43px;background:var(--paper);color:var(--ink);padding:8px;border:1px solid var(--edge);border-radius:10px;font-size:16px}
+.axMark .axScores{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.axMark .axScores :is(td,th){text-align:left;padding:9px 6px;border-bottom:1px solid var(--edge);white-space:nowrap}
+.axMark .axFixStatus:not(:empty){margin:10px 0;font-size:14px}
+@media(max-width:520px){.axMark{padding:9px}.axMark .axScores{font-size:12px}.axMark .axScores :is(th,td){padding:8px 3px}}
+
+#academy .axPair{min-width:0;padding:14px;border-radius:14px;border:1px solid var(--edge)}
+#academy .axPair legend{max-width:100%;padding:0 6px;font-weight:700}
+#academy .axPairChoice{display:flex;align-items:center;gap:6px;min-height:44px;padding:8px 12px;border:1px solid var(--edge);border-radius:11px;cursor:pointer}
+#academy .axPairChoice:has(:checked){border-color:var(--accent);color:var(--accent);background:var(--tint)}
+#academy .axPairChoice input[type=radio]{width:17px;height:17px;min-height:0;padding:0;margin:0;accent-color:var(--accent)}
+#academy .axPair strong{display:block;margin-top:12px}

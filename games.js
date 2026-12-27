@@ -106,6 +106,51 @@ function spellingMenu(){
  <div class="board modes"><h1>Слитно или раздельно?</h1><h3>По номеру ЕГЭ</h3>
  <div class="modeGrid">${entry('13')}${entry('14')}</div><h3>Смешанный раунд</h3>${entry('spelling')}</div></section>`;
 }
+// Один пропуск в разных контекстах не должен подсказывать следующий ответ.
+const spellingMarks=new Map();
+function spellingForms(id){
+ const key=+id;if(spellingMarks.has(key))return spellingMarks.get(key);
+ const {n,q}=dataFor(key);
+ const words=n===15?q.match(/[а-яё]+(?:\.\.|…|\(\d+\))[а-яё]*/giu):q.match(/(?:[А-ЯЁ]*\([А-ЯЁ]+\)[А-ЯЁ]*)+/gu);
+ const forms=(words||[]).map(x=>n+'-'+x.toLowerCase().replace(/\(\d+\)|\.\.|…/g,'…').replace(/[()]/g,'').replace(/ё/g,'е'));
+ spellingMarks.set(key,forms);return forms
+}
+School.distinctForms=ids=>{
+ const seen=new Set();
+ return ids.filter(id=>{
+  const forms=spellingForms(id);
+  if(forms.some(x=>seen.has(x)))return false;
+  forms.forEach(x=>seen.add(x));return true
+ })
+};
+function separateRound(id,deck,review,missed){
+ const delayed=new Set(),due=new Set();
+ for(const x of gameFollowups())(x.skip?delayed:due).add(x.word);
+ const weight=w=>missed.includes(w)?2:due.has(w)?1:0;
+ const keep=new Set(School.distinctForms(deck.slice().sort((a,b)=>weight(b)-weight(a))));
+ if(review)return deck.filter(w=>keep.has(w));
+ const picked=[...keep],pool=shuffle(wordLists[id]).filter(w=>!delayed.has(w));
+ return deck.map(w=>{
+  if(keep.has(w))return w;
+  const next=pool.find(x=>reviewGroup(id,x)===reviewGroup(id,w)&&!picked.includes(x)&&School.distinctForms([...picked,x]).length>picked.length);
+  if(next)picked.push(next);
+  return next
+ }).filter(Boolean)
+}
+School.spellingPairs=n=>{
+ const groups=new Map();
+ for(const id of dictations(n)){
+  const forms=spellingForms(id);
+  if(forms.length!==1)continue;
+  const k=forms[0],d=dataFor(id);
+  if(!d.why||!d.key)continue;
+  if(!groups.has(k))groups.set(k,new Map());
+  const byAnswer=groups.get(k);
+  if(!byAnswer.has(d.key))byAnswer.set(d.key,[]);
+  byAnswer.get(d.key).push(id)
+ }
+ return [...groups.values()].filter(g=>g.size>=2).map(g=>[...g.values()])
+};
 function spellingDeck(id){
  const groups=spellingModes[id].topics,seen=covered();
  return shuffle(groups.flatMap(n=>shuffle(dictations(n)).sort((a,b)=>Number(seen.has(a))-Number(seen.has(b))).slice(0,10/groups.length))).map(String);
@@ -119,7 +164,7 @@ function gameMenu(){
  <h2>${gameNames[id]}</h2><p>${mode?mode.hint:id==='stress'?'Нажми на гласную, на которую падает ударение.':'Задания № 9–12, смешанный раунд или словарные слова.'}</p>
  <div class="row"><a href="#${id==='spelling'?'spelling-modes':id}" class="primary">${icon('play')}${['letters','spelling'].includes(id)?'Выбрать режим':'Играть'}</a>
  ${missed.length?`<button class="outline" data-retry="${id}">Повторить ошибки · ${missed.length}</button>`:''}</div></div></div>`
- }).join('')}</div><button class="repeatItem" data-dictmenu>Диктанты <small>№ 9–15 · до 10 примеров</small></button>`;
+ }).join('')}</div><button class="repeatItem" data-ax="contrast">Сравнить написания <small>№ 13–15 · одно слово в двух контекстах</small></button><button class="repeatItem" data-dictmenu>Диктанты <small>№ 9–15 · до 10 примеров</small></button>`;
 }
 const missedFor=id=>spellingModes[id]?wordLists[id].filter(w=>state.wrong.includes(+w)):id==='mix'?letterTopics.flatMap(k=>gameStats(k).missed):gameStats(id).missed;
 function letterMenu(){
@@ -195,7 +240,8 @@ function startGame(id,retry=false){
  const deck=retry&&missed.length?missed:spellingModes[id]?spellingDeck(id):id==='mix'?mixedDeck():shuffle(fresh).concat(shuffle(all.filter(w=>stats.seen.includes(w))));
  deck.length=Math.min(deck.length,sessionSize);
  if(!retry||!missed.length)addFollowups(id,deck,missed);
- round={id,review:retry&&!!missed.length,deck:deck.slice(0,sessionSize),answers:[],streak:0,longest:0,index:0};
+ const selected=spellingModes[id]?separateRound(id,deck,retry&&!!missed.length,missed):deck;
+ round={id,review:retry&&!!missed.length,deck:selected.slice(0,sessionSize),answers:[],streak:0,longest:0,index:0};
  showQuestion();
 }
 const vowel=/[аеёиоуыэюя]/i;

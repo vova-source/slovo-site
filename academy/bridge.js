@@ -4,11 +4,33 @@
  const topic=id=>ru?topicOf(id):ids.get(id)?.[1];
  const pool=n=>ru?ids(n).filter(isExamExercise):byN[n].map(t=>t[0]);
  const title=n=>ru?lessons[n-1]?.[0]:titles[n],nums=()=>ru?numbers:ns;
+ // Levels are assigned to exam numbers by the 2027 specification.
+ const levels={ru:[[],[3,21,22],[]],math:[[],[5,9,10,11,12,13,14,15,16,17],[18,19]],physics:[[],[5,9,14,21,22,23],[24,25,26]]};
+ const difficulty=(n,s=sub)=>levels[s][2].includes(n)?'Высокий':levels[s][1].includes(n)?'Повышенный':'Базовый';
+ const sources=ru?['Все','Банк','ФИПИ','Домашняя работа','Варианты','Пробники']:['Все','Банк','Пробники',...(sub==='physics'?['С видеоразбором']:[])];
+ let examIds;
+ const sourceOf=id=>{
+  if(!ru)return 'Банк';
+  const h=dataFor(id).hw;
+  return h?.fipi?'ФИПИ':h?.mock?'Пробники':h?.bankId?'Банк':h?'Домашняя работа':'Варианты'
+ };
+ const fromSource=(id,source)=>{
+  if(!source||source==='Все')return true;
+  if(ru)return sourceOf(id)===source;
+  if(source==='С видеоразбором')return !!ids.get(id)?.[8];
+  if(source==='Пробники'){
+   examIds??=new Set(examSets.flatMap(x=>x.tasks));
+   return examIds.has(id)
+  }
+  return source==='Банк'
+ };
+ const sourcePool=(n,source)=>pool(n).filter(id=>fromSource(id,source));
+ Object.assign(A,{difficulty,sources,sourceOf,sourcePool});
  function item(id){
   if(typeof id!=='number'||!topic(id))return;
   if(ru){
    const d=dataFor(id);
-   return {id,n:d.n,q:()=>taskBody(d,true),key:d.key,why:()=>solutionText(d,true),rule:ruleOf(id).replace(/^\d+ · /,''),manual:d.n===27,source:d.hw?.bankId?'Банк':d.hw?'Домашняя работа':'Варианты',size:d.q.length}
+   return {id,n:d.n,q:()=>taskBody(d,true),key:d.key,why:()=>solutionText(d,true),rule:ruleOf(id).replace(/^\d+ · /,''),manual:d.n===27,source:sourceOf(id),size:d.q.length}
   }
   const t=ids.get(id);
   return {id,n:t[1],q:()=>'<div class="math">'+math(t[3])+'</div>',key:t[4],why:()=>solution(t,true),rule:t[2],manual:t[1]>firstPart,source:'Банк',size:t[3].length}

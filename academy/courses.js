@@ -36,10 +36,50 @@
   show('№ '+n+' · '+title(n),wrap(btn('map:'+n,'Связи тем')+btn('go:'+n+':theory','Теория')+btn('material:'+n,'Материалы'))+
    (stats(n).errors>=2&&weak.length?note('Проверь базовые темы')+topics(weak):'')+
    (A.units?.[n]?A.unitPlan(n,p,list.slice(0,-1).map((l,i)=>btn('lesson:'+n+':'+i,l+(p[i]?.ok?' ✓':''))).join('')):list.map((l,i)=>btn('lesson:'+n+':'+i,(i+1)+'. '+l+(p[i]?.ok?' ✓':p[i]?.done?' · вернуться к правилу':''),i===list.findIndex((x,k)=>!p[k]?.ok)?'solid':'')).join(''))+
-   wrap(btn('errors:'+n,'Разбор ошибок')+btn('resetCourse:'+n,'Начать заново')+(ru&&n===15?btn('contrast','Сравнить случаи'):'')))
+   wrap(btn('errors:'+n,'Разбор ошибок')+btn('resetCourse:'+n,'Начать заново')+(ru&&[13,14,15].includes(n)?btn('contrast:'+n,'Сравнить написания'):'')))
  });
  H.resetCourse=n=>{if(confirm('Сбросить прохождение этого курса? История ответов сохранится.')){put(key(n),{});A.clearUnits?.(n);A.rerun()}};
- pageFn('contrast',()=>show('Н или НН',note('Жареная рыба — прилагательное без зависимых слов. Жаренная на масле рыба — причастие с зависимыми словами.')+note('Девушка воспитанна — характеристика. Девушка воспитана бабушкой — краткое причастие.')+btn('lesson:15:3','Проверить себя')));
+ pageFn('contrast',(v='15')=>{
+  if(!ru)return;
+  const n=[13,14,15].includes(+v)?+v:15,mode=n===15?'doubleN':String(n);
+  const pairs=A.spellingPairs(n),key='contrast.ru.'+n,s=doc(key);
+  const options=n===15?['Н','НН']:n===14?['Слитно','Раздельно','Через дефис']:['Слитно','Раздельно'];
+  if(!pairs.length)return show('Сравнить написания',note('Пока нет пар для сравнения.'));
+  if(!pairs[s.pos]||s.ids?.length!==2||!s.ids.every(id=>pairs[s.pos].flat().includes(id))){
+   const mastered=new Set(s.mastered||[]);
+   const indexes=shuffle(pairs.map((_,i)=>i)).filter(i=>pairs.length===1||i!==s.last);
+   s.pos=indexes.find(i=>!mastered.has(i))??indexes[0];
+   s.ids=shuffle(pairs[s.pos]).slice(0,2).map(group=>shuffle(group)[0]);
+   s.order=s.ids.map(()=>shuffle(options));s.answers=[];s.checked=false;put(key,s)
+  }
+  const caption=wrap([13,14,15].map(i=>btn('contrast:'+i,'№ '+i,i===n?'solid':'')).join(''))+
+   note('Освоено пар · '+(s.mastered||[]).length+' из '+pairs.length+' · Выбери написание для каждого примера.');
+  const tasks=s.ids.map((id,i)=>{
+   const d=dataFor(id);
+   const question=d.q.split('\n').at(-1);
+   const choices=s.order[i].map((answer,j)=>'<label class="axPairChoice"><input type="radio" name="case'+i+'" value="'+j+'" required '+(s.answers[i]===answer?'checked ':'')+(s.checked?'disabled':'')+'>'+e(answer)+'</label>').join('');
+   return '<fieldset class="axPair"><legend>'+e(question)+'</legend>'+wrap(choices)+
+    (s.checked?'<strong>'+(matches(n,s.answers[i],d.key)?'Верно':'Ошибка · '+e(d.key))+'</strong>'+note(d.why):'')+'</fieldset>'
+  }).join('');
+  show('Сравнить написания',caption+'<form class="axStack" id="axPair">'+tasks+
+   (s.checked?wrap(btn('nextPair','Следующая пара','solid')+btn('course:'+n,'Повторить правило')):'<button class="axBtn solid" type="submit">Проверить оба ответа</button>')+'</form>');
+  const form=$('#axPair');
+  form.onchange=()=>{s.answers=s.order.map((list,i)=>list[form.elements['case'+i].value]);put(key,s)};
+  form.onsubmit=ev=>{
+   ev.preventDefault();if(s.checked||!form.reportValidity())return;
+   form.onchange();
+   let correct=true;
+   s.ids.forEach((id,i)=>{
+    const ok=matches(n,s.answers[i],dataFor(id).key);
+    if(!ok)correct=false;
+    recordFollowup(mode,String(id),ok,missedFor(mode).includes(String(id)),false);
+    logResult(id,ok,false,'letters',s.answers[i])
+   });
+   s.mastered=toggle(s.mastered||[],s.pos,correct);
+   s.checked=true;put(key,s);persist();A.rerun()
+  };
+  H.nextPair=()=>{put(key,{last:s.pos,mastered:s.mastered});A.rerun()}
+ });
  function pickId(n,i){
   const recent=new Set(A.events.filter(x=>x.s===sub).slice(-25).map(x=>x.id));
   const data=shuffle(pool(n)).sort((a,b)=>item(a).size-item(b).size);
@@ -58,7 +98,8 @@
    const others=amount===1?[]:shuffle(pool(n).filter(x=>x!==start));
    const used=new Set(A.events.filter(x=>x.s===sub).slice(-30).map(a=>a.id));
    const related=x=>item(x).rule===base.rule;
-   const set=[start,...others.sort((a,b)=>Number(used.has(a))-Number(used.has(b))||(i===2?Number(related(b))-Number(related(a)):i===5?Number(related(a))-Number(related(b)):0)).slice(0,amount-1)];
+   const ordered=[start,...others.sort((a,b)=>Number(used.has(a))-Number(used.has(b))||(i===2?Number(related(b))-Number(related(a)):i===5?Number(related(a))-Number(related(b)):0))];
+   const set=(ru&&[13,14,15].includes(n)&&!special?A.distinctForms(ordered):ordered).slice(0,amount);
    p[i]={set,pos:0,results:[],...prior};put(key(n),p)
   }
   const lesson=p[i],id=lesson.set[lesson.pos],t=!special&&item(id);

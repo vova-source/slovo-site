@@ -273,7 +273,7 @@ function openTask(n,tab,index=firstVariant(n)){
 function matches(n,raw,key=keyFor(n)){
  const normalize=value=>clean(value).replace(/[\s,.;‑–—-]+/g,'');
  const s=normalize(raw);
- const order=v=>[8,22,26].includes(n)?v:[...v].sort().join('');
+ const order=v=>[8,22].includes(n)?v:[...v].sort().join('');
  return key.split('|').some(k=>/^\d+$/.test(k)?order(s)===order(k):s===normalize(k));
 }
 function score(ok){

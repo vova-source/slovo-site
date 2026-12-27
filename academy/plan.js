@@ -96,6 +96,33 @@
  }
  const today=()=>entries().filter(x=>x.day===day()&&!x.skip);
  A.planToday=today;
+ A.scheduleFixes=(stamp,rows)=>{
+  const p=prefs(),all=entries(),start=day(),end=Math.min(start+29,deadline(sub)||start+29);
+  const scheduled=all.filter(x=>!x.skip&&(!x.auto||x.done));
+  let count=0,existing=0,missed=0;
+  const seen=new Set();
+  for(const r of rows){
+   const {n}=r;if(seen.has(n))continue;seen.add(n);
+   const tag=sub+'-'+stamp+'-'+n;
+   if(all.some(x=>x.fix===tag&&!x.skip)){existing++;continue}
+   let added=false;
+   for(let d=start;d<=end;d++){
+    if(daysOff(d,p))continue;
+    const tasks=scheduled.filter(x=>x.day===d);
+    const free=(p.minutes||45)-A.sum(tasks,x=>x.min);
+    if(free<5||tasks.some(x=>x.s===sub&&x.n===n))continue;
+    const min=Math.min(free,p.session||15,Math.max(5,Math.ceil((r.seconds||300)/30)));
+    const slot={id:A.uid(),day:d,s:sub,n,reason:r.loss?'Разбор пробника · потеряно '+r.loss+' б.':'Проверить сомнения после пробника',min,auto:false,fix:tag,resource:'course',retry:rows.filter(x=>x.n===n).map(x=>x.id).filter(Boolean)};
+    all.push(slot);scheduled.push(slot);count++;added=true;break
+   }
+   if(!added)missed++
+  }
+  if(count){
+   if(!put('plan',all))return {count:0,existing,missed:missed+count};
+   build(true);A.paint()
+  }
+  return {count,existing,missed}
+ };
  const open=x=>!x.done&&!x.skip;
  const kinds=[['','Без привязки'],['course','Мини-курс'],['theory','Теория'],['material','Урок и материалы'],['notes','Мои заметки']];
  const fullDate=d=>new Date(d*86400000).toLocaleDateString('ru',{timeZone:'UTC'});
@@ -209,7 +236,8 @@
   if(ongoing.id===id&&ongoing.done?.length<ongoing.list?.length)return A.launch(ongoing.list.filter(v=>!ongoing.done.includes(v)),'По плану · № '+x.n);
   const s=stats(x.n),cost=x.cost?x.cost*60:s.seconds?Math.max(60,s.seconds/s.count):180;
   const amount=ru&&x.n===27?1:Math.min(25,Math.max(1,Math.floor(x.min*60/cost)));
-  const list=[...new Set([...A.due().filter(i=>A.topic(i)===x.n),...shuffle(A.pool(x.n))])].slice(0,amount);
+  const pool=A.pool(x.n),retry=(x.retry||[]).filter(id=>pool.includes(id));
+   const list=[...new Set([...retry,...A.due().filter(i=>A.topic(i)===x.n),...shuffle(pool)])].slice(0,amount);
   if(!list.length)return;
   put('plan',entries().map(a=>a.id===id?revise(a,{},'Начато · заданий '+list.length):a));
   put('active.'+sub,{id,list,done:[]});A.launch(list,'По плану · № '+x.n)

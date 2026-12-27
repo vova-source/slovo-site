@@ -127,11 +127,28 @@
   home.hidden=!home.innerHTML;
  }
  let f=doc('filters.'+sub);
+ if(!A.sources.includes(f.source))f.source='Все';
+ const activeFilter=()=>f.source&&f.source!=='Все'||f.difficulty&&f.difficulty!=='Любой';
+ const matchesLevel=n=>!f.difficulty||f.difficulty==='Любой'||A.difficulty(n)===f.difficulty;
+ const matching=n=>matchesLevel(n)?A.sourcePool(n,f.source):[];
+ A.filteredIds=matching;
+ H.filteredPractice=v=>{
+  const n=+v,ids=shuffle(matching(n));
+  if(!ids.length)return;
+  const seen=new Set(events.filter(a=>a.s===sub).map(a=>a.id));
+  ids.sort((a,b)=>Number(seen.has(a))-Number(seen.has(b)));
+  const manual=A.item(ids[0]).manual;
+  const sizes=[1,3,5,10,20].filter(k=>k<=ids.length&&(!ru||!manual||k===1));
+  show('Практика · № '+n,note(title(n))+
+   note(A.difficulty(n)+' уровень · '+(f.source==='Все'?'Все источники':f.source)+' · Доступно '+ids.length)+field('Количество заданий',select('filterAmount',sizes,sizes.includes(5)?5:1))+
+   note('Сначала идут задания, которые ты ещё не решал.')+wrap(btn('startFiltered','Начать','solid')+btn('filters','Изменить фильтры')));
+  H.startFiltered=()=>A.launch(ids.slice(0,+$('#filterAmount').value),'Практика · № '+n)
+ };
  pageFn('filters',()=>{
-  show('Отбор заданий',field('Статус',select('axLevel',[['','Любой'],...statuses.map((s,i)=>[i,s])],f.level))+field('Показать',select('axFocus',[['','Все'],['due','Пора повторить'],['bad','С ошибками'],['fresh','Без попыток'],['weak','Точность ниже 70%'],['old','Не занимался неделю']],f.focus))+field('Источник',select('axSource',['Все','Банк','Домашняя работа','Варианты'],f.source))+field('Сложность по моим ответам',select('axHard',['Любая','Высокая','Средняя','Низкая'],f.hard))+field('Сначала',select('axSort',[['','По номеру'],['priority','По приоритету'],['accuracy','Слабые темы'],['errors','Больше ошибок'],['last','Недавние занятия']],f.sort))+wrap(btn('applyFilters','Применить','solid')+btn('applyFilters:reset','Сбросить')))
+  show('Отбор заданий',field('Статус',select('axLevel',[['','Любой'],...statuses.map((s,i)=>[i,s])],f.level))+field('Показать',select('axFocus',[['','Все'],['due','Пора повторить'],['bad','С ошибками'],['fresh','Без попыток'],['weak','Точность ниже 70%'],['old','Не занимался неделю']],f.focus))+field('Источник',select('axSource',A.sources,f.source))+field('Уровень ЕГЭ по ФИПИ',select('axDifficulty',['Любой',...new Set(nums().map(n=>A.difficulty(n)))],f.difficulty))+field('Сложность по моим ответам',select('axHard',['Любая','Высокая','Средняя','Низкая'],f.hard))+field('Сначала',select('axSort',[['','По номеру'],['priority','По приоритету'],['accuracy','Слабые темы'],['errors','Больше ошибок'],['last','Недавние занятия']],f.sort))+wrap(btn('applyFilters','Применить','solid')+btn('applyFilters:reset','Сбросить')))
  });
  H.applyFilters=reset=>{
-  f=reset?{}:Object.fromEntries(['level','focus','source','hard','sort'].map(k=>[k,$('#ax'+k[0].toUpperCase()+k.slice(1)).value]));
+  f=reset?{}:Object.fromEntries(['level','focus','source','difficulty','hard','sort'].map(k=>[k,$('#ax'+k[0].toUpperCase()+k.slice(1)).value]));
   put('filters.'+sub,f);hide();A.refresh()
  };
  function paint(){
@@ -144,17 +161,22 @@
   $('#axFilter').hidden=!articles.length;
   const sorted=articles.map(el=>{
    const n=+el.dataset.topic,r=stats(n),l=r.level,acc=perc(r.ok,r.count);
-   const valid=(!f.level||l===+f.level)&&(!f.focus||({due:r.now,bad:r.errors,fresh:!r.count,weak:r.count&&r.accuracy<.7,old:r.last&&day()-r.last>=7})[f.focus])&&(!f.hard||f.hard==='Любая'||r.count&&f.hard===(r.accuracy<.55?'Высокая':r.accuracy<.8?'Средняя':'Низкая'))&&(!f.source||f.source==='Все'||(f.source==='Домашняя работа'&&!ru?lessons.some(t=>t.topics.includes(n)):pool(n).some(id=>A.item(id).source===f.source)));
+   const matches=activeFilter()?matching(n):null;
+   const valid=(!f.level||l===+f.level)&&(!f.focus||({due:r.now,bad:r.errors,fresh:!r.count,weak:r.count&&r.accuracy<.7,old:r.last&&day()-r.last>=7})[f.focus])&&(!f.hard||f.hard==='Любая'||r.count&&f.hard===(r.accuracy<.55?'Высокая':r.accuracy<.8?'Средняя':'Низкая'))&&(!matches||matches.length>0);
    el.hidden=!valid;
    const details=document.createElement('div');details.className='axSkill';
    details.innerHTML='<button type="button" data-ax="topic:'+n+'" class="lv'+l+'">'+statuses[l]+(r.count?' · '+acc:'')+(r.now?' · ↻ '+r.now:'')+'</button>'+btn('course:'+n,'Мини-курс','plain')+
+    (matches?.length?btn('filteredPractice:'+n,'Решать по фильтру · '+matches.length,'axFiltered'):'')+
     (r.count?'<small>С первой попытки '+perc(r.first,r.unique)+' · '+(r.last===day()?'Сегодня':date(r.last))+'</small>':'');
    el.querySelector('.axSkill')?.remove();el.querySelector('h3').after(details);
    return {el,...r}
   });
+  for(const {el} of sorted)el.style.order='';
   if(f.sort)sorted.sort((a,b)=>f.sort==='accuracy'?(a.count?a.accuracy:2)-(b.count?b.accuracy:2):b[f.sort]-a[f.sort]).forEach((r,i)=>r.el.style.order=i);
   const length=articles.filter(el=>!el.hidden).length;
-  $('#axFilter').innerHTML=btn('filters','Фильтры'+(length!==articles.length?' · '+length:''))+(f.sort||length!==articles.length?btn('applyFilters:reset','Сбросить','plain'):'');
+  $('#axFilter').innerHTML=btn('filters','Фильтры'+(length!==articles.length?' · '+length:''))+(activeFilter()?'<small>'+e([f.source==='Все'?'':f.source,f.difficulty&&f.difficulty!=='Любой'?f.difficulty+' уровень':''].filter(Boolean).join(' · '))+'</small>':'')+
+   (f.sort||activeFilter()||length!==articles.length?btn('applyFilters:reset','Сбросить','plain'):'')+
+   (articles.length&&!length?note('Нет заданий с такими параметрами. Измени фильтры.'):'');
   if(articles.length&&$('#count'))$('#count').textContent=length
  }
  pageFn('topic',value=>{
