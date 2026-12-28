@@ -477,3 +477,23 @@ main .tools:has(#axFilterToggle:not([hidden])) :is(.select,.filter) svg:first-ch
 .shortEntry small{line-height:1.4;color:var(--hint);font-size:14px}
 .shortEntry .field:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px var(--tint)}
 .shortEntry .numeric button{flex-shrink:0}
+
+@media screen{
+ #finder .findClose{width:auto;min-height:40px;font:700 13px Manrope,system-ui,sans-serif;color:var(--accent);border-radius:10px;padding-inline:9px}
+ @media(min-width:601px){#finder{margin:min(10dvh,90px) auto auto}}
+ #findText::placeholder{color:var(--hint);opacity:1}
+ #findText:placeholder-shown::-webkit-search-cancel-button{display:none}
+ #finder .findNum svg{display:block;width:20px;height:20px;margin:auto}
+ #finder .findSection .findMain::after{content:"";height:8px;width:8px;border:solid var(--hint);border-width:2px 2px 0 0;transform:rotate(45deg);margin-left:auto;margin-right:12px;flex:none}
+ #finder button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:9px}
+ #finder .findMain>span+span{min-width:0;overflow-wrap:anywhere}
+ #finder .findScope button{min-height:40px}
+ @media(max-width:369px){
+  #finder .findScope{gap:3px;padding-inline:6px}
+  #finder .findScope button{padding-inline:3px}
+  #finder .finderHead{gap:5px;padding-inline:9px}
+  #finder .findClose{padding-inline:6px;font-size:12px}
+  #findText{font-size:16px}
+  #findText::placeholder{font-size:14px}
+ }
+}

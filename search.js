@@ -14,6 +14,7 @@ const norm=s=>s.toLowerCase().replaceAll('ё','е').trim().replace(/\s+/g,' ');
 const collection=Object.keys(names).sort((a,b)=>Number(b===here)-Number(a===here)).flatMap(subject=>
  book[subject].map(([title,section],index)=>({subject,n:index+1,title,section,words:norm([title,section,names[subject],more[subject]?.[index+1]||''].join(' '))})));
 function openHit(hit,read){
+ if(hit.path)return School.jump(hit.subject,hit.path);
  const {subject,n}=hit;
  if(subject!==here){
   const path=(here==='ru'?'':'../')+(subject==='ru'?'':subject+'/')+'index.html';
@@ -30,12 +31,32 @@ function setup(){
  const trigger=document.getElementById('findOnPage');
  const finder=document.createElement('dialog');
  finder.id='finder';finder.setAttribute('aria-label','Поиск по всем предметам');
- finder.innerHTML='<div class="finderHead">'+trigger.innerHTML+'<input id="findText" type="search" aria-label="Номер или тема" placeholder="Номер или тема" autocomplete="off" enterkeyhint="search"><button class="findClose" aria-label="Закрыть поиск">×</button></div>'+
+ finder.innerHTML='<div class="finderHead">'+trigger.innerHTML+'<input id="findText" type="search" aria-label="Номер, тема или раздел сайта" placeholder="Номер, тема, раздел" autocomplete="off" enterkeyhint="search"><button class="findClose" aria-label="Закрыть поиск">Закрыть</button></div>'+
   '<div class="findScope">'+Object.entries({any:'Все',...names}).map(([key,label])=>'<button data-subject="'+key+'">'+label+'</button>').join('')+'</div>'+
-  '<div class="findStatus" aria-live="polite"></div><div class="findList"></div><div class="findHint"><span>↑ ↓ &nbsp;Выбрать</span><span>Enter &nbsp;Решать</span><span>Esc &nbsp;Закрыть</span></div>';
+  '<div class="findStatus" aria-live="polite"></div><div class="findList"></div><div class="findHint"><span>↑ ↓ &nbsp;Выбрать</span><span>Enter &nbsp;Открыть</span><span>Esc &nbsp;Закрыть</span></div>';
  document.body.append(finder);
  const input=finder.querySelector('input'),list=finder.querySelector('.findList');
  let scope='any',active=0,hits=[];
+ // Use the live menu so titles, icons and routes stay in sync with navigation.
+ const shortcuts={
+  home:'начало главная',all:'каталог',plan:'расписание сегодня',courses:'курс уроки',
+  hw:'домашка домашки дз',exams:'пробник экзамены варианты',games:'игра',
+  analysis:'статистика результаты прогресс',errors:'ошибки неверные',repeat:'повторить',
+  saved:'закладки сохраненные',notes:'заметки записи',calendar:'расписание даты',
+  badges:'награды',videos:'видео записи уроков',files:'материалы теория pdf',
+  settings:'цель цели дата экзамена параметры',sync:'синхронизация',transfer:'экспорт импорт резервная копия'
+ };
+ function sections(parts){
+  if(!parts.length||parts.some(t=>/\d/.test(t)))return [];
+  const subject=scope==='any'?here:scope,links=[];
+  for(const item of document.querySelectorAll('#axNav [data-ax^="nav:"]')){
+   const path=item.dataset.ax,key=path.slice(4),title=item.getAttribute('aria-label');
+   if(key==='essay'&&subject!=='ru')continue;
+   const words=norm(title+' '+(shortcuts[key]||''));
+   if(parts.every(t=>words.includes(t)))links.push({title,path,subject,icon:item.querySelector('svg')})
+  }
+  return links
+ }
  function highlight(i){
   active=Math.max(0,Math.min(hits.length-1,i));
   [...list.children].forEach((el,k)=>el.classList.toggle('picked',k===active));
@@ -47,19 +68,31 @@ function setup(){
   const digits=parts.filter(t=>/^\d+$/.test(t));
   hits=collection.filter(o=>(scope==='any'||scope===o.subject)&&parts.every(t=>/^\d+$/.test(t)?o.n===+t:o.words.includes(t)));
   if(val&&!digits.length)hits.sort((a,b)=>Number(norm(b.title).includes(val))-Number(norm(a.title).includes(val)));
+  const links=sections(parts);
+  const preferred=h=>norm(h.title)===val||norm(h.title).startsWith(val);
+  hits=[...links.filter(preferred),...hits,...links.filter(h=>!preferred(h))];
   finder.querySelectorAll('[data-subject]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.subject===scope)));
-  finder.querySelector('.findStatus').textContent=hits.length?(val?'Найдено · '+hits.length:scope==='any'?'Сначала текущий предмет':'Темы по номерам'):'Ничего не найдено. Попробуй номер или часть слова.';
+  finder.querySelector('.findStatus').textContent=hits.length?(val?'Найдено · '+hits.length:scope==='any'?'Ищи тему или раздел сайта, например «Прогресс»':'Темы и разделы · '+names[scope]):'Ничего не найдено. Попробуй номер или часть слова.';
   list.replaceChildren();
   for(const [i,h] of hits.entries()){
    const row=document.createElement('div');row.className='findRow';
    const title=document.createElement('button');title.className='findMain';
-   title.innerHTML='<span class="findNum">№ '+h.n+'</span><span><strong></strong><small></small></span>';
+   title.innerHTML='<span class="findNum"></span><span><strong></strong><small></small></span>';
    title.querySelector('strong').textContent=h.title;
-   title.querySelector('small').textContent=names[h.subject]+' · '+h.section;
-   const read=document.createElement('button');read.className='findRead';read.textContent='Теория';
-   read.setAttribute('aria-label','Теория · '+names[h.subject]+' · '+h.title);
-   title.onclick=()=>select(i,false);read.onclick=()=>select(i,true);
-   row.append(title,read);list.append(row);
+   title.onclick=()=>select(i,false);row.append(title);
+   const badge=title.querySelector('.findNum'),detail=title.querySelector('small');
+   if(h.path){
+    if(h.icon)badge.append(h.icon.cloneNode(true));
+    detail.textContent='Раздел сайта · '+names[h.subject];
+    row.classList.add('findSection')
+   }else{
+    badge.textContent='№ '+h.n;
+    detail.textContent=names[h.subject]+' · '+h.section;
+    const read=document.createElement('button');read.className='findRead';read.textContent='Теория';
+    read.setAttribute('aria-label','Теория · '+names[h.subject]+' · '+h.title);
+    read.onclick=()=>select(i,true);row.append(read)
+   }
+   list.append(row)
   }
   list.scrollTop=0;highlight(0);
  }
@@ -71,6 +104,7 @@ function setup(){
  input.oninput=draw;
  input.onkeydown=e=>{
   if(e.isComposing)return;
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();finder.close();return}
   if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();highlight(active+(e.key==='ArrowUp'?-1:1))}
   if(e.key==='Enter'){e.preventDefault();select(active,false)}
  };
@@ -84,7 +118,7 @@ function setup(){
   scope='any';input.value='';finder.showModal();draw();input.focus();
  }
  trigger.onclick=show;
- trigger.setAttribute('aria-label','Поиск по всем трём предметам');trigger.title='Поиск по всем предметам · Ctrl+K';
+ trigger.setAttribute('aria-label','Поиск тем и разделов сайта по всем трём предметам');trigger.title='Поиск по всем предметам · Ctrl+K';
  trigger.setAttribute('aria-keyshortcuts','Control+k Meta+k');
  document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.code==='KeyK'&&!e.altKey&&!document.querySelector('dialog[open]')){
