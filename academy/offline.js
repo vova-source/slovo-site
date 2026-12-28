@@ -18,7 +18,11 @@
  H.later=()=>{deferred=true;$('#versionReady')?.remove()};
  function watch(next){
   if(!next)return;
-  const notify=()=>{if(next.state==='installed'&&navigator.serviceWorker.controller)update()};
+  const notify=()=>{
+   if(next.state==='installed'&&navigator.serviceWorker.controller)update();
+   if(next.state==='redundant'&&worker?.installing!==next&&!worker?.waiting&&!available)
+    status('Обновление не загрузилось полностью. Сохранённые материалы доступны. Повтори проверку позже.')
+  };
   next.addEventListener('statechange',notify);notify()
  }
  if('serviceWorker' in navigator&&isSecureContext&&http){
