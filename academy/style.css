@@ -386,3 +386,9 @@ button.axBtn.plain{color:var(--hint);background:transparent}
 .axSolutionSteps li{margin-bottom:10px;padding-inline-start:4px;overflow-wrap:anywhere}
 .axSolutionSteps li::marker{color:var(--accent);font-weight:700}
 .axSolutionSteps .katex{font-size:1.06em}
+
+.shortEntry{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0}
+.shortEntry>.field{width:100%}
+.shortEntry small{line-height:1.4;color:var(--hint);font-size:14px}
+.shortEntry .field:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px var(--tint)}
+.shortEntry .numeric button{flex-shrink:0}

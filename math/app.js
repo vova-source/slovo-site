@@ -215,12 +215,24 @@ function choiceButtons(t,answered){
  return `<button class="${kind}" data-do="option:${i}" ${answered?'disabled':''}><span>${i+1}</span><b>${esc(x)}</b>${answered&&(correct||selected)?ic(correct?'check':'x'):''}</button>`
  }).join('')}</div>`
 }
+function shortEntry(t,value,expressions=false){
+ const kind=answerKind(t),number=kind==='number';
+ const format=number?(expressions?'Число, дробь или выражение':'Число или дробь'):{
+  measure:'Показание и погрешность подряд',word:'Ответ словами',set:'Цифры в любом порядке',sequence:'Цифры по порядку'
+ }[kind];
+ const mode=expressions||kind==='word'?'text':number||kind==='measure'?'decimal':'numeric';
+ const example=kind==='measure'?'<small id="measurementHint">Сохрани значащие нули. Например, 5,2 ± 0,1 запиши как 5,20,1.</small>':'';
+ const input='<label class="field"><input id="response" autocomplete="off" enterkeyhint="done" inputmode="'+mode+'" aria-label="Ответ" aria-describedby="responseFormat'+(example?' measurementHint':'')+'" placeholder="Ответ" value="'+esc(value)+'"></label>';
+ const row=number?'<div class="numeric">'+input+btn('symbol:minus','−','outline','','Сменить знак')+btn('symbol:frac','/','outline','','Ввести дробь')+'</div>':input;
+ return '<div class="shortEntry"><small id="responseFormat">'+format+'</small>'+row+example+'</div>'
+}
 function playTask(){
  if(quiz.mode==='formula')return formulaPlay();
  const {pos,mode,marks,inputs,list}=quiz,t=current(),[id,n,title,q,a]=t,answered=pos in marks,choice=mode==='choice',right=marks[pos],stop=pos+1>=list.length||(mode==='survive'&&answered&&!right);
- const numeric=`<div class="numeric"><label class="field"><input id="response" inputmode="decimal" enterkeyhint="done" aria-label="Ответ" placeholder="Число или дробь" autocomplete="off" value="${esc(inputs[pos])}"></label>${btn('symbol:minus','−','outline','','Сменить знак')}${btn('symbol:frac','/','outline','','Ввести дробь')}</div><small id="warn" role="alert" class="bad" hidden></small>${btn('check','Проверить ответ','g-play g-wide','check')}`;
+ const explanation=answered?solutionBody(t):'';
+ const numeric=shortEntry(t,inputs[pos])+`<small id="warn" role="alert" class="bad" hidden></small>${btn('check','Проверить ответ','g-play g-wide','check')}`;
  const feedback=answered?`<div class="g-feedback ${right?'g-yes':'g-no'}" role="status"><div>${ic(right?'check':'x')}<b>${right?'Верно!':'Ошибка'}</b></div><span>${!right?'Твой ответ — '+esc(inputs[pos])+' · ':''}${right?'Ответ':'Верный ответ'} — ${esc(a)}</span></div>
- ${t[5]?`<details class="g-solution"><summary>Решение</summary><div class="math">${math(t[5])}</div>${source(t)}</details>`:source(t)}
+ ${explanation?`<details class="g-solution"><summary>Решение</summary>${explanation}${source(t)}</details>`:source(t)}
  <div class="continue">${btn(stop?'finish':'next',stop?'Посмотреть итог':'Следующая задача','g-play g-wide',stop?'cup':'play')}</div>`:'';
  gamePanel(modes[mode].name,`${gameMeter(mode,pos,marks,list.length)}
  <div class="g-problem"><div class="row"><span class="g-label">№ ${n}</span><span class="g-subject">${esc(title)}</span>${favBtn(id,true)}</div><div class="math">${math(q)}</div></div>
@@ -522,14 +534,16 @@ function record(id,yes,batch=false,meta={}){
  if(!state.days.includes(date()))state.days.push(date());
  if(!batch){save();update()}
 }
-function solution(t,open=false,includeAnswer=true){
+function solutionBody(t){
  const extra=!physics&&mathLab.special[t[0]];
- if(extra){
-  const body=Array.isArray(extra)?'<ol class="axSolutionSteps">'+extra.map(s=>'<li>'+math(s)+'</li>').join('')+'</ol>':'<p>'+extra+'</p>';
-  return '<div class="feedback"><b>Решение</b>'+body+source(t)+'</div>'
- }
- let answer=includeAnswer&&t[4]?' <b>Ответ</b><div class="math">'+math(t[4])+'</div>':'';
- return `<div class="feedback">${answer}${t[5]?`<details ${open||!t[4]?'open':''}><summary>Решение</summary><div class="math">${math(t[5])}</div></details>`:'<p class="muted">У школы есть только ответ к этой задаче.</p>'}${source(t)}</div>`
+ if(extra)return Array.isArray(extra)?'<ol class="axSolutionSteps">'+extra.map(s=>'<li>'+math(s)+'</li>').join('')+'</ol>':'<p>'+extra+'</p>';
+ return t[5]?'<div class="math">'+math(t[5])+'</div>':''
+}
+function solution(t,open=false,includeAnswer=true){
+ const body=solutionBody(t);
+ if(!physics&&mathLab.special[t[0]])return '<div class="feedback"><b>Решение</b>'+body+source(t)+'</div>';
+ const answer=includeAnswer&&t[4]?' <b>Ответ</b><div class="math">'+math(t[4])+'</div>':'';
+ return `<div class="feedback">${answer}${body?`<details ${open||!t[4]?'open':''}><summary>Решение</summary>${body}</details>`:'<p class="muted">У школы есть только ответ к этой задаче.</p>'}${source(t)}</div>`
 }
 function remember(q){
  const old=state.practice;
@@ -552,18 +566,12 @@ function showTask(){
  const {list,pos,marks,mode,inputs,name}=quiz,t=current(),[id,n,title,q,a]=t,exam=mode==='exam',practice=mode==='practice',long=n>firstPart,answered=pos in marks,last=pos+1===list.length;
  const left=list.filter((_,j)=>!(j in marks)).length;
  let nav=exam?`<div class="numbers examNav">${list.map((v,j)=>btn('jump:'+j,ids.get(v)[1],(j==pos?'current':inputs[j]?.trim()?'mark':''))).join('')}</div>`:'';
- let entry=long?`<p class="muted">Решай на бумаге или в поле ниже. ${exam?'Проверка после завершения варианта.':'Сравни решение с образцом и оцени себя.'}</p><textarea id="response" aria-label="Решение" placeholder="Решение или ответ">${esc(inputs[pos])}</textarea>`:`<div class="numeric"><label class="field"><input id="response" inputmode="decimal" enterkeyhint="done" aria-label="Ответ" placeholder="Число или дробь" autocomplete="off" value="${esc(inputs[pos])}"></label>${btn('symbol:minus','−','outline','','Сменить знак') }${btn('symbol:frac','/','outline','','Ввести дробь')}</div>`;
-
- if(practice&&!physics&&!long&&School.mathValue)entry=entry.replace('inputmode="decimal"','inputmode="text"').replace('Число или дробь','Число, дробь или выражение');
+ const entry=long?`<p class="muted">Решай на бумаге или в поле ниже. ${exam?'Проверка после завершения варианта.':'Сравни решение с образцом и оцени себя.'}</p><textarea id="response" aria-label="Решение" placeholder="Решение или ответ">${esc(inputs[pos])}</textarea>`:shortEntry(t,inputs[pos],practice&&!physics&&!!School.mathValue);
  if(practice&&list.length>1){
   nav='<details class="practiceNav"><summary>К заданию · проверено '+completed(quiz)+' из '+list.length+'</summary><div class="numbers">'+list.map((task,j)=>{
    const label=(j+1)+' · № '+ids.get(task)[1]+(j in marks?(marks[j]?' · верно':' · ошибка'):inputs[j]?' · есть ответ':'');
    return btn('jump:'+j,(j+1)+(j in marks?(marks[j]?' ✓':' ×'):inputs[j]?' •':''),j===pos?'current':j in marks?(marks[j]?'doneTask':'wrongTask'):'','',label)
   }).join('')+'</div></details>';
- }
- if(!long&&answerKind(t)!=='number'){
-  const kind=answerKind(t),msg={measure:'Показание и погрешность подряд',word:'Ответ словами',set:'Цифры в любом порядке',sequence:'Цифры по порядку'}[kind];
-  entry='<label class="field"><input id="response" autocomplete="off" enterkeyhint="done" inputmode="'+(kind==='word'?'text':kind==='measure'?'decimal':'numeric')+'" aria-label="Ответ" placeholder="'+msg+'" value="'+esc(inputs[pos])+'"></label>'+(kind==='measure'?'<small>Сохрани значащие нули. Например, 5,2 ± 0,1 запиши как 5,20,1.</small>':'')
  }
  let controls=exam?`<div class="tags answerBtns">${pos?btn('jump:'+(pos-1),'Назад'):''}${!last?btn('jump:'+(pos+1),'Дальше','primary'):''}${btn('confirm','Завершить вариант',last?'primary':'outline')}</div>`:`<div class="tags answerBtns">${btn(long?'reveal':'check',long?'Сверить решение':'Проверить','primary')}${practice&&left>1?btn('skip','Пропустить','outline'):''}${practice?btn('giveup','Не знаю','ghost'):''}</div>`;
  const final=practice?left===0:last;
