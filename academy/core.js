@@ -25,6 +25,32 @@ window.School=(()=>{
    tx.oncomplete=()=>ok(r.result);tx.onabort=()=>fail(tx.error);
   })
  }
+ // Rotate the three manual snapshots in a single transaction. Imports use their own slot.
+ async function saveSnapshot(x){
+  const db=await dbReady;
+  return new Promise((ok,fail)=>{
+   const tx=db.transaction('snapshots','readwrite'),s=tx.objectStore('snapshots');
+   tx.oncomplete=()=>ok();tx.onabort=()=>fail(tx.error);
+   for(const [from,to] of [['previous','older'],['last','previous']]){
+    const req=s.get(from);
+    req.onsuccess=()=>{if(req.result)s.put(req.result,to)}
+   }
+   s.put(x,'last')
+  })
+ }
+ // A failed import must not leave a partial journal or half of a notebook.
+ async function importRows(answers,files){
+  const db=await dbReady;
+  return new Promise((ok,fail)=>{
+   const tx=db.transaction(['answers','files'],'readwrite');
+   tx.oncomplete=()=>ok();tx.onabort=()=>fail(tx.error);
+   try{
+    const a=tx.objectStore('answers'),f=tx.objectStore('files');
+    for(const row of answers)a.put(row,row.uid);
+    for(const row of files)f.put(row,row.id)
+   }catch(err){tx.abort();fail(err)}
+  })
+ }
  const ready=(async()=>{
   if(!await access('snapshots','get','initial'))await access('snapshots','put','initial',{stamp:Date.now(),values:before});
   const [log,files]=await Promise.all(['answers','files'].map(k=>access(k,'getAll')));
@@ -41,7 +67,7 @@ window.School=(()=>{
   return access('files','put',data.id,data).catch(()=>alert('Запись не сохранена. Проверь доступное место.'))
  }
  const saveError=()=>{if(!$('#saveWarning'))document.body.insertAdjacentHTML('beforeend','<div id="saveWarning" role="alert">Браузер не сохранил историю. Скачай копию данных.</div>')};
- const S={keys,names,sub,ru,prefix,safe,$,all,get,doc,put,uid,day,iso,date,snapshot,access,events,docs,cards,file,ready,handlers:{},pending:{},saveError};
+ const S={keys,names,sub,ru,prefix,safe,$,all,get,doc,put,uid,day,iso,date,snapshot,access,saveSnapshot,importRows,events,docs,cards,file,ready,handlers:{},pending:{},saveError};
  const steps=[1,3,7,14,30,60];
  function apply(a){applyTo(a,cards)}
  function applyTo(a,queue){
