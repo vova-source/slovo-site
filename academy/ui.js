@@ -5,6 +5,19 @@
   target:'M21 12a9 9 0 1 1-9-9M17 12a5 5 0 1 1-5-5M12 12l6-6m-1 1V4l3-2v2h2l-2 3z',
   plan:'M3 6l1.5 1.5L8 4m-5 9 1.5 1.5L8 11m-5 9 1.5 1.5L8 18M12 6h9m-9 7h9m-9 7h9',
   filter:'M3 7h3m6 0h9M3 17h9m6 0h3M12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM18 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
+  menu:'M3 5h18M3 12h18M3 19h18',
+  home:'M3 10 12 3l9 7v10q0 1-1 1h-5v-7H9v7H4q-1 0-1-1z',
+  exams:'M12 22a9 9 0 1 0 0-18 9 9 0 1 0 0 18ZM12 9v4l3 2M9 2h6m4 4 2-2',
+  analysis:'M3 3v17q0 1 1 1h17M8 16v-5m6 5V5m6 11V8',
+  errors:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v6m0 3.5v.1',
+  repeat:'M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2',
+  notes:'M6 3h13q1 0 1 1v16q0 1-1 1H6q-1 0-1-1V4q0-1 1-1ZM3 8h4m-4 8h4m3-8h6m-6 4h5',
+  calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM7 3v4m10-4v4M3 10h18M7 14h1m4 0h1m4 0h.1M7 17h1m4 0h1',
+  badges:'M19 9A7 7 0 1 1 5 9a7 7 0 1 1 14 0ZM8 15l-2 7 6-3 6 3-2-7M9 9l2 2 4-4',
+  bank:'m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5',
+  pdf:'M6 8V3h12v5M6 17H4q-2 0-2-2v-5q0-2 2-2h16q2 0 2 2v5q0 2-2 2h-2M6 14h12v7H6zM18 11h.1',
+  sync:'M3 11a9 9 0 0 1 16-5l2 3m0-6v6h-6M21 13a9 9 0 0 1-16 5l-2-3m0 6v-6h6',
+  transfer:'M3 7h17l-4-4m5 14H4l4 4M20 7l-4 4M4 17l4-4',
   down:'m6 9 6 6 6-6'
  };
  const symbol=key=>'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[key]+'"/></svg>';
@@ -97,28 +110,59 @@
   ['Материалы',['bank','Банк заданий'],['videos','Видеоуроки'],['files','Конспекты'],['pdf','Практика PDF'],['tools','Справочник'],['essay','Сочинение']],
   ['Система',['settings','Настройки'],['sync','Синхронизация'],['transfer','Перенос данных']]
  ];
- const icons=['grid','clock','book','cap','pen','file','game','fire','again','clock','save','pen','grid','cap','book','video','file','file','book','pen','sliders','again','save'];
+ const navIcons={all:'grid',courses:'cap',hw:'book',games:ru?'pad':'game',saved:'save',videos:'video',files:'file',tools:'book',essay:'pen',settings:'sliders'};
+ const currentSection=()=>ru?($('#catalog').hidden?'games':page):tab;
+ const topInset=()=>$('header .bar').parentElement.offsetHeight+12;
+ function markSection(){
+  const nav=$('#axNav');if(!nav)return;
+  let key=currentSection();
+  if(key==='all'){
+   // Short filtered lists may reach the footer before the heading can align under the header.
+   const bottom=scrollY+innerHeight>=document.documentElement.scrollHeight-32;
+   if(scrollY<1||(!bottom&&$('main .tools')?.getBoundingClientRect().top>topInset()+45))key='home'
+  }
+  if(key==='wrong')key='errors';
+  if(nav.dataset.section===key)return;
+  nav.dataset.section=key;
+  nav.querySelectorAll('[data-ax^="nav:"]').forEach(el=>{
+   const active=el.dataset.ax==='nav:'+key;
+   el.classList.toggle('here',active);
+   if(active)el.setAttribute('aria-current','location');else el.removeAttribute('aria-current')
+  })
+ }
+ function reachCatalog(home=false){
+  const tools=$('main .tools');if(!tools)return;
+  const top=home?0:scrollY+tools.getBoundingClientRect().top-topInset();
+  window.scrollTo({top:Math.max(0,top),behavior:'instant'});
+  markSection()
+ }
  function menu(){
   const nav=$('#axNav'),prefs=doc('menu');
-  let i=0;
-  nav.innerHTML=groups.map(([g,...links],j)=>'<details '+(prefs[j]??j<2?'open':'')+'><summary>'+e(g)+'</summary>'+links.map(([key,label])=>{
-   const svg=ru?icon(({game:'pad',fire:'again',clock:'again'})[icons[i]]||icons[i]):ic(icons[i]);i++;
+  nav.innerHTML=groups.map(([g,...links],j)=>'<details '+(prefs[j]??j<2?'open':'')+'><summary>'+e(g)+symbol('down')+'</summary><div class="axLinks">'+links.map(([key,label])=>{
+   const svg=paths[key]?symbol(key):ru?icon(navIcons[key]):ic(navIcons[key]);
    return '<button type="button" title="'+label+'" aria-label="'+label+'" data-ax="nav:'+key+'">'+svg+'<span>'+label+'</span></button>'
-  }).join('')+'</details>').join('')+btn('compact',prefs.compact?'Развернуть':'Свернуть меню');
+  }).join('')+'</div></details>').join('')+btn('compact',prefs.compact?'Развернуть':'Свернуть меню');
   all('#axNav details').forEach((el,j)=>el.ontoggle=()=>put('menu',{...doc('menu'),[j]:el.open}));
-  document.documentElement.classList.toggle('axCompact',!!prefs.compact)
+  document.documentElement.classList.toggle('axCompact',!!prefs.compact);
+  delete nav.dataset.section;markSection()
  }
- H.compact=()=>{put('menu',{...doc('menu'),compact:!doc('menu').compact});menu()};
+ H.compact=()=>{
+  put('menu',{...doc('menu'),compact:!doc('menu').compact});menu();
+  $('#axNav>.axBtn').focus({preventScroll:true})
+ };
  H.nav=key=>{
-  if($('#materials')?.matches(':popover-open'))$('#materials').hidePopover();hide();
+  const panel=$('#materials');
+  if(panel.hidePopover&&panel.matches(':popover-open'))panel.hidePopover();
+  if(panel.classList.contains('expanded'))$('.materialToggle').click();
+  hide();
   if(H[key])return run(key);
   if(key==='essay'&&!ru)return A.jump('ru','essay');
   const id={videos:'#links',bank:'[data-bankmenu]',files:'[data-pdfs]',pdf:'[data-library]',essay:'[data-piece]',transfer:'#transfer'}[key];
   if(key==='transfer'&&!ru)return act('transfer');
   if(ru&&id)return $(id).click();
   const dest=({home:'all',bank:'all',files:'pdf'})[key]||key;
-  if(ru)$('[data-page="'+dest+'"]').click();else navigate(dest);
-  if(key==='all'||key==='bank')$('.tools')?.scrollIntoView({block:'center'});
+  if(dest!=='all'||currentSection()!==dest){if(ru)$('[data-page="'+dest+'"]').click();else navigate(dest)}
+  if(dest==='all')reachCatalog(key==='home');
   else window.scrollTo(0,0)
  };
  H.go=(n,mode)=>A.go(+n,mode);
@@ -201,7 +245,7 @@
  function paint(){
   if(!A.loaded)return;
   dashboard();
-  all('#axNav button').forEach(b=>b.classList.toggle('here',b.dataset.ax==='nav:'+(ru?page:tab)));
+  markSection();
   const articles=all('#grid>article[data-topic]');const grid=$('#grid');
   if(!grid)return;
   if(!$('#axFilter'))grid.before(Object.assign(document.createElement('div'),{id:'axFilter',className:'ax'}));
@@ -256,10 +300,38 @@
   box.oncancel=()=>{leaveLesson();back=[];current=''};
   $('#study').insertAdjacentHTML('afterend','<div id="axHome" class="ax"></div>');
 
-  $('.rail nav').insertAdjacentHTML('beforebegin','<div id="axNav" aria-label="Разделы"></div>');
-  const mobile=matchMedia('(max-width:959px)');
-  function place(){if(mobile.matches)$('#materials').append($('#axNav'));else $('.rail nav').before($('#axNav'))}
+  $('.rail nav').insertAdjacentHTML('beforebegin','<div id="axNav" role="navigation" aria-label="Меню разделов"></div>');
+  const mobile=matchMedia('(max-width:959px)'),panel=$('#materials'),toggle=$('.materialToggle'),rail=$('.rail nav');
+  toggle.setAttribute('aria-label','Меню разделов');toggle.setAttribute('aria-controls','materials');
+  toggle.title='Меню разделов';toggle.innerHTML=symbol('menu')+'Меню';
+  panel.querySelector('.railCaption').firstChild.nodeValue='Меню';
+  panel.querySelector('.dismiss').setAttribute('aria-label','Закрыть меню');
+  panel.addEventListener('toggle',ev=>{
+   if(ev.newState==='open'){panel.scrollTop=0;markSection()}
+  });
+  function place(){if(mobile.matches)panel.append($('#axNav'));else rail.before($('#axNav'))}
   place();mobile.addEventListener('change',place);
+  // All subjects share the landing page and catalog. Jump within it without resetting the search.
+  rail.addEventListener('click',ev=>{
+   if(!ev.target.closest('[data-page="all"],[data-do="tab:all"]'))return;
+   if(currentSection()==='all'){
+    ev.preventDefault();ev.stopPropagation();reachCatalog()
+   }else if(ev.isTrusted)requestAnimationFrame(()=>{
+    if(currentSection()==='all'&&scrollY===0)reachCatalog()
+   })
+  },true);
+  $('.brand').addEventListener('click',ev=>{
+   if(ev.button||ev.ctrlKey||ev.metaKey||ev.altKey||ev.shiftKey)return;
+   ev.preventDefault();H.nav('home')
+  });
+  let scheduled=false;
+  function scheduleMark(){
+   if(scheduled)return;
+   scheduled=true;requestAnimationFrame(()=>{scheduled=false;markSection()})
+  }
+  new MutationObserver(scheduleMark).observe(rail,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+  window.addEventListener('scroll',scheduleMark,{passive:true});
+  window.addEventListener('resize',scheduleMark);
   menu();A.loaded=true;paint();A.setup?.();
   const route=JSON.parse(sessionStorage.getItem('ax-route')||'null');
   if(route?.s===sub){sessionStorage.removeItem('ax-route');run(route.path)}

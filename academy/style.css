@@ -42,18 +42,24 @@ button.axBtn.plain{color:var(--hint);background:transparent}
 #grid .axSkill .lv1:before,#grid .axSkill .lv3:before{background:#ed852a!important}
 #grid .axSkill .lv4:before,#grid .axSkill .lv5:before{background:#16ab83!important}
 #axNav{flex:none}
-#axNav details{background:none;border:0;padding:0}
-#axNav summary{font-size:12px;font-weight:750;color:var(--hint);margin:13px 5px 6px}
+#axNav details{background:none;border:0;padding:0;margin:0}
+#axNav summary{display:flex;align-items:center;justify-content:space-between;min-height:36px;padding:0 10px;font-size:13px;font-weight:750;color:var(--hint);margin:6px 0 2px;list-style:none;border-radius:9px}
+#axNav summary::-webkit-details-marker{display:none}
+#axNav summary svg{width:16px;height:16px;transition:transform .16s ease}
+#axNav details[open] summary svg{transform:rotate(180deg)}
+#axNav summary:hover{background:var(--wash);color:var(--ink)}
+#axNav :is(summary,button):focus-visible,.materialToggle:focus-visible,.materials .dismiss:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#axNav button.here:not(.axBtn){background:var(--tint);color:var(--accent)}
 #axNav button:not(.axBtn){display:flex;align-items:center;justify-content:flex-start;text-align:left;width:100%;gap:10px;color:var(--hint);font-size:14px;font-weight:650;border-radius:10px;padding:9px 10px;background:none;min-height:39px}
 #axNav svg{width:18px;height:18px;flex:none}
-#axNav button.here{background:var(--tint);color:var(--accent)}
 #axNav>.axBtn{margin-top:16px;font-size:12px}
 @media(min-width:960px){
  .rail:has(#axNav)>:is(nav,.railCaption,.materials){display:none}
  .axCompact{--rail:82px!important}
  .axCompact #axNav span,.axCompact .rail .brand :not(svg,path,img),.axCompact #studyWeek{display:none}
  .axCompact #axNav summary,.axCompact .rail .brand{font-size:0}
- .axCompact #axNav summary:after{content:'•••';font-size:12px}
+ .axCompact #axNav summary{justify-content:center;min-height:30px}
+ .axCompact #axNav .axLinks button{justify-content:center;padding-inline:0}
  .axCompact #axNav>.axBtn{font-size:0}
  .axCompact #axNav>.axBtn:after{content:'→';font-size:20px}
  main .hero{min-height:0;padding-block:clamp(19px,2vw,32px)}
@@ -61,7 +67,20 @@ button.axBtn.plain{color:var(--hint);background:transparent}
 @media(max-width:959px){
  .rail>#axNav,#axNav>.axBtn{display:none}
  .rail #materials:has(#axNav)>button{display:none}
- #axNav summary{font-size:15px}
+ .rail #materials:has(#axNav){padding:0 12px max(12px,env(safe-area-inset-bottom));scroll-padding-top:64px;overscroll-behavior:contain;max-height:min(88dvh,780px);scrollbar-width:thin;overflow:auto}
+ .rail #materials:has(#axNav) .railCaption{position:sticky;top:0;margin:0;z-index:2;padding:9px 0 9px 9px;background:var(--paper);border-bottom:1px solid var(--edge)}
+ #axNav summary{font-size:14px;min-height:44px;color:var(--ink);margin:2px 0}
+ #axNav details+details{border-top:1px solid var(--edge);border-radius:0}
+ #axNav .axLinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 4px;padding-bottom:8px}
+ #axNav .axLinks button{padding:7px 9px;gap:8px;min-height:46px;line-height:1.25;font-size:14px;overflow-wrap:anywhere}
+ #axNav .axLinks button svg{width:19px;height:19px}
+ #axNav .axLinks button:not(.here):hover{background:var(--wash)}
+ #axNav .axLinks button:active{background:var(--tint);color:var(--accent)}
+ .materialToggle svg{width:21px;height:21px}
+ @media(max-width:369px){
+  .rail #materials:has(#axNav){padding-inline:7px}
+  #axNav .axLinks button{gap:5px;padding:6px;font-size:13px}
+ }
  #academy{max-height:94dvh}
  #academy .axTop{padding:12px 15px}
  #academy h2{font-size:18px}

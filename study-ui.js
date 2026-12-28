@@ -25,11 +25,19 @@
   // Older mobile browsers can still open the materials panel without native popovers.
   const toggle=document.querySelector('.materialToggle');
   if(!materials.showPopover){
-    toggle.onclick=()=>materials.classList.toggle('expanded');
-    document.addEventListener('keydown',e=>{if(e.key==='Escape')materials.classList.remove('expanded')});
+    const setOpen=open=>{
+      materials.classList.toggle('expanded',open);
+      toggle.setAttribute('aria-expanded',String(open));
+      if(open){materials.scrollTop=0;materials.querySelector('.dismiss').focus({preventScroll:true})}
+      else if(materials.contains(document.activeElement))toggle.focus({preventScroll:true})
+    };
+    toggle.onclick=()=>setOpen(!materials.classList.contains('expanded'));
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&materials.classList.contains('expanded'))setOpen(false)});
     document.addEventListener('click',e=>{
-      if(!e.target.closest('.materialToggle'))materials.classList.remove('expanded');
+      if(!materials.classList.contains('expanded')||toggle.contains(e.target))return;
+      if(!materials.contains(e.target)||e.target.closest('button'))setOpen(false)
     });
+    mobile.addEventListener('change',()=>setOpen(false));
   }
   function updateMenu(){
     if(mobile.matches)materials.setAttribute('popover','auto');
@@ -38,7 +46,7 @@
   updateMenu();
   mobile.addEventListener('change',updateMenu);
   materials.addEventListener('click',e=>{
-    if(e.target.closest('button:not(.dismiss)') && materials.popover)materials.hidePopover();
+    if(e.target.closest('button:not(.dismiss)') && materials.hidePopover && materials.matches(':popover-open'))materials.hidePopover();
   },true);
 
   if(!document.getElementById('toTop')){
