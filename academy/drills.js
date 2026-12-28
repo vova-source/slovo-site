@@ -14,7 +14,7 @@
  };
  A.drillWhy=a=>reasons[a.drill]?.[drills[a.drill]?.findIndex(q=>q[0]===a.prompt)];
  A.drillOptions=a=>drills[a.drill]?.find(q=>q[0]===a.prompt)?.slice(1);
- for(const k of ['dimension','law'])H[k]=()=>H.drill(k);
+ H.law=()=>H.drill('law');
  H.drill=k=>{
   const q=shuffle(drills[k])[0];
   show('Проверка знаний',note(q[0])+wrap(shuffle(q.slice(1)).map(x=>'<button class="axBtn drill">'+x+'</button>').join(''))+'<div id="drillResult"></div>');

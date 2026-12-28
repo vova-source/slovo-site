@@ -270,3 +270,39 @@ button.axBtn.plain{color:var(--hint);background:transparent}
 #academy .axMathPick.correct{background:#ddf6e7;color:#085c37}
 #academy .axMathPick.incorrect{background:#ffede9;color:#912613}
 #academy .axMathPick small{font-size:13px}
+
+#academy .axUnitKey{min-width:38px;padding:7px 9px;font-size:16px}
+#academy #unitReport{overflow-wrap:anywhere}
+
+#academy .axSim{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(210px,1fr);align-items:center;gap:18px}
+#academy .axScene{--labGreen:#007b60;--labRed:#bd432e;background:var(--wash);border-radius:16px;min-width:0}
+#academy .axScene svg{width:100%;height:auto;display:block}
+#academy .axSimSettings{display:grid;gap:11px;min-width:0}
+#academy .axSimParam{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;font-size:14px;font-weight:650}
+#academy .axSimParam output{color:var(--accent);font-variant-numeric:tabular-nums}
+#academy .axSim input[type=range],#academy .axSimTime input[type=range]{min-width:0;width:100%;height:29px;accent-color:var(--accent);cursor:pointer;margin:0}
+#academy .axSimParam input{grid-column:1/-1}
+#academy .axSimTime{display:flex;gap:9px;align-items:center}
+#academy .axSimTime button{flex:none}
+#academy .axSimTime button.solid{min-width:105px}
+#academy .axSim~#axMeasure{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--edge);padding:13px 0;gap:8px}
+#academy .axSim~#axMeasure span{color:var(--hint);font-size:13px}
+#academy .axSim~#axMeasure strong{display:block;letter-spacing:-.5px;font-variant-numeric:tabular-nums;font-size:clamp(16px,3vw,22px)}
+#academy :is(#axSimInfo,#axReadings):empty{display:none}
+#academy .axLabScroll{max-height:275px}
+#academy .axLabScroll thead{position:sticky;top:0;z-index:1}
+#academy .axLabScroll td{font-variant-numeric:tabular-nums}
+@media(max-width:780px){#academy .axSim{grid-template-columns:minmax(0,1fr);gap:12px}#academy .axSimTime{flex-wrap:wrap}#academy .axSimTime input[type=range]{flex:1 1 120px}#academy .axSim~#axMeasure span{font-size:12px}#academy .axSimTime button.solid{min-width:80px}}
+.dark #academy .axScene{--labGreen:#44d1ab;--labRed:#ff886e}
+
+@media(max-width:720px){
+ #academy .axLabScroll{max-height:320px}
+ #academy .axLabScroll :is(table,tbody){display:block;white-space:normal}
+ #academy .axLabScroll thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #academy .axLabScroll tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:10px 0;border-bottom:1px solid var(--edge)}
+ #academy .axLabScroll td{display:block;border:0;font-weight:700;padding:3px 5px}
+ #academy .axLabScroll td[data-col]::before{display:block;content:attr(data-col);font-size:12px;color:var(--hint);font-weight:500}
+ #academy .axLabScroll td:first-child{grid-area:1/1;align-self:center}
+ #academy .axLabScroll td:first-child::before{content:'Замер № '}
+ #academy .axLabScroll td:last-child{grid-area:1/2;text-align:right;padding:0}
+}

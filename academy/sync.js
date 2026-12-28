@@ -73,7 +73,7 @@
     combined[k]=base
    }else if(k.startsWith(prefix)&&/^(units|course)\.(ru|math|physics)\.\d+$/.test(k.slice(prefix.length))&&v&&typeof v==='object'){
     combined[k]=combineLessons(combined[k],v)
-   }else if(['punctuation.ru','lexicon.ru','morph.ru','formula.math','algebra.math'].some(name=>k===prefix+name)){
+   }else if(['punctuation.ru','lexicon.ru','morph.ru','formula.math','algebra.math','si.physics'].some(name=>k===prefix+name)){
     combined[k]=mergeRound(combined[k],v)
    }else if(k===prefix+'plan'&&Array.isArray(v)){
     const slots=new Map(v.map(a=>[a.id,a]));
