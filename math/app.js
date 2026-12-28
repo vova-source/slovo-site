@@ -851,7 +851,7 @@ function act(action){
 document.addEventListener('click',e=>{let el=e.target.closest('[data-do]');if(el&&!el.disabled)act(el.dataset.do)});
 update();
 async function boot(){
- db=taskBank;ids=new Map(db.map(t=>[t[0],t]));byN=titles.map((_,n)=>db.filter(t=>t[1]===n));
+ db=physics?taskBank:mathLab.prepare(taskBank);ids=new Map(db.map(t=>[t[0],t]));byN=titles.map((_,n)=>db.filter(t=>t[1]===n));
  $('#begin').disabled=false;render();
  if(group==='live')requestAnimationFrame(()=>$('#chips')?.scrollIntoView({block:'start'}));
 }
