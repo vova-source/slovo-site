@@ -119,10 +119,14 @@ function bankQuestion(hw,open){
  const text=hw.passage?`<details class="bankPassage" ${open?'open':''}><summary>Исходный текст</summary><div tabindex="0" class="passage">${rich(hw.passage)}</div></details>`:'';
  return text+'<div class="question">'+rich(hw.q)+'</div>';
 }
+function taskPassageIndex(d){return d.hw?.fipi?-1:d.n<4?0:d.n>=23?1:-1}
+function taskPassage(d){
+ return d.hw?.bankId?d.hw.passage:d.b?.passages?.[taskPassageIndex(d)]
+}
 function taskBody(d,passageOpen=false){
  if(d.hw?.bankId)return '<div class="muted">'+sourceNote(d.hw)+'</div>'+bankQuestion(d.hw,passageOpen);
- const ix=d.hw?.fipi?-1:d.n<4?0:d.n>=23?1:-1;
- return (d.hw?.fipi?'<div class="muted">'+originLink(d.hw)+'</div>':'')+(ix<0?'':`<details ${passageOpen?'open':''}><summary>Исходный текст · ${esc(d.b.names[ix])}</summary><div tabindex="0" class="passage">${rich(d.b.passages[ix])}</div></details>`)+`<div class="question">${rich(d.q)}</div>`;
+ const ix=taskPassageIndex(d);
+ return (d.hw?.fipi?'<div class="muted">'+originLink(d.hw)+'</div>':'')+(ix<0?'':`<details ${passageOpen?'open':''}><summary>Исходный текст · ${esc(d.b.names[ix])}</summary><div tabindex="0" class="passage">${rich(taskPassage(d))}</div></details>`)+`<div class="question">${rich(d.q)}</div>`;
 }
 function shortWhy(s){
  const one=s.replace(/\s+/g,' ').trim();

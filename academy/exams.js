@@ -2,24 +2,37 @@
 ((A)=>{
  const {sub,ru,nums,pool,topic,title,item,stats,events,day,doc,put,$,show,hide,btn,handlers:H,pageFn,note,select,field,input,wrap,launch,safe:e}=A;
  const byPriority=()=>nums().map(n=>stats(n)).sort((a,b)=>b.priority-a.priority);
- const meta=new Map();
+ const meta=new Map(),passages=new Map();
+ function identity(body,d){
+  // Repeated wording may refer to a new text or a different graph.
+  const label=body.replace(/<[^>]+>|\s+/g,' ').trim();
+  if(ru){
+   const text=(taskPassage(d)||'').replace(/\s+/g,' ').trim();
+   if(!passages.has(text))passages.set(text,passages.size);
+   return passages.get(text)+'|'+label
+  }
+  const diagrams=Array.from(body.matchAll(/data-fig="([a-f0-9]+)"/g),m=>figures[m[1]]||m[1]);
+  return JSON.stringify([label,diagrams])
+ }
  function describe(id){
   if(meta.has(id))return meta.get(id);
   const t=item(id),d=ru?dataFor(id):null,body=ru?d.q:ids.get(id)[3];
   const tags=ru?(d.hw?.ruleTags??A.ruleTags(t.n,d.why)):[];
   const pieces=(body.match(/\d+[).]|[;?!]|\n\s*\n|[=≤≥√]|\\(?:frac|sqrt|sin|cos|log)|<img/gu)||[]).length;
-  const info={tags:tags.length?tags:[t.rule],signature:body.replace(/<[^>]+>|\s+/g,' ').trim(),effort:Math.log2(2+pieces)+Math.log2(1+t.size/180)};
+  const info={tags:tags.length?tags:[t.rule],signature:identity(body,d),effort:Math.log2(2+pieces)+Math.log2(1+t.size/180)};
   meta.set(id,info);return info
  }
  function selectIds(n,skip,mode,rule,src){
   const history=events.filter(a=>a.s===sub),recent=new Set(history.slice(-40).map(a=>a.id)),latest=new Map(history.map(a=>[a.id,a]));
   const done=new Set(state.done),seen=new Set(skip?[describe(skip).signature]:[]);
+  if(mode==='new')for(const id of pool(n)){
+   if(done.has(id)||latest.has(id))seen.add(describe(id).signature)
+  }
   let list=shuffle(A.sourcePool(n,src)).filter(id=>{
    if(id===skip)return false;
    const m=describe(id);
    if(mode==='rule'&&rule&&!m.tags.includes(rule))return false;
    if(mode==='bad'&&!A.cards.get(sub+':'+id)?.bad)return false;
-   if(mode==='new'&&(done.has(id)||latest.has(id)))return false;
    if(seen.has(m.signature))return false;
    seen.add(m.signature);return true
   });
