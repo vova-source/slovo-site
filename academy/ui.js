@@ -32,19 +32,52 @@
  const statuses=['Не изучено','Слабая тема','Изучается','Требует повторения','Освоено','Уверенное владение'];
  const mastery=({count,solid,now,independent,first,unique})=>!count?0:solid/count<.55?1:now?3:independent>=10&&solid/count>=.9&&first/unique>=.8?5:independent>=5&&solid/count>=.8?4:2;
  A.mastery=mastery;
- const stats=(n,s=sub,from=0,to=Infinity)=>{
-  const log=events.filter(a=>a.s===s&&(!n||a.n===n)&&a.day>=from&&a.day<=to);
-  const by=new Map();for(const a of log)if(!by.has(a.id))by.set(a.id,a);
-  const count=log.length,ok=log.filter(a=>a.ok).length,unique=by.size,first=[...by.values()].filter(a=>a.ok&&!a.help&&!a.guess).length;
-  const solid=log.filter(a=>a.ok&&!a.help&&!a.guess&&a.conf!=='doubt').length;
-  const due=[...cards.values()].filter(c=>c.s===s&&(!n||c.n===n)&&!c.mastered);
-  const now=due.filter(c=>c.due<=day()).length;
-  const last=log.at(-1)?.day||0,seconds=sum(log,a=>a.seconds),accuracy=count?ok/count:0;
-  const independent=[...by.values()].filter(a=>a.unit==null).length;
+ function summarize(n,log,due,today){
+  const seen=new Set();
+  let ok=0,solid=0,first=0,independent=0,seconds=0;
+  for(const a of log){
+   const unassisted=a.ok&&!a.help&&!a.guess;
+   if(a.ok)ok++;
+   if(unassisted&&a.conf!=='doubt')solid++;
+   seconds+=a.seconds||0;
+   if(seen.has(a.id))continue;
+   seen.add(a.id);
+   if(unassisted)first++;
+   if(a.unit==null)independent++
+  }
+  const count=log.length,unique=seen.size,now=due.filter(c=>c.due<=today).length;
+  const last=log.at(-1)?.day||0,accuracy=count?ok/count:0;
   const level=mastery({count,solid,now,independent,first,unique});
-  const priority=Math.round(40*(1-(count?solid/count:.5))+Math.min(30,now*10)+Math.min(20,(day()-last)*2)+Math.min(10,(count-ok)*2));
+  const priority=Math.round(40*(1-(count?solid/count:.5))+Math.min(30,now*10)+Math.min(20,(today-last)*2)+Math.min(10,(count-ok)*2));
   return {n,count,ok,errors:count-ok,unique,first,solid,due,now,last,seconds,accuracy,level,priority,log}
- };
+ }
+ const stats=(n,s=sub,from=0,to=Infinity)=>summarize(n,
+  events.filter(a=>a.s===s&&(!n||a.n===n)&&a.day>=from&&a.day<=to),
+  [...cards.values()].filter(c=>c.s===s&&(!n||c.n===n)&&!c.mastered),day());
+ // Share one pass between the header and all visible topics, only for this render.
+ function catalogStats(){
+  const today=day(),groups=new Map(),recent={seconds:0,ok:0,errors:0,count:0};
+  function group(n){
+   let bucket=groups.get(n);
+   if(!bucket){bucket={log:[],due:[]};groups.set(n,bucket)}
+   return bucket
+  }
+  for(const a of events){
+   if(a.s!==sub||!(a.day>=0))continue;
+   group(a.n).log.push(a);
+   if(a.day>=today-6){
+    recent.seconds+=a.seconds||0;
+    recent.count++;
+    if(a.ok)recent.ok++;else recent.errors++
+   }
+  }
+  for(const c of cards.values())if(c.s===sub&&!c.mastered)group(c.n).due.push(c);
+  function topic(n){
+   const bucket=group(n);
+   return bucket.summary??=summarize(n,bucket.log,bucket.due,today)
+  }
+  return {topic,recent}
+ }
  let box,back=[],current='',returning=false,trigger;
  // Store only the position and destination, never form contents or student answers.
  function position(){
@@ -174,13 +207,14 @@
   sessionStorage.setItem('ax-route',JSON.stringify({s,path}));location.href=url
  };
  H.material=(n)=>{hide();if(ru)openTask(+n,'video');else act('sheet:'+n)};
- function dashboard(){
+ function dashboard(snapshot){
   const home=$('#axHome');if(!home)return;
   home.hidden=(ru?page:tab)!=='all'||$('#study').hidden;
   if(home.hidden)return;
   const p=doc('prefs'),target=p[sub]?.target,exam=p[sub]?.exam;
-  const rows=nums().map(n=>stats(n)),weak=rows.filter(x=>x.count&&x.level<4).sort((a,b)=>b.priority-a.priority)[0];
-  const recent=stats(0,sub,day()-6),due=rows.filter(x=>x.now),past=A.mocks?.()||[];
+  const {topic,recent}=snapshot||catalogStats();
+  const rows=nums().map(topic),weak=rows.filter(x=>x.count&&x.level<4).sort((a,b)=>b.priority-a.priority)[0];
+  const due=rows.filter(x=>x.now),past=A.mocks?.()||[];
   const days=exam?Date.parse(exam)/86400000-day():null;
   const made=rows.filter(x=>x.level>=4).length,plan=A.planToday?.()||[];
   const last=past.at(-1),prev=past.at(-2);
@@ -244,13 +278,14 @@
  };
  function paint(){
   if(!A.loaded)return;
-  dashboard();
+  const articles=all('#grid>article[data-topic]'),grid=$('#grid');
+  const snapshot=articles.length?catalogStats():null;
+  dashboard(snapshot);
   markSection();
-  const articles=all('#grid>article[data-topic]');const grid=$('#grid');
   if(!grid)return;
   if(!$('#axFilter'))grid.before(Object.assign(document.createElement('div'),{id:'axFilter',className:'ax'}));
   const sorted=articles.map(el=>{
-   const n=+el.dataset.topic,r=stats(n),l=r.level,acc=perc(r.ok,r.count);
+   const n=+el.dataset.topic,r=snapshot.topic(n),l=r.level,acc=perc(r.ok,r.count);
    const matches=activeFilter()?matching(n):null;
    const valid=(!f.level||l===+f.level)&&(!f.focus||({due:r.now,bad:r.errors,fresh:!r.count,weak:r.count&&r.accuracy<.7,old:r.last&&day()-r.last>=7})[f.focus])&&(!f.hard||f.hard==='Любая'||r.count&&f.hard===(r.accuracy<.55?'Высокая':r.accuracy<.8?'Средняя':'Низкая'))&&(!matches||matches.length>0);
    el.hidden=!valid;
