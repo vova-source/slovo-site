@@ -142,6 +142,8 @@ button.axBtn.plain{color:var(--hint);background:transparent}
 .axLessonLine small{display:block;color:var(--hint);font-weight:500;margin-top:3px;font-size:13px}
 .axLessonLine b{font-size:21px;color:var(--hint)}
 .axRule,.axCheck{padding:14px 16px;border-radius:14px;background:var(--wash);line-height:1.6}
+.axGuide{border-inline-start:3px solid var(--accent);padding:3px 0 3px 12px;line-height:1.4}
+.axGuide .axNote{margin:4px 0 0}
 .axBasics .axLessons{margin-top:6px}
 .axBasics .axLessonLine{padding-inline:0;grid-template-columns:38px minmax(0,1fr) 12px;gap:9px;overflow-wrap:anywhere}
 .axBasics .axLessonLine span:first-child{font-size:13px;background:var(--tint);color:var(--accent)}

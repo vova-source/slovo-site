@@ -75,7 +75,8 @@
     const s=data[i],len=u.tasks.length;
     const desc=s?.done?(s.log.every(a=>a.ok)?'Пройдено ✓':'Разобрать ошибки')+' · '+s.log.filter(a=>a.ok).length+' из '+s.log.length:
      s?'Продолжить · '+s.log.length+' из '+s.order.length:len+' '+(len===2?'упражнения':'упражнений')+(len===32?' · 5 блоков · 15–20 мин':'');
-    return line('studyUnit:'+n+':'+i,i+1,u.name,desc,i===next,skills.find(row=>row.i===i)?.label)
+    const skill=skills.find(row=>row.i===i);
+    return line('studyUnit:'+n+':'+i,i+1,u.name,desc,i===next,skill?.suggested?'Повторить · '+skill.label:skill?.label)
    }).join('')+line('lesson:'+n+':'+last,list.length+1,'Итоговая контрольная',exam?.ok?'Пройдено ✓':exam?.done?'Открыть разбор':A.item(A.pool(n)[0])?.manual?'Развёрнутый ответ · самопроверка':'Смешанные задания ЕГЭ без подсказок',next<0&&!exam?.ok)+'</div>'+
    '<details class="axStack"><summary>Практика из банка</summary>'+wrap(bank)+'</details>'
  };

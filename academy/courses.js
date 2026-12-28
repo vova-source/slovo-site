@@ -95,11 +95,50 @@
  }).filter(Boolean);
  const before=n=>[...new Set([...(links[n-1]||[]),...(skills[n-1]||[]).map(row=>row[0])])].filter(k=>k!==n);
  const after=n=>nums().filter(x=>before(x).includes(n));
+ // Two consecutive independent answers end a streak. A hint alone never counts as an error.
+ function recentGaps(log){
+  const last=log.slice(-5);
+  let wrong=0,streak=0;
+  for(const a of last){
+   streak=a.ok&&!a.guess&&!a.help&&a.conf!=='doubt'?streak+1:0;
+   if(!a.ok)wrong++;
+   if(streak>=2)wrong=0
+  }
+  return {wrong,streak,last}
+ }
+ function guide(n,rows){
+  const today=day(),cache=new Map();
+  const history=k=>{
+   if(!cache.has(k))cache.set(k,stats(k,sub,today-29,today).log);
+   return cache.get(k)
+  };
+  const recent=recentGaps(history(n));
+  if(recent.wrong<2)return '';
+  const options=rows.map(row=>{
+   const {k,i,state}=row,log=history(k),topic=recentGaps(log);
+   const attempts=log.filter(a=>a.unit===i),last=attempts.at(-1);
+   const untried=!state?.passed&&!attempts.length&&topic.streak<2;
+   const priority=last&&!last.ok?3:untried&&k!==n&&topic.wrong>=2?2:untried?1:0;
+   return {row,priority,time:last?.t||0}
+  }).sort((a,b)=>b.priority-a.priority||b.time-a.time);
+  const best=options[0];
+  const count=recent.last.length;
+  const reason='№ '+n+' · ошибок в последних ответах за 30 дней — '+recent.last.filter(a=>!a.ok).length+' из '+count+'. ';
+  if(!best?.priority){
+   const other=before(n).filter(k=>!rows.some(r=>r.k===k)&&recentGaps(history(k)).wrong>=2);
+   return other.length?note(reason+'Есть ошибки и в базовых темах.')+topics(other):''
+  }
+  const {row,priority}=best;
+  row.suggested=true;
+  const target='«'+row.unit+'» · № '+row.k+', урок '+(row.i+1);
+  const why=priority===3?'Последний ответ в этом уроке был неверным.':priority===2?'В базовой теме тоже есть ошибки.':'Этот навык стоит проверить.';
+  return '<aside class="axGuide"><strong>'+e((priority===3?'Повтори ':'Попробуй ')+target)+'</strong>'+note(reason+why)+'</aside>'
+ }
  function foundation(rows,expanded){
   if(!rows.length)return '';
-  return '<details class="axRule axBasics"'+(expanded?' open':'')+'><summary>'+(expanded?'Что нужно уметь':'Что повторить из других тем')+'</summary><div class="axLessons">'+rows.map(({k,i,label,unit,state})=>{
+  return '<details class="axRule axBasics"'+(expanded||rows.some(row=>row.suggested)?' open':'')+'><summary>'+(expanded?'Что нужно уметь':'Что повторить из других тем')+'</summary><div class="axLessons">'+rows.map(({k,i,label,unit,state,suggested})=>{
    const status=state?.passed?' · Пройдено':state?.done?' · Разобрать ошибки':state?' · Продолжить':'';
-   return A.lessonLine('studyUnit:'+k+':'+i,'№'+k,label,'Урок '+(i+1)+' · '+unit+status)
+   return A.lessonLine('studyUnit:'+k+':'+i,'№'+k,label,'Урок '+(i+1)+' · '+unit+status,!!suggested)
   }).join('')+'</div></details>'
  }
  const shortRule=n=>ru?'<p>'+e(lessons[n-1][1])+'</p><p>'+e(lessons[n-1][2])+'</p>':A.theoryOf(n);
@@ -128,9 +167,9 @@
   }).join('')+'</div>'+btn('map','Карта знаний'),true)
  });
  pageFn('course',v=>{
-  const n=+v,p=doc(key(n)),weak=before(n).filter(x=>stats(x).level<2),list=steps(n),base=basics(n);
+  const n=+v,p=doc(key(n)),list=steps(n),base=basics(n),hint=guide(n,base);
   show('№ '+n+' · '+title(n),wrap(btn('map:'+n,'Связи тем')+btn('go:'+n+':theory','Теория')+btn('material:'+n,'Материалы'))+
-   foundation(base.filter(row=>row.k!==n),false)+(stats(n).errors>=2&&weak.length?note('Проверь базовые темы')+topics(weak):'')+
+   hint+foundation(base.filter(row=>row.k!==n),false)+
    (A.units?.[n]?A.unitPlan(n,p,list.slice(0,-1).map((l,i)=>btn('lesson:'+n+':'+i,l+(p[i]?.ok?' ✓':''))).join(''),base.filter(row=>row.k===n)):list.map((l,i)=>btn('lesson:'+n+':'+i,(i+1)+'. '+l+(p[i]?.ok?' ✓':p[i]?.done?' · вернуться к правилу':''),i===list.findIndex((x,k)=>!p[k]?.ok)?'solid':'')).join(''))+
    wrap((A.russianTools?.(n)||'')+btn('errors:'+n,'Разбор ошибок')+btn('resetCourse:'+n,'Начать заново')+(ru&&[13,14,15].includes(n)?btn('contrast:'+n,'Сравнить написания'):'')))
  });
