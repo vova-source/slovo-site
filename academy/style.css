@@ -349,3 +349,18 @@ button.axBtn.plain{color:var(--hint);background:transparent}
  #versionReady .axRow{justify-content:center}
  #installArea .axNote{margin-top:8px}
 }
+
+@media screen{
+ #essayOutcome{position:sticky;top:0;padding:12px 14px;border-radius:12px;background:var(--tint);color:var(--accent);z-index:1}
+ #essayOutcome .axNote{color:var(--ink)}
+ #essayCriteria .axEssayLine{border-top:1px solid var(--edge);padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+ #essayCriteria .axRow{justify-content:space-between;gap:4px}
+ #essayCriteria .axRow label{font-weight:700;line-height:1.45;padding:6px 0}
+ #essayCriteria .axRow span{color:var(--accent);font-weight:700;font-variant-numeric:tabular-nums}
+ #essayChanged button{margin-top:8px}
+ #essayNext:empty{display:none}
+}
+
+@media screen and (max-height:575px){
+ #essayOutcome{position:static}
+}

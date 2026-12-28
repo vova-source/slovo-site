@@ -170,16 +170,12 @@
   };
   H.docx=()=>A.word(area.value);
   H.printEssay=()=>{const w=window.open('','_blank');if(w){w.document.title='Сочинение';w.document.body.style.whiteSpace='pre-wrap';w.document.body.textContent=area.value;w.print()}};
-  H.essayTools=()=>{
-   const t=area.value,advice=[];
-   if(wordCount(t)<150)advice.push(essayGoal(wordCount(t))+'. Добавь пояснения к примерам.');
-   if(/([а-яё]{3,})\s+\1(?=[,\s.!])/iu.test(t))advice.push('Возможен повтор слова. Перечитай соседние фразы.');
-   if(!/поэтому|таким образом|оба примера|противопостав|дополня|сопостав/i.test(t))advice.push('Проверь, объяснена ли смысловая связь между примерами.');
-   if((t.match(/«/g)||[]).length!==(t.match(/»/g)||[]).length)advice.push('Проверь парность кавычек.');
-   const criteria=['Позиция автора','Комментарий с двумя примерами, пояснениями и связью','Своё отношение и обоснование','Фактическая точность','Логика','Этика','Орфография','Пунктуация','Грамматика','Речевые нормы'];
-   const key='rubric.'+id;
-   show('Самопроверка № 27',note('План — позиция автора, два примера и их связь, своё мнение с обоснованием, вывод.')+note('Предварительно · '+essayWords(wordCount(t))+'. Автоматические подсказки не заменяют эксперта.')+advice.map(note).join('')+criteria.map((v,i)=>'<label><input class="axCriterion" type="checkbox" '+(A.doc(key)[i]?'checked':'')+'>К'+(i+1)+' · '+v+'</label>').join('')+'<a target="_blank" rel="noopener" href="https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ru_11_2027.zip">Критерии ФИПИ 2027</a>');
-   all('.axCriterion').forEach((b,i)=>b.onchange=()=>A.put(key,{...A.doc(key),[i]:b.checked}))
-  }
+  H.essayTools=()=>A.reviewEssay(id,area);
+  const review='criteria.ru.27.'+id;
+  area.addEventListener('input',()=>{
+   const prev=A.doc(review);
+   if(prev[12]?.v!=='edited'&&Object.values(prev).some(entry=>entry?.v))
+    A.put(review,{...prev,12:{v:'edited',t:Date.now()}})
+  })
  }
 })(School);
