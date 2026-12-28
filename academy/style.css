@@ -497,3 +497,9 @@ main .tools:has(#axFilterToggle:not([hidden])) :is(.select,.filter) svg:first-ch
   #findText::placeholder{font-size:14px}
  }
 }
+
+@media screen{
+ html:not(.dark) #grid .number.g2{color:#126f5a}
+ html:not(.dark) #grid :is(.number,.num).g3{color:#a2490e}
+ html:not(.dark) :is(.rail,.bar,main) :is(button,a,summary,select):focus-visible{outline-color:var(--accent)}
+}
