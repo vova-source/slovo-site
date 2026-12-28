@@ -523,7 +523,11 @@ function record(id,yes,batch=false,meta={}){
  if(!batch){save();update()}
 }
 function solution(t,open=false,includeAnswer=true){
- if(!physics&&mathLab.special[t[0]])return '<div class="feedback"><b>Решение</b><p>'+mathLab.special[t[0]]+'</p>'+source(t)+'</div>';
+ const extra=!physics&&mathLab.special[t[0]];
+ if(extra){
+  const body=Array.isArray(extra)?'<ol class="axSolutionSteps">'+extra.map(s=>'<li>'+math(s)+'</li>').join('')+'</ol>':'<p>'+extra+'</p>';
+  return '<div class="feedback"><b>Решение</b>'+body+source(t)+'</div>'
+ }
  let answer=includeAnswer&&t[4]?' <b>Ответ</b><div class="math">'+math(t[4])+'</div>':'';
  return `<div class="feedback">${answer}${t[5]?`<details ${open||!t[4]?'open':''}><summary>Решение</summary><div class="math">${math(t[5])}</div></details>`:'<p class="muted">У школы есть только ответ к этой задаче.</p>'}${source(t)}</div>`
 }
