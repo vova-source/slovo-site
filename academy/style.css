@@ -343,3 +343,9 @@ button.axBtn.plain{color:var(--hint);background:transparent}
  #axQueue:not(:empty){padding:12px;background:var(--wash);border-radius:12px;display:grid;gap:8px}
  #axQueue .axNote{color:var(--ink)}
 }
+
+@media screen{
+ #versionReady{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:10px;box-sizing:border-box;font-size:15px;line-height:1.35;text-align:center;bottom:calc(78px + env(safe-area-inset-bottom))}
+ #versionReady .axRow{justify-content:center}
+ #installArea .axNote{margin-top:8px}
+}

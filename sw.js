@@ -1,5 +1,5 @@
 'use strict';
-const version='slovo-v873ad02bb1204a',base=self.registration.scope;
+const version='slovo-v30b74ee9e2f653',base=self.registration.scope;
 const url=path=>new URL(path,base).href;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(version);
