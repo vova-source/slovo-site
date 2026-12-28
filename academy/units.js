@@ -66,16 +66,16 @@
   if(s.done)return {path:'course:'+n,label:'Курс № '+n+' · '+title(n),done:true};
   return {path:'studyUnit:'+n+':'+i,label:'№ '+n+' · '+units[n][i].name,details:'Урок '+(i+1)+' · Выполнено '+s.log.length+' из '+s.order.length}
  };
- A.unitPlan=(n,old,bank)=>{
+ const line=A.lessonLine=(action,num,name,desc,active,skill)=>'<button type="button" class="axBtn axLessonLine'+(active?' current':'')+'" data-ax="'+action+'"><span>'+num+'</span><span>'+e(name)+(skill?'<small class="axSkill">'+e(skill)+'</small>':'')+'<small>'+e(desc)+'</small></span><b aria-hidden="true">›</b></button>';
+ A.unitPlan=(n,old,bank,skills=[])=>{
   const list=units[n],data=doc(key(n)),last=finalIndex(n),passed=doneCount(n,data,old);
   const next=list.findIndex((u,i)=>!data[i]?.passed),exam=old[last];
-  const line=(action,num,name,desc,active)=>'<button type="button" class="axBtn axLessonLine'+(active?' current':'')+'" data-ax="'+action+'"><span>'+num+'</span><span>'+e(name)+'<small>'+e(desc)+'</small></span><b aria-hidden="true">›</b></button>';
   return '<div>'+wrap(btn('courses','Все курсы','plain')+(!ru||n!==15?btn('lesson:'+n+':0',old[0]?.done?'Диагностика · пройдена':'Входная диагностика'):'')+note('Пройдено '+passed+' из '+(list.length+1)))+meter(passed,list.length+1)+'</div>'+
    '<div class="axLessons">'+list.map((u,i)=>{
     const s=data[i],len=u.tasks.length;
     const desc=s?.done?(s.log.every(a=>a.ok)?'Пройдено ✓':'Разобрать ошибки')+' · '+s.log.filter(a=>a.ok).length+' из '+s.log.length:
      s?'Продолжить · '+s.log.length+' из '+s.order.length:len+' '+(len===2?'упражнения':'упражнений')+(len===32?' · 5 блоков · 15–20 мин':'');
-    return line('studyUnit:'+n+':'+i,i+1,u.name,desc,i===next)
+    return line('studyUnit:'+n+':'+i,i+1,u.name,desc,i===next,skills.find(row=>row.i===i)?.label)
    }).join('')+line('lesson:'+n+':'+last,list.length+1,'Итоговая контрольная',exam?.ok?'Пройдено ✓':exam?.done?'Открыть разбор':A.item(A.pool(n)[0])?.manual?'Развёрнутый ответ · самопроверка':'Смешанные задания ЕГЭ без подсказок',next<0&&!exam?.ok)+'</div>'+
    '<details class="axStack"><summary>Практика из банка</summary>'+wrap(bank)+'</details>'
  };
