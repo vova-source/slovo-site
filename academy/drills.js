@@ -52,9 +52,4 @@
   all('#academy input').forEach(el=>el.oninput=()=>A.put(key,values()));
   H.saveGiven=()=>{A.file({type:'note',s:sub,name:'Решение · Дано',n:A.task?.n||0,task:A.task?.id,text:values().map((v,i)=>names[i]+' — '+v).join('\n'),tags:'решение',category:'Заметка'});A.run('notes')}
  };
- H.algebra=()=>{
-  const a=int(2,9),b=int(1,12),c=int(1,15);
-  show('Проверка преобразований',note(a+'(x + '+b+') = '+a*(b+c)+'. Раскрой скобки и приведи к виду Ax + B = 0.')+wrap(field('A',input('alA'))+field('B',input('alB'))+field('Корень x',input('alX')))+btn('alCheck','Проверить')+'<p id="alMsg"></p>'+btn('algebra','Другой пример'));
-  H.alCheck=()=>{const m=checkNumber($('#alA').value),n=checkNumber($('#alB').value),x=checkNumber($('#alX').value);$('#alMsg').textContent=!Number.isFinite(m)||!Number.isFinite(n)||m===0||Math.abs(n+c*m)>1e-10?'Проверь распределение множителя и знак при переносе.':x!==c?'Преобразование верно. Раздели −B на A.':'Уравнения равносильны и корень найден верно.'}
- }
 })(School);

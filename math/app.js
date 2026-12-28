@@ -493,9 +493,13 @@ function answerKind(t){
  if(/[а-я]/i.test(t[4]))return 'word';
  return t[7]===2?'set':t[7]===3?'sequence':'number'
 }
-function answerOK(t,value){
+function answerOK(t,value,expressions=false){
  const kind=answerKind(t);
  if(kind==='number'){
+  if(expressions&&!physics&&School.mathValue){
+   const expected=School.mathValue(t[4]);
+   if(!expected.error)return School.mathValue(value).value===expected.value
+  }
   const v=checkNumber(value);
   return Number.isFinite(v)&&v===checkNumber(t[4])
  }
@@ -546,6 +550,7 @@ function showTask(){
  let nav=exam?`<div class="numbers examNav">${list.map((v,j)=>btn('jump:'+j,ids.get(v)[1],(j==pos?'current':inputs[j]?.trim()?'mark':''))).join('')}</div>`:'';
  let entry=long?`<p class="muted">Решай на бумаге или в поле ниже. ${exam?'Проверка после завершения варианта.':'Сравни решение с образцом и оцени себя.'}</p><textarea id="response" aria-label="Решение" placeholder="Решение или ответ">${esc(inputs[pos])}</textarea>`:`<div class="numeric"><label class="field"><input id="response" inputmode="decimal" enterkeyhint="done" aria-label="Ответ" placeholder="Число или дробь" autocomplete="off" value="${esc(inputs[pos])}"></label>${btn('symbol:minus','−','outline','','Сменить знак') }${btn('symbol:frac','/','outline','','Ввести дробь')}</div>`;
 
+ if(practice&&!physics&&!long&&School.mathValue)entry=entry.replace('inputmode="decimal"','inputmode="text"').replace('Число или дробь','Число, дробь или выражение');
  if(practice&&list.length>1){
   nav='<details class="practiceNav"><summary>К заданию · проверено '+completed(quiz)+' из '+list.length+'</summary><div class="numbers">'+list.map((task,j)=>{
    const label=(j+1)+' · № '+ids.get(task)[1]+(j in marks?(marks[j]?' · верно':' · ошибка'):inputs[j]?' · есть ответ':'');
@@ -804,7 +809,10 @@ function act(action){
  case 'resumeGame':playTask();break;
  case 'rounds':gameHistory();break;
  case 'game':{if(physics&&v==='formula')return formulaMenu();const a=pick(db.filter(t=>physics?t[7]===1&&t[1]!==19&&Number.isFinite(checkNumber(t[4]))&&t[3].length<400:[1,2,4,5,6,7,12].includes(t[1])&&t[3].length<260),v==='choice'?10:100);begin(a,{choice:'Точный ответ',survive:'До первой ошибки',speed:'Спринт'}[v],v);break}
- case 'check':{const val=$('#response').value;if(!val.trim())return warn('Введи ответ.');if(answerKind(current())==='number'&&!Number.isFinite(checkNumber(val)))return warn('Введи число, например 0,5 или 1/2.');mark(answerOK(current(),val));break}
+ case 'check':{const val=$('#response').value;if(!val.trim())return warn('Введи ответ.');const expressions=!physics&&quiz.mode==='practice'&&!!School.mathValue;
+ if(expressions){const result=School.mathValue(val);if(result.error)return warn(result.error)}
+ else if(answerKind(current())==='number'&&!Number.isFinite(checkNumber(val)))return warn('Введи число, например 0,5 или 1/2.');
+ mark(answerOK(current(),val,expressions));break}
  case 'option':if(quiz.pos in quiz.marks)break;quiz.inputs[quiz.pos]=quiz.choices[n];mark(quiz.choices[n]===current()[4]);break;
  case 'giveup':mark(false);break;
  case 'reveal':$('#answerZone').innerHTML=solution(current(),true)+'<div class="tags">'+btn('yes','Решено верно','primary')+btn('giveup','Нужно повторить')+'</div>';break;

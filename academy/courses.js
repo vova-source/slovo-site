@@ -36,7 +36,7 @@
   show('№ '+n+' · '+title(n),wrap(btn('map:'+n,'Связи тем')+btn('go:'+n+':theory','Теория')+btn('material:'+n,'Материалы'))+
    (stats(n).errors>=2&&weak.length?note('Проверь базовые темы')+topics(weak):'')+
    (A.units?.[n]?A.unitPlan(n,p,list.slice(0,-1).map((l,i)=>btn('lesson:'+n+':'+i,l+(p[i]?.ok?' ✓':''))).join('')):list.map((l,i)=>btn('lesson:'+n+':'+i,(i+1)+'. '+l+(p[i]?.ok?' ✓':p[i]?.done?' · вернуться к правилу':''),i===list.findIndex((x,k)=>!p[k]?.ok)?'solid':'')).join(''))+
-   wrap(btn('errors:'+n,'Разбор ошибок')+btn('resetCourse:'+n,'Начать заново')+(ru&&[13,14,15].includes(n)?btn('contrast:'+n,'Сравнить написания'):'')))
+   wrap((A.russianTools?.(n)||'')+btn('errors:'+n,'Разбор ошибок')+btn('resetCourse:'+n,'Начать заново')+(ru&&[13,14,15].includes(n)?btn('contrast:'+n,'Сравнить написания'):'')))
  });
  H.resetCourse=n=>{if(confirm('Сбросить прохождение этого курса? История ответов сохранится.')){put(key(n),{});A.clearUnits?.(n);A.rerun()}};
  pageFn('contrast',(v='15')=>{

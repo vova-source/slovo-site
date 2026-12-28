@@ -237,3 +237,36 @@ button.axBtn.plain{color:var(--hint);background:transparent}
 #academy .axPairChoice:has(:checked){border-color:var(--accent);color:var(--accent);background:var(--tint)}
 #academy .axPairChoice input[type=radio]{width:17px;height:17px;min-height:0;padding:0;margin:0;accent-color:var(--accent)}
 #academy .axPair strong{display:block;margin-top:12px}
+
+.axRoundLink{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;background:var(--wash);border-radius:13px;flex-wrap:wrap}
+#academy .axPunctText{font:500 17px/2 Manrope,system-ui,sans-serif;white-space:pre-line;overflow-wrap:anywhere}
+#academy .axPunctPlace{display:inline-flex;justify-content:center;align-items:center;vertical-align:middle;font:700 15px/1.5 Manrope,system-ui,sans-serif;color:var(--accent);background:var(--tint);border:1px solid transparent;border-radius:11px;min-width:41px;min-height:42px;padding:5px;gap:10px;margin:2px 0}
+#academy .rows .axPunctPlace{display:flex;width:100%;text-align:left;justify-content:start;background:var(--wash);margin:8px 0;color:var(--ink);align-items:baseline;font-size:16px;padding:12px 14px}
+#academy .rows .axPunctPlace span+span{font-weight:500}
+#academy .axPunctPlace[aria-pressed=true]{background:#305ef1;color:white}
+#academy .axPunctPlace:disabled{opacity:1}
+#academy .axPunctPlace.right{background:#dbf6e5;color:#03552e}
+#academy .axPunctPlace.fix{background:#ffe6df;color:#912613}
+#academy .axPunctPlace b{margin-left:3px}
+#academy .axPunctPlace:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+#academy .axLexWords{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}
+#academy .axLexWords span{background:var(--wash);padding:6px 10px;border-radius:9px}
+#academy .axLexWords strong,#academy .axLexQuestion strong{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+#academy .axLexQuestion{font-weight:700;font-size:clamp(19px,4vw,28px);line-height:1.5;margin:14px 0 4px}
+#academy .axLexChoice{flex:1;min-height:52px;font-size:19px}
+
+#academy .axMorphLine{font-size:19px;line-height:1.7}
+#academy .axMorphLine mark{background:var(--tint);color:var(--accent);border-radius:6px;padding:2px 4px;font-weight:750}
+#academy .axMorphBtn{text-align:left;min-height:47px;padding:12px 15px}
+#academy .axMorphResult{margin:0}
+#academy .axMorphResult dt{color:var(--hint);font-size:14px;padding-top:10px}
+#academy .axMorphResult dd{margin:3px 0 0;padding:0 0 10px;border-bottom:1px solid var(--edge);font-weight:700}
+
+#academy .axEq{display:block;max-width:100%;padding:4px 0;overflow:auto;white-space:nowrap;font-size:18px;line-height:1.6}
+#academy .axMathPick{min-width:0;min-height:60px;display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
+#academy .axMathPick .axEq{width:100%;font-size:21px}
+#academy .axMathPick:disabled{opacity:1;cursor:default}
+#academy .axMathPick.correct{background:#ddf6e7;color:#085c37}
+#academy .axMathPick.incorrect{background:#ffede9;color:#912613}
+#academy .axMathPick small{font-size:13px}

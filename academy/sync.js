@@ -43,6 +43,18 @@
   }
   return out
  }
+ // A question order and its answers travel as one unit. A stale copy must
+ // never rewind a session that has already been continued on this device.
+ function mergeRound(local,remote){
+  if(!Array.isArray(remote?.log))return local;
+  if(!Array.isArray(local?.log))return remote;
+  if(local.roundId&&local.roundId===remote.roundId){
+   const step=s=>2*s.log.length+Number(!s.checked);
+   if(step(local)!==step(remote))return step(local)>step(remote)?local:remote;
+   if(local.revision!==remote.revision)return (local.revision||0)>(remote.revision||0)?local:remote
+  }else if(!local.done)return local;
+  return (remote.changed||0)>(local.changed||0)?remote:local
+ }
  async function merge(x){
   inspect(x);
   const local=await backup(),incoming=new Map(x.events.map(a=>[a.uid,a])),files=new Map(x.files.map(f=>[f.id,f]));
@@ -61,6 +73,8 @@
     combined[k]=base
    }else if(k.startsWith(prefix)&&/^(units|course)\.(ru|math|physics)\.\d+$/.test(k.slice(prefix.length))&&v&&typeof v==='object'){
     combined[k]=combineLessons(combined[k],v)
+   }else if(['punctuation.ru','lexicon.ru','morph.ru','formula.math','algebra.math'].some(name=>k===prefix+name)){
+    combined[k]=mergeRound(combined[k],v)
    }else if(k===prefix+'plan'&&Array.isArray(v)){
     const slots=new Map(v.map(a=>[a.id,a]));
     for(const a of combined[k]||[]){

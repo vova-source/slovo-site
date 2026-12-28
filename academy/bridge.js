@@ -36,7 +36,7 @@
   return {id,n:t[1],q:()=>'<div class="math">'+math(t[3])+'</div>',key:t[4],why:()=>solution(t,true),rule:t[2],manual:t[1]>firstPart,source:'Банк',size:t[3].length}
  }
  const theoryOf=n=>ru?theory(n):'<div class="math">'+math(guides[n])+'</div>';
- const check=(id,raw)=>ru?matches(topic(id),raw,dataFor(id).key):answerOK(ids.get(id),raw);
+ const check=(id,raw)=>ru?matches(topic(id),raw,dataFor(id).key):answerOK(ids.get(id),raw,true);
  function launch(list,label='Повторение'){
   if(!list.length)return;
   A.hide();if(ru){if(topic(list[0])===27)openTask(27,'practice',versionOf(list[0]));else focusStart('personal',list,label)}

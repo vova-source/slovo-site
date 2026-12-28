@@ -78,6 +78,12 @@ window.School=(()=>{
   if(S.onRecord)S.onRecord(a);
   return a
  }
- Object.assign(S,{apply,applyTo,add,record});
+ function saveRound(k,s){
+  s.roundId??=uid();
+  s.changed=Date.now();
+  s.revision=(s.revision||0)+1;
+  return put(k,s)
+ }
+ Object.assign(S,{apply,applyTo,add,record,saveRound});
  return S
 })();

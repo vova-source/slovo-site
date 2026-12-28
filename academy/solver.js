@@ -36,7 +36,7 @@
   r.classList.add('axSolving');mode();touched=Date.now();
   const bar=document.createElement('div');bar.id='axWork';
   bar.innerHTML='<div class="axRow">'+btn('mode','Вид','plain')+btn('scratch','Черновик','plain')+btn('notes:'+t.n+':'+id,'Заметка','plain')+btn('tutor:'+id,'Репетитор','plain')+'<small id="axTime"></small></div>'+
-   '<details id="axExtras"><summary>Инструменты</summary>'+wrap(btn('mark','Выделить текст')+btn('clearMarker','Снять выделения')+btn('reportIssue','Сообщить об ошибке')+btn('similar:'+t.n+':'+id,'Решить похожее')+btn('go:'+t.n+':theory','Теория'))+'</details>';
+   '<details id="axExtras"><summary>Инструменты</summary>'+wrap(btn('mark','Выделить текст')+btn('clearMarker','Снять выделения')+(sub==='math'?btn('algebra','Проверить преобразование'):'')+btn('reportIssue','Сообщить об ошибке')+btn('similar:'+t.n+':'+id,'Решить похожее')+btn('go:'+t.n+':theory','Теория'))+'</details>';
   area.prepend(bar);marker(area,id);
   if(primary&&ru){
    const src=area.querySelector('.variants');
@@ -191,7 +191,7 @@
  setInterval(()=>{
   const active=!document.hidden&&Date.now()-touched<120000;
   if(A.box?.()?.open){
-   if(active&&($('#unitWork')||$('#lessonAnswer')||$('#batchWork')))A.learningSeconds++;
+   if(active&&($('#unitWork')||$('#lessonAnswer')||$('#batchWork')||$('[data-drill-work]')))A.learningSeconds++;
    return
   }
   if(!root().open)return;

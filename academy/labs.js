@@ -10,20 +10,12 @@
  const path=points=>'<polyline points="'+points.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="var(--accent)" stroke-width="3"/>';
  const graph=(fn,y)=>svg(line([10,140],[510,140],'var(--hint)',1)+line([260,10],[260,270],'var(--hint)',1)+path(Array.from({length:481},(_,i)=>[i+20,140-fn((i-240)/24)*12]))+'<text x="272" y="24" fill="currentColor">'+e(y)+'</text>');
  pageFn('tools',()=>{
-  if(ru)return show('Русский язык',wrap(btn('go:4','Ударения')+btn('go:5','Паронимы')+btn('go:8','Грамматика')+btn('go:9','Корни')+btn('go:10','Приставки')+btn('go:16','Пунктуация')+btn('course:15','Н и НН')+btn('contrast','Сравнить правила')+btn('nav:games','Словарные игры')+btn('morph','Морфологический разбор')+btn('flash','Карточки исключений')+btn('notes','Мой словарь')+btn('go:27','Сочинение')));
+  if(ru)return show('Русский язык',wrap(btn('go:4','Ударения')+btn('go:5','Паронимы')+btn('go:8','Грамматика')+btn('go:9','Корни')+btn('go:10','Приставки')+btn('punct','Пунктуация')+btn('course:15','Н и НН')+btn('contrast','Сравнить правила')+btn('nav:games','Словарные игры')+btn('morph','Морфологический разбор')+btn('flash','Словарь исключений')+btn('notes','Мой словарь')+btn('go:27','Сочинение')));
   show(phys?'Физическая лаборатория':'Математическая мастерская',wrap(btn('formulaList','Справочник формул')+btn('formulaTrain','Тренажёр формул')+btn('latex','Редактор формул')+btn('lab:graph','График функции')+btn('generate','Задача с новыми числами')+
    (phys?btn('lab:fall','Движение')+btn('lab:forces','Силы')+btn('lab:circuit','Электрическая цепь')+btn('unit','Перевод в СИ')+btn('dimension','Размерности')+btn('law','Выбор закона')+btn('given','Дано и решение'):btn('lab:geo','Построить треугольник')+btn('lab:cube','Пространство')+btn('algebra','Проверка преобразования')+btn('partTwo','Вторая часть')+btn('generate:calc','Вычисления')))+btn('rubric','Оформление второй части'))
  });
- pageFn('morph',()=>{
-  const sets=[['В комнате стало светло.','светло','Слово категории состояния','Обозначает состояние среды в безличном предложении.'],['Листья пожелтели.','пожелтели','Глагол','Прошедшее время, множественное число, совершенный вид.'],['Стеклянный сосуд упал.','стеклянный','Прилагательное','Относительное, мужской род, единственное число, именительный падеж.'],['Звенит капель.','капель','Существительное','Нарицательное, неодушевлённое, женский род, 3-е склонение, именительный падеж.']];
-  const x=shuffle(sets)[0];
-  show('Морфологический разбор',note(x[0])+'<b>'+x[1]+'</b>'+wrap(shuffle(sets.map(x=>x[2])).map((v,i)=>'<button class="axBtn kind">'+e(v)+'</button>').join(''))+'<div id="morphOut"></div>'+btn('morph','Дальше'));
-  all('.kind').forEach(b=>b.onclick=()=>$('#morphOut').textContent=(b.textContent===x[2]?'Верно. ':'Правильно — '+x[2]+'. ')+x[3])
- });
- const cards=[['Суффиксы -ан-, -ян- с НН','Стеклянный, оловянный, деревянный'],['Глаголы на -ить первого спряжения','Брить, стелить'],['Исключения из правила ЦИ и ЦЫ в корне','Цыган, цыплёнок, на цыпочках, цыц, цыкнуть и производные'],['Безударная О в корне -раст- / -рос- перед СТ','Росток, ростовщик, Ростов, Ростислав']];
- pageFn('flash',()=>show('Исключения',cards.map(x=>'<details><summary>'+x[0]+'</summary>'+x[1]+'</details>').join('')+btn('notes','Мои карточки')));
  H.formulaList=()=>{if(phys){hide();return formulaBook(0)}show('Справочник',A.nums().map(i=>'<details><summary>№ '+i+' · '+A.title(i)+'</summary>'+A.theoryOf(i)+'</details>').join(''))};
- H.formulaTrain=()=>{if(phys){hide();return formulaMenu()}H.drill('formula')};
+ if(phys)H.formulaTrain=()=>{hide();formulaMenu()};
  pageFn('latex',()=>{
   show('Редактор формул',wrap(['x^2','\\sqrt{x}','\\frac{a}{b}','\\pi','\\sin(x)','\\vec{v}'].map((t,i)=>btn('insert:'+i,t)).join(''))+'<textarea id="texSource" placeholder="LaTeX"></textarea><div class="axScroll" id="texPreview"></div>'+wrap(btn('saveFormula','В заметки')+btn('useFormula','В черновик')));
   const src=$('#texSource');src.oninput=()=>$('#texPreview').innerHTML=A.tex(src.value);

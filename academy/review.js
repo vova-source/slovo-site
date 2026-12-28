@@ -53,6 +53,14 @@
   const t=item(a.id);
   if(t)return {body:t.q(),solution:t.why(),key:t.key||'По образцу',manual:t.manual,check:raw=>A.check(a.id,raw)};
   if(a.unit!=null)return A.unitReview(a);
+  if(sub==='math'&&a.drill==='algebra')return {prompt:a.prompt,key:a.key,why:a.explanation,check:raw=>A.mathStep(a.exercise,raw,a.key)};
+  if(sub==='math'&&a.drill==='math-formula'){
+   const q=A.mathReview?.(a.id);if(q)return q
+  }
+  if(ru&&a.drill==='language'){
+   const q=A.languageQuestion?.(a.id);
+   if(q)return {...q,check:raw=>raw===q.key}
+  }
   if(sub==='physics'&&a.mode==='formula'){
    const c=formulaIndex.get(a.id.slice(8));if(!c)return;
    const equation=v=>math('~\\displaystyle '+c.left+'='+v+'¤');
