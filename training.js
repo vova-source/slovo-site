@@ -141,8 +141,9 @@ function solutionText(d,full=false){
    return '<p class="muted">В банке к этому заданию есть только ключ. Правило можно посмотреть во вкладке «Теория».</p>';
  }
  if(!d.hw?.bankId)return '<p>'+esc(full?d.why:shortWhy(d.why))+'</p>';
- const answer='<div class="question bankWhy">'+rich(d.why)+'</div>';
- if(full||d.why.length<=330)return answer;
+ const why=d.hw.why;
+ const answer='<div class="question bankWhy">'+(why?.chunk?School.lazy(why):rich(why))+'</div>';
+ if(full||why.length<=330)return answer;
  return '<details class="bankSolution"><summary>Показать разбор</summary>'+answer+'</details>';
 }
 function feedbackFor(d,a,full=false){

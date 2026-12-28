@@ -101,7 +101,10 @@
   const reg=await navigator.serviceWorker.ready;
   const port=new MessageChannel();
   const paths=[location.href,...all('script[src],link[rel=stylesheet],img[src]').map(x=>x.href||x.src),...performance.getEntriesByType('resource').map(r=>r.name)];
-  if(!A.ru)for(const n of A.nums())paths.push(new URL('data/solutions/'+n+'.js?v=1',location.href).href);
+  for(const n of A.nums()){
+   const path=A.solutionPath(n);
+   if(path)paths.push(new URL(path,location.href).href)
+  }
   port.port1.onmessage=({data})=>{el.textContent=data.missing?'Не удалось сохранить файлов — '+data.missing+'. Повтори при стабильном соединении.':'Предмет сохранён на этом устройстве.'};
   reg.active.postMessage({save:[...new Set(paths)]},[port.port2])
  };

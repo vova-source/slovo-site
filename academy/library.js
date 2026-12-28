@@ -133,7 +133,7 @@
  H.removeNote=id=>{if(confirm('Удалить заметку?')){file({...docs.get(id),deleted:true});A.rerun()}};
  H.exportNotes=()=>A.download('Слово-заметки.json',JSON.stringify(entries()),'application/json');
  H.saveWhy=async id=>{
-  if(!ru)try{await A.ensure(A.topic(+id))}catch{return alert('Разбор не загрузился. Повтори при подключении к сети.')}
+  if(!ru||dataFor(+id).hw?.why?.chunk)try{await A.ensure(A.topic(+id))}catch{return alert('Разбор не загрузился. Повтори при подключении к сети.')}
   const t=item(+id);file({type:'note',s:sub,n:t.n,task:+id,name:A.title(t.n),category:'Правило',text:text(t.why()),tags:'разбор',color:0});A.run('notes:'+t.n)
  };
  H.editNote=(key,n,id)=>{
