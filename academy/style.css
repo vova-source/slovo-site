@@ -364,3 +364,10 @@ button.axBtn.plain{color:var(--hint);background:transparent}
 @media screen and (max-height:575px){
  #essayOutcome{position:static}
 }
+
+@media screen{
+ #essayHints{border:1px solid var(--edge);border-radius:12px;padding:0 14px}
+ #essayHints summary{font-weight:700;color:var(--accent);padding:12px 0}
+ #essayHints article:last-child{border-bottom:none}
+ #essayHints mark{background:#fff0b3;color:#442c06;border-radius:3px;padding:1px 2px}
+}

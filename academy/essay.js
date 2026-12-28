@@ -16,11 +16,57 @@
   ['Грамматика',literacy,'Проверь связь подлежащего со сказуемым, падежи зависимых слов и построение предложений с оборотами.'],
   ['Речевые нормы',literacy,'Прочитай абзац вслух. Удали лишние повторы и уточни, к кому относится каждое местоимение.']
  ];
- function hints(text){
-  const list=[];
-  if(/(?:^|[^а-яё])([а-яё]{3,})\s+\1(?=[^а-яё]|$)/iu.test(text))list.push('Возможен повтор слова. Перечитай соседние фразы.');
-  if((text.match(/«/g)||[]).length!==(text.match(/»/g)||[]).length)list.push('Проверь парность кавычек.');
-  return list.map(note).join('')
+ function hints(text,area){
+  const findings=[],seen=new Set();
+  function mark(index,span,code,advice){
+   if(seen.has(index)||findings.length>=16)return;
+   seen.add(index);findings.push({index,span,code,advice})
+  }
+  // Keep UTF-16 offsets aligned with the textarea. Quoted passages are not the student's wording.
+  const clean=text.replace(/«[^»]*»|“[^”]*”|„[^“]*“|"[^"\n]*"/g,s=>'#'.repeat(s.length));
+  const checks=[
+   [/(?<!\p{L})([\p{L}]{3,})(?:[ \t\u00a0]+\1)+(?!\p{L})/giu,'К10 · Повтор','Если повтор не нужен для усиления мысли, оставь одно слово.'],
+   [/(?<!\p{L})главн(?:ая|ую|ой)\s+сут(?:ь|и|ью)(?!\p{L})/giu,'К10 · Лишнее слово','Проверь, можно ли убрать определение. Слово «суть» уже передаёт основной смысл.'],
+   [/(?<!\p{L})согласно\s+(?:приказа|закона|указа|плана|договора|решения|распоряжения|правил|условий)(?!\p{L})/giu,'К9 · Падеж','После «согласно» нужно задать вопрос «чему?». Например, «согласно плану» или «согласно условиям».'],
+   [/(?<!\p{L})оплат(?:ить|ил[аио]?|ят|ит|им|ите)\s+за\s+(?:проезд|обучение|покупку|билет|услуги)(?!\p{L})/giu,'К9 · Управление','Проверь связь глагола с дополнением. Можно оплатить проезд или заплатить за проезд.'],
+   [/(?<!\p{L})более\s+(?:лучше|хуже|интереснее|важнее|сильнее|сложнее|красивее)(?!\p{L})/giu,'К9 · Степень сравнения','Выбери одну форму сравнения. Например, «интереснее» или «более интересный».']
+  ];
+  for(const [pattern,code,advice] of checks){
+   let count=0;
+   for(const match of clean.matchAll(pattern)){
+    mark(match.index,match[0],code,advice);
+    if(++count===3)break
+   }
+  }
+  const first=/(?<!\p{L})во[-‑]первых(?!\p{L})/iu.exec(clean);
+  const second=/(?<!\p{L})во[-‑]вторых(?!\p{L})/iu.exec(clean);
+  if(second&&(!first||first.index>second.index))
+   mark(second.index,second[0],'К5 · Порядок доводов','Ранее нет «во-первых». Проверь, ясно ли читателю, где начинается первый довод.');
+  const side=/(?<!\p{L})с одной стороны(?!\p{L})/iu.exec(clean);
+  if(side&&!/(?<!\p{L})с другой(?!\p{L})/iu.test(clean.slice(side.index)))
+   mark(side.index,side[0],'К5 · Сопоставление','Проверь, показал ли ты вторую сторону вопроса. Если сопоставления нет, начни сразу с тезиса.');
+  const quotes=[];
+  for(const m of text.matchAll(/[«»]/g)){
+   if(m[0]==='«')quotes.push(m.index);
+   else if(quotes.length)quotes.pop();
+   else mark(m.index,'»','К8 · Кавычки','Проверь, где начинается цитата. Не нашлась открывающая кавычка.')
+  }
+  for(const i of quotes)mark(i,'«','К8 · Кавычки','Проверь конец цитаты. Не нашлась закрывающая кавычка.');
+  if(!findings.length)return '';
+  findings.sort((a,b)=>a.index-b.index);
+  A.handlers.essayJump=k=>{
+   const found=findings[+k];if(!found||text!==area.value)return;
+   A.hide();area.focus();area.setSelectionRange(found.index,found.index+found.span.length);
+   area.scrollIntoView({block:'center',behavior:'instant'})
+  };
+  return '<details id="essayHints"><summary>Проверить в тексте · '+findings.length+'</summary>'+
+   note('Это возможные недочёты. Проверь их в контексте. Подсказки не уменьшают оценку.')+
+   findings.map(({index,span,code,advice},i)=>{
+    const left=Math.max(0,index-32),right=index+span.length;
+    return '<article class="axItem"><strong>'+e(code)+'</strong><div>'+(left?'…':'')+e(text.slice(left,index))+
+     '<mark>'+e(span.length>72?span.slice(0,72)+'…':span)+'</mark>'+e(text.slice(right,right+32))+(text.length>right+32?'…':'')+'</div>'+
+     note(advice)+wrap(btn('essayJump:'+i,'Выделить в черновике'))+'</article>'
+   }).join('')+'</details>'
  }
  const options=['Есть опора на исходный текст','Только пересказ или переписанный текст','Работа не по данному тексту'];
  const choices=(labels,v)=>A.opt([['','Выбери ответ'],...labels.map((s,i)=>[String(labels.length-i-1),s])],v??'');
@@ -40,7 +86,7 @@
    note('Предварительная оценка по твоим ответам. Галочки помогают отмечать проверенные пункты. Итоговый балл выставляет эксперт.')+
    '<div id="essayChanged" hidden>'+note('Текст изменился с последней проверки. Сверь прежние отметки с новой версией.')+btn('confirmEssayCriteria','Проверил отметки')+'</div>'+
    '<details><summary>План и твой текст</summary>'+note('Позиция автора, два примера с пояснениями и их связь, своё мнение с аргументом, вывод.')+
-   '<p class="axNoteLine">'+e(text||'Черновик пуст.')+'</p></details>'+hints(text)+
+   '<p class="axNoteLine">'+e(text||'Черновик пуст.')+'</p></details>'+hints(text,area)+
    '<label class="axField">Основа сочинения<select id="essayBasis" data-essay-grade="0">'+choices(options,saved[0]?.v)+'</select></label>'+
    '<label class="axField">Сколько слов исключить из подсчёта'+A.input('essayExcluded',saved[11]?.v||'','number','inputmode="numeric" min="0" step="1" max="'+count+'" placeholder="0"')+'</label>'+
    note('Если дословно перенёс формулировку проблемы или сведения об авторе, укажи их объём. При частичном пересказе учитывай только собственный текст.')+
