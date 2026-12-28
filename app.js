@@ -246,11 +246,27 @@ function video(n){
  <form id="videoForm"><label for="url">Ссылка на RuTube для задания ${n}</label><div class="row"><input id="url" class="field" type="url" required placeholder="https://rutube.ru/video/…" value="${esc(clip(n))}"><button class="primary">Сохранить</button></div><p role="alert" class="error"></p></form>
  <p class="muted">Добавленные ссылки хранятся в этом браузере.</p>${state.clips[n]?'<button class="ghost" data-remove>Убрать мою ссылку</button>':''}</details>`;
 }
-const wordCount=s=>(s.match(/[а-яёa-z]+(?:[-‑][а-яёa-z]+)*/gi)||[]).length;
+// Approximate volume for task 27. The text stored in the draft is never normalized.
+function wordCount(s){
+ const text=String(s??'').normalize('NFC')
+  .replace(/^[ \t]*(?:сочинение|смотрите на обороте)[.!]?[ \t]*$/gimu,' ')
+  .replace(/(?<!\p{L})(?:[А-ЯЁ]\.[ \t\u00a0\u202f]*){1,3}(?=[А-ЯЁ][а-яё])/gu,'')
+  .replace(/([А-ЯЁ][а-яё]+(?:[-‑][А-ЯЁ][а-яё]+)*)[ \t\u00a0\u202f]+(?:[А-ЯЁ]\.[ \t\u00a0\u202f]*){1,3}/gu,'$1 ')
+  .replace(/(?<!\p{L})(?:т\.\s*(?:д|п|е|к)\.|др\.|напр\.|стр\.|рис\.|см\.)/giu,' ')
+  .replace(/([0-9])\s*(?:гг?|вв?)\.(?!\p{L})/giu,'$1 ');
+ return (text.match(/\p{L}+(?:[-‑]\p{L}+)*/gu)||[]).length
+}
+function essayWords(n){
+ const last=n%10;
+ return n+' '+(n%100>=11&&n%100<=14?'слов':last===1?'слово':last>=2&&last<=4?'слова':'слов')
+}
+const essayGoal=n=>n<150?'До минимума ещё '+essayWords(150-n):'Минимум в 150 слов набран';
 const checkList=['Сформулирована позиция автора','Есть два примера из текста и пояснение к каждому','Указана и объяснена связь между примерами','Собственное мнение подкреплено примером','Проверены логика, орфография и пунктуация'];
 function essay(){
+ const total=wordCount(paper().draft);
  return `<form id="essay"><label for="draft"><b>Черновик</b></label><textarea id="draft" placeholder="Начни писать здесь…">${esc(paper().draft)}</textarea>
- <div class="muted">Слов примерно <b id="words">${wordCount(paper().draft)}</b> из 150 · Черновик хранится в браузере</div>
+ <div class="muted">Слов примерно <b id="words">${total}</b> · <span id="essayGoal">${essayGoal(total)}</span></div>
+ <details class="muted"><summary>Как считаются слова</summary>Инициалы вместе с фамилией и слова через дефис считаются за одно слово. Предлоги и союзы учитываются, цифры и знаки препинания пропускаются. Проверь сокращения и дословно переписанные фрагменты вручную. Черновик хранится в браузере.</details>
  <div class="checks note"><h3>Самопроверка</h3>${checkList.map((s,i)=>'<label><input type="checkbox" data-idx="'+i+'" '+(paper().checks.includes(i)?'checked':'')+'>'+s+'</label>').join('')}</div>
  <details><summary>Подсказка к тексту</summary>${rich(dataFor(activeId()).why)}</details><p class="muted">Итоговый балл за сочинение определяет эксперт.</p>
  <div class="row"><button class="primary">Отметить выполненным</button><button type="button" class="outline" data-download>Скачать текст</button></div><p class="error" role="alert"></p></form>`;
@@ -315,7 +331,7 @@ panel.oninput=e=>{
  if(studyInput(e.target))return;
  if(['answer','draft'].includes(e.target.id))state.lastEdited=activeId();
  if(e.target.id==='answer'){delete e.target.form.dataset.checked;state.answers[activeId()]=e.target.value;$('result').innerHTML=''}
- if(e.target.id==='draft'){paper().draft=e.target.value;$('words').textContent=wordCount(paper().draft)}
+ if(e.target.id==='draft'){paper().draft=e.target.value;const total=wordCount(paper().draft);$('words').textContent=total;$('essayGoal').textContent=essayGoal(total)}
  if(e.target.hasAttribute('data-idx'))paper().checks=toggle(paper().checks,+e.target.dataset.idx,e.target.checked);
  if(e.target.id==='draft'||e.target.hasAttribute('data-idx')){
  if(wordCount(paper().draft)<150||paper().checks.length<5){state.done=toggle(state.done,activeId(),false);$('result').innerHTML='';draw();

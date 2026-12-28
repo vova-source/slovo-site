@@ -203,7 +203,7 @@ function mockTask(pos){
  const n=pos+1,d=examData(m,n),val=esc(m.raw[pos]||'');
  modal('Пробник · '+n+' из 27',`<p class="muted">${examTitle(m)}</p><details class="mockNav"><summary>Перейти к заданию · заполнено ${m.raw.filter(x=>x.trim()).length} из 27</summary><div class="numbergrid">${numbers.map(j=>`<button class="${m.raw[j-1].trim()?'entered':''}" aria-pressed="${j===n}" data-jump="${j-1}">${j}</button>`).join('')}</div></details>
  ${taskBody(d,n===1||n===23||n===27)}
- ${n===27?`<textarea id="mockInput" aria-label="Сочинение" placeholder="Текст сочинения">${val}</textarea><div class="muted" id="mockWords">Слов · ${wordCount(m.raw[pos])}</div>`:`<input class="field" id="mockInput" aria-label="Ответ" placeholder="Твой ответ" autocomplete="off" value="${val}">`}
+ ${n===27?`<textarea id="mockInput" aria-label="Сочинение" placeholder="Текст сочинения">${val}</textarea><div class="muted" id="mockWords">${essayWords(wordCount(m.raw[pos]))} · минимум 150</div>`:`<input class="field" id="mockInput" aria-label="Ответ" placeholder="Твой ответ" autocomplete="off" value="${val}">`}
  <div class="row mockButtons">${pos?`<button class="outline" data-jump="${pos-1}">Назад</button>`:''}${n<27?`<button class="primary" data-jump="${pos+1}">Дальше</button>`:''}<button class="${n===27?'primary':'ghost'}" data-finish>Завершить</button></div>`);
 }
 function confirmExam(){
@@ -283,7 +283,7 @@ function studyAction(d,b){
 function studyInput(el){
  if(el.id==='customAnswer')state.customExam.items[state.customExam.pos].raw=el.value; else if(el.id==='mockInput'){
  const m=state.mock;m.raw[m.pos]=el.value;
- if(m.pos===26)$('mockWords').textContent='Слов · '+wordCount(el.value);
+ if(m.pos===26)$('mockWords').textContent=essayWords(wordCount(el.value))+' · минимум 150';
  }
  else if(el.id==='dayAnswer')state.daily.plan[state.daily.pos].raw=el.value;
  else if(el.id==='pieceText')state.parts[el.dataset.k].text=el.value;

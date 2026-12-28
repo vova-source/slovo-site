@@ -162,7 +162,7 @@
   const capture=()=>{if(area.value.trim()&&area.value!==versions()[0]?.text)file({type:'essay',task:id,s:sub,text:area.value})};
   area.addEventListener('change',capture);
   H.version=()=>{capture();H.versions()};
-  H.versions=()=>show('Версии сочинения',versions().map(x=>'<details><summary>'+new Date(x.updated).toLocaleString('ru')+' · '+wordCount(x.text)+' слов</summary><p>'+e(x.text)+'</p>'+btn('restoreEssay:'+x.id,'Восстановить')+'</details>').join('')||note('Нет сохранённых версий.'));
+  H.versions=()=>show('Версии сочинения',versions().map(x=>'<details><summary>'+new Date(x.updated).toLocaleString('ru')+' · '+essayWords(wordCount(x.text))+'</summary><p>'+e(x.text)+'</p>'+btn('restoreEssay:'+x.id,'Восстановить')+'</details>').join('')||note('Нет сохранённых версий.'));
   H.restoreEssay=k=>{capture();area.value=docs.get(k).text;area.dispatchEvent(new Event('input',{bubbles:true}));hide()};
   H.quote=()=>{
    const s=getSelection();if(!s.toString()||!passage.contains(s.anchorNode)||!passage.contains(s.focusNode))return alert('Выдели цитату в исходном тексте.');
@@ -172,13 +172,13 @@
   H.printEssay=()=>{const w=window.open('','_blank');if(w){w.document.title='Сочинение';w.document.body.style.whiteSpace='pre-wrap';w.document.body.textContent=area.value;w.print()}};
   H.essayTools=()=>{
    const t=area.value,advice=[];
-   if(wordCount(t)<150)advice.push('Пока меньше 150 слов. Добавь пояснения к примерам.');
+   if(wordCount(t)<150)advice.push(essayGoal(wordCount(t))+'. Добавь пояснения к примерам.');
    if(/([а-яё]{3,})\s+\1(?=[,\s.!])/iu.test(t))advice.push('Возможен повтор слова. Перечитай соседние фразы.');
    if(!/поэтому|таким образом|оба примера|противопостав|дополня|сопостав/i.test(t))advice.push('Проверь, объяснена ли смысловая связь между примерами.');
    if((t.match(/«/g)||[]).length!==(t.match(/»/g)||[]).length)advice.push('Проверь парность кавычек.');
    const criteria=['Позиция автора','Комментарий с двумя примерами, пояснениями и связью','Своё отношение и обоснование','Фактическая точность','Логика','Этика','Орфография','Пунктуация','Грамматика','Речевые нормы'];
    const key='rubric.'+id;
-   show('Самопроверка № 27',note('План — позиция автора, два примера и их связь, своё мнение с обоснованием, вывод.')+note('Предварительно · '+wordCount(t)+' слов. Автоматические подсказки не заменяют эксперта.')+advice.map(note).join('')+criteria.map((v,i)=>'<label><input class="axCriterion" type="checkbox" '+(A.doc(key)[i]?'checked':'')+'>К'+(i+1)+' · '+v+'</label>').join('')+'<a target="_blank" rel="noopener" href="https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ru_11_2027.zip">Критерии ФИПИ 2027</a>');
+   show('Самопроверка № 27',note('План — позиция автора, два примера и их связь, своё мнение с обоснованием, вывод.')+note('Предварительно · '+essayWords(wordCount(t))+'. Автоматические подсказки не заменяют эксперта.')+advice.map(note).join('')+criteria.map((v,i)=>'<label><input class="axCriterion" type="checkbox" '+(A.doc(key)[i]?'checked':'')+'>К'+(i+1)+' · '+v+'</label>').join('')+'<a target="_blank" rel="noopener" href="https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ru_11_2027.zip">Критерии ФИПИ 2027</a>');
    all('.axCriterion').forEach((b,i)=>b.onchange=()=>A.put(key,{...A.doc(key),[i]:b.checked}))
   }
  }

@@ -80,8 +80,9 @@
  H.test=mode=>{
   if(mode==='full'){hide();return ru?mockMenu():examMenu()}
   if(mode==='custom'){hide();return ru?variantBuilder():build('build')}
-  let list=mode==='weak'?byPriority().filter(x=>x.count&&x.level<4).map(x=>x.n).slice(0,8):mode==='short'?shuffle(nums()).slice(0,6):nums();
-  const picked=list.filter(n=>!ru||n!==27).map(n=>selectIds(n,null,mode)[0]).filter(Boolean).sort((a,b)=>topic(a)-topic(b));
+  const eligible=nums().filter(n=>!ru||n!==27);
+  const list=mode==='weak'?byPriority().filter(x=>eligible.includes(x.n)&&x.count&&x.level<4).map(x=>x.n).slice(0,8):mode==='short'?shuffle(eligible).slice(0,6):eligible;
+  const picked=list.map(n=>selectIds(n,null,mode)[0]).filter(Boolean).sort((a,b)=>topic(a)-topic(b));
   if(!picked.length)return $('#testWarning').textContent='В этой подборке пока нет заданий. Начни с обычной практики.';
   if((ru?state.customExam&&!state.customExam.finished:state.draft)&&!confirm('Заменить незавершённый вариант?'))return;
   hide();
