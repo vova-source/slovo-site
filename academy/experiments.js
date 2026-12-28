@@ -119,10 +119,11 @@
  A.physicsLab=kind=>{
   const spec=models[kind];if(!spec)return;
   const key='experiment.physics.'+kind,s=saved(kind),live=setup(kind,s);
-  let current=live,rows=(Array.isArray(s.rows)?s.rows:[]).slice(-120);
+  let current=live,rows=Array.isArray(s.rows)?s.rows:[],removed=Array.isArray(s.removed)?s.removed:[];
+  let undo;
   let frame=0,last=0;
   const snapshot=r=>({params:r.params,parallel:r.parallel,time:r.time});
-  const persist=()=>put(key,{...snapshot(current),rows,changed:Date.now()});
+  const persist=()=>put(key,{...snapshot(current),rows,removed,changed:Date.now()});
   const controls=spec.motion?'<div class="axSimTime">'+btn('simPlay','Старт','solid')+btn('simReset','Сначала')+
    input('simTime',current.time,'range','aria-label="Время, с" min="0" max="'+current.end+'" step="any"')+'</div>':'';
   const guide=A.labActivities[kind];
@@ -132,7 +133,7 @@
    controls+'<div id="axMeasure"></div><div id="axSimInfo"></div>'+
    '<div class="axRoundLink">'+btn('captureLab','Записать измерение','solid')+'<output id="axLabCount"></output></div>'+
    '<details id="labSteps"><summary>Лабораторная работа · <span id="labNotice"></span></summary><div class="axStack" id="labGuide"></div></details>'+
-   '<div class="axStack" id="axReadings"></div><details><summary>Формулы и условия модели</summary>'+note(spec.formula)+note(spec.assumptions)+'</details>'+
+   '<div id="axUndoRow"></div><div class="axStack" id="axReadings"></div><details><summary>Формулы и условия модели</summary>'+note(spec.formula)+note(spec.assumptions)+'</details>'+
    wrap(btn('experiments','Другие работы')+btn('tools','Инструменты')),true);
   const picture=$('#axPicture'),axis=$('#simTime'),play=$('[data-ax="simPlay"]');
   const measure=$('#axMeasure'),info=$('#axSimInfo');
@@ -141,7 +142,8 @@
   const guideUpdate=()=>A.labGuide(kind,rows,current);
   const rowsHtml=()=>{
    guideUpdate();
-   $('#axLabCount').textContent='Замеров · '+rows.length+' из 120';
+   $('#axLabCount').textContent='Замеров · '+rows.length+(rows.length>=120?' · Для нового замера освободи место':' из 120');
+   $('#axUndoRow').innerHTML=undo?btn('undoReading','Вернуть удалённый замер','plain'):'';
    $('[data-ax="captureLab"]').disabled=rows.length>=120;
    $('#axReadings').innerHTML=rows.length?'<div class="axScroll axLabScroll" tabindex="0"><table><thead><tr><th>№</th>'+header(spec,kind).map(x=>'<th>'+e(x)+'</th>').join('')+'<th>Действие</th></tr></thead><tbody>'+
     table().slice(1).map((row,i)=>'<tr><td>'+(i+1)+'</td>'+row.map((n,j)=>'<td data-col="'+e(header(spec,kind)[j])+'">'+(typeof n==='number'?fmt(n,4):e(n))+'</td>').join('')+'<td>'+btn('removeReading:'+i,'Убрать','plain')+'</td></tr>').reverse().join('')+
@@ -187,7 +189,20 @@
    if(!persist())rows.pop();rowsHtml();
    if($('#labAnswer'))$('#labSteps').open=true
   };
-  H.removeReading=i=>{rows.splice(+i,1);persist();rowsHtml()};
+  H.removeReading=i=>{
+   if(!rows[i])return;
+   undo={i:+i,row:rows.splice(+i,1)[0]};removed.push(undo.row.id);
+   if(!persist()){rows.splice(undo.i,0,undo.row);removed.pop();undo=null}
+   rowsHtml()
+  };
+  H.undoReading=()=>{
+   if(!undo)return;
+   // Restoring creates a new id to prevent an old deletion from removing it.
+   const row={...undo.row,id:A.uid(),at:Date.now()};
+   rows.push(row);
+   if(persist())undo=null;else rows.pop();
+   rowsHtml()
+  };
   H.labSheet=()=>A.exportSheet(table());
   H.labNote=async()=>{
    const lines=table().map(line=>line.join(' | '));

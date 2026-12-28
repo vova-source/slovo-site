@@ -312,3 +312,5 @@ button.axBtn.plain{color:var(--hint);background:transparent}
 #academy #labNotice{font-size:14px;color:var(--hint);font-weight:500}
 #academy #labFeedback:empty{display:none}
 #academy #labFeedback{border:1px solid var(--edge);border-radius:10px;padding:12px}
+
+#academy #axUndoRow:empty{display:none}

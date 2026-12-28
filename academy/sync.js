@@ -55,6 +55,18 @@
   }else if(!local.done)return local;
   return (remote.changed||0)>(local.changed||0)?remote:local
  }
+ // Measurements are independent. A removed measurement stays removed when
+ // an older journal is imported, even if it contains other useful rows.
+ function mergeLab(left={},right={}){
+  const removed=new Set([left,right].flatMap(s=>Array.isArray(s?.removed)?s.removed:[]).filter(id=>typeof id==='string'));
+  const byId=new Map();
+  for(const s of [left,right])for(const r of Array.isArray(s?.rows)?s.rows:[]){
+   if(typeof r?.id==='string'&&Number.isFinite(r.at)&&Array.isArray(r.params)&&!removed.has(r.id)&&!byId.has(r.id))byId.set(r.id,r)
+  }
+  const rows=[...byId.values()].sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id));
+  const next=(left?.changed||0)>(right?.changed||0)?left:right;
+  return {...next,rows,removed:[...removed]}
+ }
  async function merge(x){
   inspect(x);
   const local=await backup(),incoming=new Map(x.events.map(a=>[a.uid,a])),files=new Map(x.files.map(f=>[f.id,f]));
@@ -75,6 +87,11 @@
     combined[k]=combineLessons(combined[k],v)
    }else if(['punctuation.ru','lexicon.ru','morph.ru','formula.math','algebra.math','si.physics'].some(name=>k===prefix+name)){
     combined[k]=mergeRound(combined[k],v)
+   }else if(k.startsWith(prefix+'experiment.physics.')){
+    combined[k]=mergeLab(combined[k],v)
+   }else if(k.startsWith(prefix+'report.physics.')){
+    const old=combined[k];
+    if(!old||(!old.done&&v?.done)||(Boolean(old.done)===Boolean(v?.done)&&(old.changed||0)<(v?.changed||0)))combined[k]=v
    }else if(k===prefix+'plan'&&Array.isArray(v)){
     const slots=new Map(v.map(a=>[a.id,a]));
     for(const a of combined[k]||[]){

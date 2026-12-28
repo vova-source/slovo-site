@@ -85,8 +85,8 @@
   const message=$('#labNotice');
   message.textContent='Подходящих замеров · '+count+' из 3';
   const ids=measurements.map(r=>r.id).join('.');
-  const key='report.physics.'+kind;
-  const draft=doc(key);
+  const base='report.physics.'+kind,key=base+'.'+ids;
+  const draft=doc(key,doc(base));
   const report=draft.ids===ids?draft:{ids,raw:'',choice:'',attempts:0};
   const save=()=>put(key,{...report,changed:Date.now()});
   const header=[cfg.variable,cfg.reading];
