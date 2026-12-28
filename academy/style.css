@@ -306,3 +306,9 @@ button.axBtn.plain{color:var(--hint);background:transparent}
  #academy .axLabScroll td:first-child::before{content:'Замер № '}
  #academy .axLabScroll td:last-child{grid-area:1/2;text-align:right;padding:0}
 }
+
+#academy .axSimGoal{border-left:3px solid var(--accent);padding:2px 12px}
+#academy .axSimGoal .axNote{margin-top:4px}
+#academy #labNotice{font-size:14px;color:var(--hint);font-weight:500}
+#academy #labFeedback:empty{display:none}
+#academy #labFeedback{border:1px solid var(--edge);border-radius:10px;padding:12px}

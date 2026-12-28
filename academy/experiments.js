@@ -113,7 +113,7 @@
   show('Лабораторные работы',note('Выбери модель, меняй параметры и записывай показания. Журнал измерений сохраняется на этом устройстве.')+
    Object.keys(models).map(kind=>{
     const s=saved(kind);
-    return '<div class="axItem">'+wrap(btn('lab:'+kind,title(kind),'solid')+note('Замеров · '+(s.rows?.length||0)))+note(models[kind].formula)+'</div>'
+    return '<div class="axItem">'+wrap(btn('lab:'+kind,title(kind),'solid')+note('Замеров · '+(s.rows?.length||0)))+note(A.labActivities[kind].title)+note(models[kind].formula)+'</div>'
    }).join('')+btn('tools','К инструментам'))
  });
  A.physicsLab=kind=>{
@@ -125,18 +125,22 @@
   const persist=()=>put(key,{...snapshot(current),rows,changed:Date.now()});
   const controls=spec.motion?'<div class="axSimTime">'+btn('simPlay','Старт','solid')+btn('simReset','Сначала')+
    input('simTime',current.time,'range','aria-label="Время, с" min="0" max="'+current.end+'" step="any"')+'</div>':'';
-  show(spec.name,'<div class="axSim"><div class="axScene"><svg id="axPicture" role="img" aria-label="'+e(spec.name)+'" viewBox="0 0 540 270"></svg></div>'+
+  const guide=A.labActivities[kind];
+  show(spec.name,'<div class="axSimGoal"><strong>'+guide.title+'</strong>'+note(guide.steps)+'</div><div class="axSim"><div class="axScene"><svg id="axPicture" role="img" aria-label="'+e(spec.name)+'" viewBox="0 0 540 270"></svg></div>'+
    '<div class="axSimSettings">'+(kind==='circuit'?field('Соединение',A.select('wires',['Последовательно','Параллельно'],current.parallel?'Параллельно':'Последовательно')):'')+
    spec.params.map((p,i)=>renderInput(p,i,current.params[i])).join('')+'</div></div>'+
    controls+'<div id="axMeasure"></div><div id="axSimInfo"></div>'+
    '<div class="axRoundLink">'+btn('captureLab','Записать измерение','solid')+'<output id="axLabCount"></output></div>'+
+   '<details id="labSteps"><summary>Лабораторная работа · <span id="labNotice"></span></summary><div class="axStack" id="labGuide"></div></details>'+
    '<div class="axStack" id="axReadings"></div><details><summary>Формулы и условия модели</summary>'+note(spec.formula)+note(spec.assumptions)+'</details>'+
    wrap(btn('experiments','Другие работы')+btn('tools','Инструменты')),true);
   const picture=$('#axPicture'),axis=$('#simTime'),play=$('[data-ax="simPlay"]');
   const measure=$('#axMeasure'),info=$('#axSimInfo');
   const noteName=spec.name+' · измерения';
   const table=()=>[header(spec,kind),...rows.map(row=>values(kind,setup(kind,row)))];
+  const guideUpdate=()=>A.labGuide(kind,rows,current);
   const rowsHtml=()=>{
+   guideUpdate();
    $('#axLabCount').textContent='Замеров · '+rows.length+' из 120';
    $('[data-ax="captureLab"]').disabled=rows.length>=120;
    $('#axReadings').innerHTML=rows.length?'<div class="axScroll axLabScroll" tabindex="0"><table><thead><tr><th>№</th>'+header(spec,kind).map(x=>'<th>'+e(x)+'</th>').join('')+'<th>Действие</th></tr></thead><tbody>'+
@@ -174,13 +178,14 @@
    const params=spec.params.map((_,i)=>+$('#axVal'+i).value);
    current=setup(kind,{params,parallel:$('#wires')?.selectedIndex===1});
    params.forEach((x,i)=>$('#simValue'+i).textContent=fmt(x));
-   pause();paint();persist()
+   pause();paint();persist();guideUpdate()
   };
   all('#academy .axSimSettings input,#wires').forEach(x=>x.oninput=change);
   H.captureLab=()=>{
    if(rows.length>=120)return;
    pause();rows.push({id:A.uid(),at:Date.now(),...snapshot(current)});
-   if(!persist())rows.pop();rowsHtml()
+   if(!persist())rows.pop();rowsHtml();
+   if($('#labAnswer'))$('#labSteps').open=true
   };
   H.removeReading=i=>{rows.splice(+i,1);persist();rowsHtml()};
   H.labSheet=()=>A.exportSheet(table());

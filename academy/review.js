@@ -61,6 +61,7 @@
    const q=A.languageQuestion?.(a.id);
    if(q)return {...q,check:raw=>raw===q.key}
   }
+  if(sub==='physics'&&['lab-value','lab-conclusion'].includes(a.drill)){const q=A.labReview?.(a);if(q)return q}
   if(sub==='physics'&&a.drill==='si'){const q=A.siQuestion?.(a.id);if(q)return q}
   if(sub==='physics'&&a.mode==='formula'){
    const c=formulaIndex.get(a.id.slice(8));if(!c)return;
