@@ -1,6 +1,13 @@
 'use strict';
 ((A)=>{
  const {$,all,ru,sub,names,doc,put,day,date,events,cards,title,nums,pool,safe:e,handlers:H}=A;
+ const paths={
+  target:'M21 12a9 9 0 1 1-9-9M17 12a5 5 0 1 1-5-5M12 12l6-6m-1 1V4l3-2v2h2l-2 3z',
+  plan:'M3 6l1.5 1.5L8 4m-5 9 1.5 1.5L8 11m-5 9 1.5 1.5L8 18M12 6h9m-9 7h9m-9 7h9',
+  filter:'M3 7h3m6 0h9M3 17h9m6 0h3M12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM18 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
+  down:'m6 9 6 6 6-6'
+ };
+ const symbol=key=>'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[key]+'"/></svg>';
  const btn=(action,label,c='')=>'<button type="button" class="axBtn '+c+'" data-ax="'+e(action)+'">'+e(label)+'</button>';
  const opt=(list,v)=>list.map(it=>{const [id,name]=Array.isArray(it)?it:[it,it];return '<option '+(String(id)===String(v)?'selected ':'')+'value="'+e(id)+'">'+e(name)+'</option>'}).join('');
  const select=(id,list,v)=>'<select id="'+id+'" aria-label="'+e(id)+'">'+opt(list,v)+'</select>';
@@ -148,15 +155,20 @@
   const [main,...other]=actions;
   const weekly=recent.seconds<60?Math.round(recent.seconds)+' с':Math.round(recent.seconds/60)+' мин';
   const keep=home.querySelector('.axMore')?.open,visible=home.querySelector('.axSummary')?.open;
-  home.innerHTML=(p.metrics===false?'':'<details class="axSummary" '+(visible?'open':'')+'><summary>'+e(txt.join(' · '))+'</summary>'+
-   note('За 7 дней · '+weekly+' активной работы · Верно '+recent.ok+' из '+recent.count+' · Ошибок '+recent.errors)+
-   note('Освоено тем — '+made+' · К повторению — '+waiting)+
-   note(last?'Последний пробник — '+last.result+(prev?' · До этого — '+prev.result:''):'Завершённых пробников пока нет')+
-   wrap(btn('settings','Цели и даты')+btn('analysis','Аналитика'))+'</details>')+
-   (p.continue===false?'':'<div class="axNext"><button type="button" class="axPrimary" data-ax="'+e(main.path)+'"><span>'+e(main.label)+'<small>'+e(main.details||'Перейти к урокам')+'</small></span><b>'+(main.path==='courses'?'Открыть':main.path==='resume'||main.path.startsWith('studyUnit:')?'Продолжить':'Начать')+'</b></button>'+
-   '<details class="axMore" '+(keep?'open':'')+'><summary>План и рекомендации'+(waiting?' · К повторению '+waiting:'')+'</summary>'+
-   other.map(x=>'<button type="button" data-ax="'+e(x.path)+'"><strong>'+e(x.label)+'</strong> '+e(x.details||'')+'</button>').join('')+
-   wrap(btn('plan','План на сегодня')+btn('settings','Настроить','plain'))+'</details></div>');
+  const action=main.path==='courses'?'Открыть':main.path==='resume'||main.path.startsWith('studyUnit:')?'Продолжить':'Начать';
+  const panel=(cls,open,kind,label,body)=>'<details class="'+cls+'" '+(open?'open':'')+'><summary>'+symbol(kind)+'<span>'+label+'</span>'+symbol('down')+'</summary><div class="axPane">'+body+'</div></details>';
+  const remaining=plan.filter(x=>!x.done).length;
+  home.innerHTML=(p.continue===false?'':'<button type="button" class="axPrimary" data-ax="'+e(main.path)+'"><span>'+e(main.label)+'<small>'+e(main.details||'Перейти к урокам')+'</small></span><b>'+action+'</b></button>')+
+   (p.metrics===false?'':panel('axSummary',visible,'target',e(txt[0]),
+    (txt.length>1?note(txt.slice(1).join(' · ')):'')+
+    note('За 7 дней · '+weekly+' активной работы · Верно '+recent.ok+' из '+recent.count+' · Ошибок '+recent.errors)+
+    note('Освоено тем — '+made+' · К повторению — '+waiting)+
+    note(last?'Последний пробник — '+last.result+(prev?' · До этого — '+prev.result:''):'Завершённых пробников пока нет')+
+    wrap(btn('settings','Цели и даты')+btn('analysis','Аналитика'))))+
+   (p.continue===false?'':panel('axMore',keep,'plan','План<span class="axWideLabel"> и рекомендации</span>'+(remaining?' · '+remaining:''),
+    (waiting?note('К повторению — '+waiting):'')+
+    other.map(x=>'<button type="button" data-ax="'+e(x.path)+'"><strong>'+e(x.label)+'</strong> '+e(x.details||'')+'</button>').join('')+
+    wrap(btn('plan','План на сегодня')+btn('settings','Настроить','plain'))));
   home.hidden=!home.innerHTML;
  }
  let f=doc('filters.'+sub);
@@ -177,8 +189,10 @@
    note('Сначала идут задания, которые ты ещё не решал.')+wrap(btn('startFiltered','Начать','solid')+btn('filters','Изменить фильтры')));
   H.startFiltered=()=>A.launch(ids.slice(0,+$('#filterAmount').value),'Практика · № '+n)
  };
+  const focusLabels={due:'Пора повторить',bad:'С ошибками',fresh:'Без попыток',weak:'Точность ниже 70%',old:'Не занимался неделю'};
+  const sortLabels={priority:'По приоритету',accuracy:'Слабые темы',errors:'Больше ошибок',last:'Недавние занятия'};
  pageFn('filters',()=>{
-  show('Отбор заданий',field('Статус',select('axLevel',[['','Любой'],...statuses.map((s,i)=>[i,s])],f.level))+field('Показать',select('axFocus',[['','Все'],['due','Пора повторить'],['bad','С ошибками'],['fresh','Без попыток'],['weak','Точность ниже 70%'],['old','Не занимался неделю']],f.focus))+field('Источник',select('axSource',A.sources,f.source))+field('Уровень ЕГЭ по ФИПИ',select('axDifficulty',['Любой',...new Set(nums().map(n=>A.difficulty(n)))],f.difficulty))+field('Сложность по моим ответам',select('axHard',['Любая','Высокая','Средняя','Низкая'],f.hard))+field('Сначала',select('axSort',[['','По номеру'],['priority','По приоритету'],['accuracy','Слабые темы'],['errors','Больше ошибок'],['last','Недавние занятия']],f.sort))+wrap(btn('applyFilters','Применить','solid')+btn('applyFilters:reset','Сбросить')))
+  show('Отбор заданий',field('Статус',select('axLevel',[['','Любой'],...statuses.map((s,i)=>[i,s])],f.level))+field('Показать',select('axFocus',[['','Все'],...Object.entries(focusLabels)],f.focus))+field('Источник',select('axSource',A.sources,f.source))+field('Уровень ЕГЭ по ФИПИ',select('axDifficulty',['Любой',...new Set(nums().map(n=>A.difficulty(n)))],f.difficulty))+field('Сложность по моим ответам',select('axHard',['Любая','Высокая','Средняя','Низкая'],f.hard))+field('Сначала',select('axSort',[['','По номеру'],...Object.entries(sortLabels)],f.sort))+wrap(btn('applyFilters','Применить','solid')+btn('applyFilters:reset','Сбросить')))
  });
  H.applyFilters=reset=>{
   f=reset?{}:Object.fromEntries(['level','focus','source','difficulty','hard','sort'].map(k=>[k,$('#ax'+k[0].toUpperCase()+k.slice(1)).value]));
@@ -191,7 +205,6 @@
   const articles=all('#grid>article[data-topic]');const grid=$('#grid');
   if(!grid)return;
   if(!$('#axFilter'))grid.before(Object.assign(document.createElement('div'),{id:'axFilter',className:'ax'}));
-  $('#axFilter').hidden=!articles.length;
   const sorted=articles.map(el=>{
    const n=+el.dataset.topic,r=stats(n),l=r.level,acc=perc(r.ok,r.count);
    const matches=activeFilter()?matching(n):null;
@@ -207,8 +220,25 @@
   for(const {el} of sorted)el.style.order='';
   if(f.sort)sorted.sort((a,b)=>f.sort==='accuracy'?(a.count?a.accuracy:2)-(b.count?b.accuracy:2):b[f.sort]-a[f.sort]).forEach((r,i)=>r.el.style.order=i);
   const length=articles.filter(el=>!el.hidden).length;
-  $('#axFilter').innerHTML=btn('filters','Фильтры'+(length!==articles.length?' · '+length:''))+(activeFilter()?'<small>'+e([f.source==='Все'?'':f.source,f.difficulty&&f.difficulty!=='Любой'?f.difficulty+' уровень':''].filter(Boolean).join(' · '))+'</small>':'')+
-   (f.sort||activeFilter()||length!==articles.length?btn('applyFilters:reset','Сбросить','plain'):'')+
+  const labels=[f.level&&statuses[f.level],focusLabels[f.focus],f.source!=='Все'&&f.source,
+   f.difficulty&&f.difficulty!=='Любой'&&f.difficulty+' уровень',f.hard&&f.hard!=='Любая'&&'Сложность — '+f.hard.toLowerCase(),sortLabels[f.sort]].filter(Boolean);
+  const anchor=$('main .tools .filter,main .tools .select');
+  let control=$('#axFilterToggle');
+  if(!control&&anchor){
+   control=document.createElement('button');control.type='button';control.id='axFilterToggle';control.dataset.ax='filters';
+   control.innerHTML=symbol('filter')+'<span>Фильтры</span>';control.setAttribute('aria-haspopup','dialog');
+   anchor.after(control)
+  }
+  if(control){
+   control.hidden=!articles.length;
+   control.classList.toggle('active',!!labels.length);
+   control.title='Фильтры'+(labels.length?' · '+labels.join(' · '):'');
+   control.setAttribute('aria-label',control.title)
+  }
+  const summary=$('#axFilter');
+  summary.hidden=!articles.length||(!labels.length&&!!control);
+  summary.innerHTML=(control?'':btn('filters','Фильтры'))+
+   (labels.length?'<small>'+e(labels.join(' · '))+'</small>'+btn('applyFilters:reset','Сбросить','plain'):'')+
    (articles.length&&!length?note('Нет заданий с такими параметрами. Измени фильтры.'):'');
   if(articles.length&&$('#count'))$('#count').textContent=length
  }
