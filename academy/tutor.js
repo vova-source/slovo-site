@@ -22,7 +22,7 @@
   show('Репетитор · № '+t.n,wrap(btn('model',enabled?p.name:'Подключить модель')+btn('hint:1','Подсказка сайта')+btn('similar:'+t.n+':'+id,'Похожее задание')+btn('similar:'+t.n,'Составить тренировку'))+
    (enabled?wrap(commands.map((x,i)=>btn('ask:'+i,x)).join('')):note('Модель отключена. Доступны подсказки из материалов и тренировки без ИИ.'))+
    '<div id="dialogue">'+data.list.map(message).join('')+'</div>'+
-   (enabled?'<textarea id="askText" aria-label="Вопрос" placeholder="Вопрос или решение, формулы в $…$"></textarea><input type="file" accept="image/jpeg,image/png,image/webp" id="attachment">'+wrap(btn('send','Отправить','solid')+btn('eraseChat','Очистить историю'))+'<div role="status" id="aiStatus"></div>'+note('Для изображений нужна модель со зрением. Проверяй ответ по учебному разбору.'):''));
+   (enabled?'<textarea id="askText" aria-label="Вопрос" placeholder="Вопрос или решение, формулы в $…$"></textarea><input type="file" accept="image/jpeg,image/png,image/webp" id="attachment" aria-label="Изображение для репетитора">'+wrap(btn('send','Отправить','solid')+btn('eraseChat','Очистить историю'))+'<div role="status" id="aiStatus"></div>'+note('Для изображений нужна модель со зрением. Проверяй ответ по учебному разбору.'):''));
   A.box().classList.add('tutor');
   H.ask=i=>{$('#askText').value=commands[i];$('#askText').focus()};
   H.eraseChat=()=>{if(confirm('Очистить историю этой задачи?')){data.list=[];A.file(data);A.rerun()}};

@@ -17,7 +17,7 @@
  H.formulaList=()=>{if(phys){hide();return formulaBook(0)}show('Справочник',A.nums().map(i=>'<details><summary>№ '+i+' · '+A.title(i)+'</summary>'+A.theoryOf(i)+'</details>').join(''))};
  if(phys)H.formulaTrain=()=>{hide();formulaMenu()};
  pageFn('latex',()=>{
-  show('Редактор формул',wrap(['x^2','\\sqrt{x}','\\frac{a}{b}','\\pi','\\sin(x)','\\vec{v}'].map((t,i)=>btn('insert:'+i,t)).join(''))+'<textarea id="texSource" placeholder="LaTeX"></textarea><div class="axScroll" id="texPreview"></div>'+wrap(btn('saveFormula','В заметки')+btn('useFormula','В черновик')));
+  show('Редактор формул',wrap(['x^2','\\sqrt{x}','\\frac{a}{b}','\\pi','\\sin(x)','\\vec{v}'].map((t,i)=>btn('insert:'+i,t)).join(''))+'<textarea id="texSource" aria-label="Формула в формате LaTeX" placeholder="LaTeX"></textarea><div class="axScroll" id="texPreview"></div>'+wrap(btn('saveFormula','В заметки')+btn('useFormula','В черновик')));
   const src=$('#texSource');src.oninput=()=>$('#texPreview').innerHTML=A.tex(src.value);
   H.insert=i=>{src.setRangeText($('[data-ax="insert:'+i+'"]').textContent,src.selectionStart,src.selectionEnd,'end');src.focus();src.oninput()};
   H.saveFormula=()=>{if(!src.value.trim())return;A.file({s:sub,name:'Формула',text:'$'+src.value+'$',category:'Формула',tags:'',type:'note',n:A.task?.n||0});A.run('notes')};

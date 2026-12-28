@@ -161,7 +161,7 @@
  }
  H.scratch=()=>{
   const id='draft:'+sub+':'+A.task.id;
-  show('Черновик','<textarea id="axPaper" rows="10" placeholder="Промежуточные вычисления…">'+e(A.docs.get(id)?.text)+'</textarea>'+wrap(btn('exit','К задаче','solid')+btn('tools','Справочник')));
+  show('Черновик','<textarea id="axPaper" aria-label="Промежуточные вычисления" rows="10" placeholder="Промежуточные вычисления…">'+e(A.docs.get(id)?.text)+'</textarea>'+wrap(btn('exit','К задаче','solid')+btn('tools','Справочник')));
   $('#axPaper').oninput=ev=>A.file({id,text:ev.target.value,type:'scratch',s:sub});
  };
  H.reportIssue=()=>{

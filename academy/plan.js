@@ -3,16 +3,17 @@
  const {$,all,sub,ru,names,doc,put,day,date,iso,btn,wrap,field,input,select,note,pageFn,handlers:H,stats,nums,title,show,hide,safe:e,events}=A;
  const subjects=Object.entries(names),prefs=()=>doc('prefs'),entries=()=>doc('plan',[]),labels=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
  const num=(k,v,min,max)=>input(k,v,'number','min="'+min+'" max="'+max+'" required');
- const check=(k,v,text)=>'<label><input type="checkbox" id="'+k+'" '+(v?'checked':'')+'>'+e(text)+'</label>';
+ const weekdays=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
+ const check=(k,v,text,full)=>'<label><input type="checkbox" id="'+k+'" '+(full?'aria-label="'+e(full)+'" ':'')+(v?'checked':'')+'>'+e(text)+'</label>';
  const topicList=s=>A.book[s].map(([t],i)=>[i+1,'№ '+(i+1)+' · '+t]);
  const deadline=s=>Date.parse(prefs()[s]?.exam)/86400000;
  const prefTime=[10,15,30,45,60,90,120];
  pageFn('settings',()=>{
   const p=prefs();
-  show('Настройки подготовки','<form class="axStack" id="axSettings">'+subjects.map(([s,name])=>'<h3>'+name+'</h3>'+wrap(field('Цель из 100',input('goal'+s,p[s]?.target||'','number','min="1" max="100"'))+field('Дата экзамена',input('exam'+s,p[s]?.exam,'date'))+field('Уровень',select('start'+s,['Начальный','Средний','Высокий'],p[s]?.level||'Средний')))+check('prior'+s,p[s]?.priority,'Приоритетный предмет')).join('')+
+  show('Настройки подготовки','<form class="axStack" id="axSettings">'+subjects.map(([s,name])=>'<div class="axStack" role="group" aria-labelledby="subject-'+s+'"><h3 id="subject-'+s+'">'+e(name)+'</h3>'+wrap(field('Цель из 100',input('goal'+s,p[s]?.target||'','number','min="1" max="100"'))+field('Дата экзамена',input('exam'+s,p[s]?.exam,'date'))+field('Уровень',select('start'+s,['Начальный','Средний','Высокий'],p[s]?.level||'Средний')))+check('prior'+s,p[s]?.priority,'Приоритетный предмет')+'</div>').join('')+
   '<h3>Распорядок</h3>'+wrap(prefTime.map(k=>btn('minutes:'+k,k+' мин')).join(''))+
   wrap(field('Минут в день',num('minutes',p.minutes||45,5,720))+field('Одно занятие, мин',num('session',p.session||15,5,240))+field('Дней в неделю',num('week',p.week||5,1,7))+field('Занятий за неделю',num('sessions',p.sessions||7,1,150)))+
-  'Отдых'+wrap(labels.map((l,i)=>check('off'+i,p.off?.includes(i),l)).join(''))+
+  '<div class="axStack" role="group" aria-labelledby="restDays"><span id="restDays">Дни отдыха</span>'+wrap(labels.map((l,i)=>check('off'+i,p.off?.includes(i),l,weekdays[i])).join(''))+'</div>'+
   '<h3>Главная и мотивация</h3>'+check('metrics',p.metrics!==false,'Сводка')+check('continue',p.continue!==false,'Рекомендуем продолжить')+check('badges',p.badges!==false,'Достижения и серия')+
   '<button type="submit" class="axBtn solid">Сохранить и обновить план</button></form>');
   $('#axSettings').onsubmit=ev=>{

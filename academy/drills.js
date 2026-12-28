@@ -35,7 +35,7 @@
    ['Найди корень уравнения '+a+'x + '+b+' = '+(a*c+b),c,'Вычти '+b+' и раздели обе части на '+a+'.',6],
    ['Скалярное произведение векторов ('+a+'; '+b+') и ('+c+'; −1)',a*c-b,'Перемножь соответствующие координаты и сложи.',2]
   ])[0];
-  show(mode==='unit'?'Перевод в СИ':'Тренировочная задача',note(question)+'<form id="axCalc" class="axStack">'+input('axResult','','text','required placeholder="Число или дробь"')+'<button class="axBtn solid">Проверить</button></form><div id="calcWhy"></div>');
+  show(mode==='unit'?'Перевод в СИ':'Тренировочная задача',note(question)+'<form id="axCalc" class="axStack">'+input('axResult','','text','required aria-label="Ответ числом или дробью" placeholder="Число или дробь"')+'<button class="axBtn solid">Проверить</button></form><div id="calcWhy"></div>');
   $('#axCalc').onsubmit=ev=>{
    ev.preventDefault();const raw=$('#axResult').value,ok=Math.abs(checkNumber(raw)-value)<1e-9;
    A.record('gen:'+question,ok,raw,'generator',n,{prompt:question,key:String(value),explanation});

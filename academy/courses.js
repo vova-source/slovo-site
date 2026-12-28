@@ -245,7 +245,7 @@
   const task=special?'<p>'+e(special[1])+'</p>'+wrap(shuffle(special.slice(2,4)).map((v,j)=>btn('chooseNN:'+j,v)).join('')):t.q();
   const objective=['Проверь, что уже умеешь без подсказок.','Воспроизведи ход решения из примера.','Найди признак правила и примени его в каждом случае.','Сверь решение с объяснением.','Реши более объёмные условия и проверь ограничения.','Выбери способ решения самостоятельно.'];
   show('№ '+n+' · '+list[i],note('Шаг '+(lesson.pos+1)+' из '+lesson.set.length+' · '+(special?special[0]:t.rule))+(special?'':note(objective[i]))+note('Цель — '+(special?special[0].toLowerCase():'научиться применять правило по теме «'+title(n)+'»'))+
-   (i===0?'':explain+example)+task+(!special?'<form id="lessonAnswer" class="axStack">'+(manual?'<textarea id="lessonRaw" required></textarea>':input('lessonRaw','','text','required placeholder="Ответ"'))+A.confidence()+'<button class="axBtn solid">'+(manual?'Сравнить с образцом':'Проверить')+'</button></form>':'')+'<div id="axLessonResult" aria-live="polite"></div>');
+   (i===0?'':explain+example)+task+(!special?'<form id="lessonAnswer" class="axStack">'+(manual?'<textarea id="lessonRaw" required aria-label="Твоё решение"></textarea>':input('lessonRaw','','text','required aria-label="Ответ" placeholder="Ответ"'))+A.confidence()+'<button class="axBtn solid">'+(manual?'Сравнить с образцом':'Проверить')+'</button></form>':'')+'<div id="axLessonResult" aria-live="polite"></div>');
   const previousTask=A.task?.course?A.task.previousTask:A.task;A.task={id,n,seconds:0,course:true,previousTask};const start=A.learningSeconds;
   let done=false;
   function complete(ok,raw){

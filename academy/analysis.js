@@ -120,8 +120,13 @@
    wrap(btn('forecast','Пробники и прогноз','solid')+btn('map','Связи тем')+btn('xlsx','В Excel'))+
    '<div class="axScroll" tabindex="0"><table id="axByTopic">'+table.map((line,i)=>i?'<tr>'+line.map((v,j)=>'<td>'+(j===0?btn('topic:'+v,'№ '+v):e(v))+'</td>').join('')+'</tr>':cols(line,true)).join('')+'</table></div>'+
    note('Первая попытка учитывается в день первого записанного ответа на задание. Подсказка или угадывание исключают успех с первой попытки. Уровень, последнее занятие и повтор показаны на конец выбранного периода.'),true);
-  $('#axPeriod').onchange=ev=>{span=+ev.target.value;range(day()-(span===-1?1:0));render()};
-  $('#axMetric').onchange=ev=>{metric=ev.target.value;render()};
+  const refreshFilter=el=>{
+   const focused=document.activeElement===el;
+   render();
+   if(focused)$('#'+el.id).focus({preventScroll:true})
+  };
+  $('#axPeriod').onchange=ev=>{span=+ev.target.value;range(day()-(span===-1?1:0));refreshFilter(ev.target)};
+  $('#axMetric').onchange=ev=>{metric=ev.target.value;refreshFilter(ev.target)};
   const max=metric==='first'?100:dots.reduce((v,x)=>Math.max(v,x.v||0),1);
   const detail=x=>label(x.a,x.b)+' · '+metrics[metric]+' — '+(x.v??'нет данных')+' · '+x.info;
   $('.axChart').innerHTML=dots.map((x,j)=>'<button data-ax="point:'+j+'" aria-label="'+e(detail(x))+'" title="'+e(detail(x))+'"><i style="height:'+Math.max(2,x.v/max*85)+'%;opacity:'+(x.v==null?.2:1)+'"></i><small>'+(dots.length<10?e(date(x.a)):'')+'</small></button>').join('')||note('Нет завершённых пробников');

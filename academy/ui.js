@@ -23,7 +23,7 @@
  const symbol=key=>'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[key]+'"/></svg>';
  const btn=(action,label,c='')=>'<button type="button" class="axBtn '+c+'" data-ax="'+e(action)+'">'+e(label)+'</button>';
  const opt=(list,v)=>list.map(it=>{const [id,name]=Array.isArray(it)?it:[it,it];return '<option '+(String(id)===String(v)?'selected ':'')+'value="'+e(id)+'">'+e(name)+'</option>'}).join('');
- const select=(id,list,v)=>'<select id="'+id+'" aria-label="'+e(id)+'">'+opt(list,v)+'</select>';
+ const select=(id,list,v)=>'<select id="'+e(id)+'">'+opt(list,v)+'</select>';
  const field=(label,input)=>'<label class="axField">'+e(label)+input+'</label>';
  const input=(id,v='',type='text',extra='')=>'<input type="'+type+'" id="'+id+'" value="'+e(v)+'" '+extra+'>';
  const wrap=s=>'<div class="axRow">'+s+'</div>',note=s=>'<p class="axNote">'+e(s)+'</p>';

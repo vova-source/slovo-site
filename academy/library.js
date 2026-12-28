@@ -120,7 +120,7 @@
  const entries=()=>[...docs.values()].filter(x=>x.type==='note'&&!x.deleted).sort((a,b)=>Number(b.fav)-Number(a.fav)||b.updated-a.updated);
  pageFn('notes',(n,id)=>{
   show('Мои заметки',wrap(btn('editNote:new:'+(n||0)+':'+(id||0),'Создать','solid')+btn('exportNotes','Экспорт'))+
-   input('noteQuery','','search','placeholder="Текст, тег или категория"')+wrap(btn('noteFilter:all','Все')+btn('noteFilter:fav','Избранное')+btn('noteFilter:Формула','Формулы')+btn('noteFilter:Правило','Правила')+btn('noteFilter:Исключение','Исключения'))+'<div id="myNotes"></div>');
+   input('noteQuery','','search','aria-label="Поиск по заметкам" placeholder="Текст, тег или категория"')+wrap(btn('noteFilter:all','Все')+btn('noteFilter:fav','Избранное')+btn('noteFilter:Формула','Формулы')+btn('noteFilter:Правило','Правила')+btn('noteFilter:Исключение','Исключения'))+'<div id="myNotes"></div>');
   let filter='';
   const paint=()=>{
    const q=$('#noteQuery').value.toLowerCase();
@@ -143,7 +143,7 @@
    wrap(btn('noteGrid','Таблица')+[1,2,3,0].map(c=>btn('noteMark:'+c,colors[c],c?'axMark'+c:'plain')).join(''))+
    '<textarea id="noteBody" required aria-label="Текст конспекта">'+e(x.text)+'</textarea><div class="axStack" id="noteGrid" hidden></div><span id="noteStatus" aria-live="polite"></span>'+
    note('Выдели текст и нажми на цвет. Для формулы используй $…$. Чтобы изменить таблицу, поставь в неё курсор и нажми «Таблица».')+
-   '<input type="file" id="noteImage" accept="image/png,image/jpeg,image/webp"><div id="notePreview"></div><button class="axBtn solid">Сохранить</button></form>');
+   '<input type="file" id="noteImage" aria-label="Изображение для заметки" accept="image/png,image/jpeg,image/webp"><div id="notePreview"></div><button class="axBtn solid">Сохранить</button></form>');
   const getMarks=editor(x);
   $('#noteForm').onsubmit=async ev=>{
    ev.preventDefault();if(!$('#noteGrid').hidden){$('#noteStatus').textContent='Сначала вставь таблицу в текст или отмени её редактирование.';return}const pic=$('#noteImage').files[0];
