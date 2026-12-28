@@ -448,13 +448,27 @@ function modal(title,html){
 }
 
 dlg.oncancel=e=>{e.preventDefault();if(isGame()&&!quiz.finished) {if(dlg.querySelector('#answerZone'))confirmGameEnd();else playTask()}else close()};dlg.onclick=e=>{if(e.target===dlg){let r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){if(!isGame()||quiz.finished)close()}}};
+// A failed diagram should not force a student to reopen a question.
+document.addEventListener('error',event=>{
+ const img=event.target;
+ if(!(img instanceof HTMLImageElement)||!img.isConnected||!img.hasAttribute('data-task-figure')||img.closest('#paper'))return;
+ const retry=document.createElement('button');
+ retry.type='button';retry.className='axBtn';retry.textContent='Рисунок не загрузился. Повторить';
+ retry.onclick=e=>{
+  e.stopPropagation();
+  const next=img.cloneNode(false);
+  next.loading='eager';
+  retry.replaceWith(next)
+ };
+ img.replaceWith(retry)
+},true);
 function math(s){
  if(s?.chunk)return School.lazy(s);
  let area=document.createElement('textarea');
  return s.replace(/~([^¤]*?)¤|#([^§]*?)§/g,(_,inline,display)=>{
   area.innerHTML=inline??display;let tex=area.value;
   try{return katex.renderToString(tex,{displayMode:display!==undefined,throwOnError:true,strict:false,trust:false,output:'htmlAndMathml'})}catch{return esc(tex)}
- }).replace(/data-fig="([a-f0-9]+)"/g,(_,k)=>'decoding="async" src="'+esc(figures[k])+'"')
+ }).replace(/data-fig="([a-f0-9]+)"/g,(_,k)=>'data-task-figure loading="lazy" decoding="async" src="'+esc(figures[k])+'"')
 }
 
 
@@ -742,11 +756,42 @@ function sheetMenu(n){
  let files=lessons.filter(l=>l.files.length&&l.topics.includes(n));
  modal('PDF · '+titles[n],`<p>Лист из пяти задач с ответами на отдельной странице.</p>${btn('topicPDF:'+n,'Печать или сохранение в PDF','primary','file')}${files.length?'<h3>Материалы курса</h3>'+files.map(lessonRow).join(''):''}`)
 }
+let printRun=0;
 async function printTasks(tasks,name=''){
+ const run=++printRun,owner=dlg.open?dlg.querySelector('#title'):null,paper=$('#paper');
+ const active=()=>run===printRun&&(!owner||owner.isConnected&&dlg.open);
+ document.getElementById('printIssue')?.remove();
+ paper.replaceChildren();
+ function retry(message){
+  if(!active())return;
+  paper.replaceChildren();
+  const issue=document.createElement('div'),button=document.createElement('button');
+  issue.id='printIssue';issue.className='axCheck';issue.setAttribute('role','alert');
+  issue.textContent=message+' ';
+  button.type='button';button.className='axBtn';button.textContent='Повторить печать';
+  button.onclick=()=>printTasks(tasks,name);
+  issue.append(button);
+  if(owner)dlg.querySelector('.body').prepend(issue);
+  else document.body.prepend(issue);
+  button.focus();issue.scrollIntoView({block:'nearest'})
+ }
  try{await Promise.all([...new Set(tasks.filter(t=>!t[4]&&t[5]?.chunk).map(t=>t[1]))].map(School.ensure))}
- catch{return toast('Не удалось загрузить решения. Проверь соединение и повтори печать.')}
- const paper=$('#paper');paper.innerHTML=`<h2>${physics?'Физика':'Профильная математика'} · ЕГЭ 2027${name?' · '+esc(name):''}</h2><p>Банк заданий «100балльного репетитора»</p>${tasks.map((t,i)=>`<section><b>${i+1}. № ${t[1]} · ${esc(t[2])}</b><div class="math">${math(t[3])}</div><small>ID ${t[0]}</small></section>`).join('')}<h2 class="answers">Ответы и решения</h2>${tasks.map((t,i)=>`<section><b>${i+1}. ID ${t[0]}</b><div class="math">${math(t[4]||t[5])}</div></section>`).join('')}`;
- await Promise.allSettled([...paper.querySelectorAll('img')].map(i=>i.decode()));await document.fonts.ready;window.print()
+ catch{return retry('Не удалось загрузить решения. Проверь соединение.')}
+ if(!active())return;
+ paper.innerHTML=`<h2>${physics?'Физика':'Профильная математика'} · ЕГЭ 2027${name?' · '+esc(name):''}</h2><p>Банк заданий «100балльного репетитора»</p>${tasks.map((t,i)=>`<section><b>${i+1}. № ${t[1]} · ${esc(t[2])}</b><div class="math">${math(t[3])}</div><small>ID ${t[0]}</small></section>`).join('')}<h2 class="answers">Ответы и решения</h2>${tasks.map((t,i)=>`<section><b>${i+1}. ID ${t[0]}</b><div class="math">${math(t[4]||t[5])}</div></section>`).join('')}`;
+ const pictures=[...paper.querySelectorAll('img')];
+ // Paper stays hidden until printing. Its diagrams must load even outside the viewport.
+ for(const img of pictures)img.loading='eager';
+ let timeout;
+ try{
+  await Promise.race([
+   Promise.all([document.fonts.ready,...pictures.map(img=>img.decode())]),
+   new Promise((_,fail)=>{timeout=setTimeout(fail,30000)})
+  ])
+ }catch{return retry('Не удалось загрузить все рисунки и шрифты. Список заданий сохранён.')}
+ finally{clearTimeout(timeout)}
+ if(active())window.print();
+ else if(run===printRun)paper.replaceChildren()
 }
 
 
