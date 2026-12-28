@@ -125,7 +125,7 @@
  };
  const clockText=s=>s===null?'—':Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
  const fixes=m=>m.all.filter(x=>x.loss>0||x.flag&&x.earned!==null).sort((a,b)=>b.loss-a.loss||a.n-b.n);
- function scorecard(m){
+ function scorecard(m,history){
   const {all,written,total,outOf,pending,stamp,score,max,full,complete}=m;
   const previous=complete&&A.mocks().filter(x=>x.stamp<stamp&&x.full===full).at(-1);
   const diff=previous?score-previous.score:0;
@@ -140,6 +140,7 @@
    (topics.length?'<div class="axItem"><strong>Повторить в первую очередь</strong>'+note('Сначала номера с наибольшей потерей баллов, затем отмеченные сомнения. Нажми на номер, чтобы открыть мини-курс.')+
    wrap(topics.map(n=>btn('course:'+n,'№ '+n)).join(''))+wrap(btn('fixPaper:'+stamp,'Добавить в план','solid')+btn('plan:7','Открыть план'))+
    '<div role="status" class="axFixStatus"></div></div>':'')+
+   (history&&written.length&&A.rubricLink?wrap('<strong>Самопроверка</strong>'+written.map(x=>A.rubricLink(history,x.i,true)).join('')):'')+
    (written.length?'<details><summary>Баллы от преподавателя · '+(written.length-pending)+' из '+written.length+'</summary>'+note('Внеси первичные баллы за развёрнутые ответы после проверки. Оставь пустым, если оценки пока нет.')+
    wrap(written.map(x=>field('№ '+x.n+' из '+x.max,input('axGrade'+stamp+'x'+x.i,x.earned??'','number','min="0" max="'+x.max+'" step="1" inputmode="numeric" data-written="'+x.i+'"'))).join(''))+
    btn('saveWritten:'+stamp,'Сохранить баллы')+'</details>':'')+
@@ -150,7 +151,7 @@
  function drawReport(root,p,custom){
   const m=A.paperData(p,custom);
   reports.set(root,{p,custom});
-  root.innerHTML='<summary>'+(m.rows.length?'Краткие ответы · '+m.score+' из '+m.max+' первичных баллов':'Развёрнутые ответы')+' · Разбор</summary>'+scorecard(m)
+  root.innerHTML='<summary>'+(m.rows.length?'Краткие ответы · '+m.score+' из '+m.max+' первичных баллов':'Развёрнутые ответы')+' · Разбор</summary>'+scorecard(m,root.closest('#academy')&&p)
  }
  A.paperScore=(bar,p,custom=false)=>{
   if(!bar)return;

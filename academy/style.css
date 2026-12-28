@@ -314,3 +314,17 @@ button.axBtn.plain{color:var(--hint);background:transparent}
 #academy #labFeedback{border:1px solid var(--edge);border-radius:10px;padding:12px}
 
 #academy #axUndoRow:empty{display:none}
+
+@media screen{
+ #academy .axCriterionRow{display:grid;grid-template-columns:minmax(0,1fr) 158px;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--edge);font-weight:500}
+ #academy .axCriterionRow select{font-size:15px}
+ #academy .axCriterionRow:has([value=yes]:checked) select{background:var(--tint);color:var(--accent)}
+ #academy .axCriterionRow:has([value=fix]:checked) select{border-color:#d8881c;box-shadow:inset 3px 0 #d8881c}
+ #academy .axExample{overflow:auto;padding:12px;border-radius:12px;background:var(--wash)}
+ #academy .axExample summary{font-weight:700;color:var(--accent)}
+ #axCriterionResult ul{padding-left:20px;margin:6px 0}
+}
+@media screen and (max-width:560px){
+ #academy .axCriterionRow{grid-template-columns:minmax(0,1fr);gap:8px}
+ #academy .axCriterionRow select{font-size:16px}
+}

@@ -87,6 +87,13 @@
     combined[k]=combineLessons(combined[k],v)
    }else if(['punctuation.ru','lexicon.ru','morph.ru','formula.math','algebra.math','si.physics'].some(name=>k===prefix+name)){
     combined[k]=mergeRound(combined[k],v)
+   }else if(k.startsWith(prefix+'criteria.')){
+    const fields={...combined[k]};
+    for(const [field,entry] of Object.entries(v||{})){
+     if(!/^(?:memo|\d+)$/.test(field)||!Number.isFinite(entry?.t)||typeof entry.v!=='string')continue;
+     if(!fields[field]||entry.t>fields[field].t)fields[field]=entry
+    }
+    combined[k]=fields
    }else if(k.startsWith(prefix+'experiment.physics.')){
     combined[k]=mergeLab(combined[k],v)
    }else if(k.startsWith(prefix+'report.physics.')){

@@ -564,7 +564,7 @@ function showTask(){
  let controls=exam?`<div class="tags answerBtns">${pos?btn('jump:'+(pos-1),'Назад'):''}${!last?btn('jump:'+(pos+1),'Дальше','primary'):''}${btn('confirm','Завершить вариант',last?'primary':'outline')}</div>`:`<div class="tags answerBtns">${btn(long?'reveal':'check',long?'Сверить решение':'Проверить','primary')}${practice&&left>1?btn('skip','Пропустить','outline'):''}${practice?btn('giveup','Не знаю','ghost'):''}</div>`;
  const final=practice?left===0:last;
  const canAdd=practice&&final&&byN[n].some(u=>u[2]===title&&!list.includes(u[0]));
- let feedback=`<div class="row flex"><b class="${marks[pos]?'ok':'bad'}">${marks[pos]?'Верно!':'Нужно повторить'}</b>${inputs[pos]?'<small class="userAnswer">Твой ответ — '+esc(inputs[pos])+'</small>':''}</div>${solution(t,!marks[pos])}<div class="continue">${btn(final?'finish':'next',final?'Итоги':'Дальше','primary')}${canAdd?btn('another','Похожая задача','soft','again'):''}</div>`;
+ let feedback=`<div class="row flex"><b class="${marks[pos]?'ok':'bad'}">${marks[pos]?'Верно!':'Нужно повторить'}</b>${inputs[pos]?'<small class="userAnswer">Твой ответ — '+esc(inputs[pos])+'</small>':''}</div>${solution(t,!marks[pos])}${practice&&long?School.rubricLink?.(quiz,pos)||'':''}<div class="continue">${btn(final?'finish':'next',final?'Итоги':'Дальше','primary')}${canAdd?btn('another','Похожая задача','soft','again'):''}</div>`;
  const filled=exam?Object.values(inputs).filter(s=>s.trim()).length:completed(quiz);
  const info=`<div class="taskInfo"><div class="row">${badge(n)}<small>${pos+1} из ${list.length}</small><b id="time" class="right"></b>${favBtn(id,true)}</div><div class="barline"><div style="width:${100*filled/list.length}%"></div></div></div>`;
  const live=!physics&&practice?mathLab.entry(id):null;
@@ -640,7 +640,7 @@ function report(j){
  const selected=dlg.querySelector('.paperTabs [aria-pressed=true]')?.dataset.view;
  let p=state.papers[j];let valid=Object.values(p.marks).filter(Boolean).length,count=Object.keys(p.marks).length;
  modal('Разбор · '+esc(p.name),`<div class="note"><h2>Верно ${valid} из ${p.list.length}</h2><p>Проверено ${count} из ${p.list.length}. ${count<p.list.length?'Раскрой задания второй части и оцени решение по образцу.':''}</p></div><div class="paperActions"></div>${p.list.map((id,i)=>{
- let t=ids.get(id),done=i in p.marks;return `<details id="item${i}"><summary class="${done?p.marks[i]?'ok':'bad':''}">№ ${t[1]} · ${titles[t[1]]} · ${done?p.marks[i]?'Верно':t[1]<=firstPart&&!p.inputs[i]?.trim()?'Пропуск':'Ошибка':'Самопроверка'}</summary><div class="stack"><div class="math">${math(t[3])}</div><div class="note">Твой ответ — ${esc(p.inputs[i]||'не записан')}</div>${solution(t,true)}${done?'':`<div class="tags">${btn('grade:'+j+':'+i+':1','Решено верно','soft') }${btn('grade:'+j+':'+i+':0','Нужно повторить')}</div>`}</div></details>`
+ let t=ids.get(id),done=i in p.marks;return `<details id="item${i}"><summary class="${done?p.marks[i]?'ok':'bad':''}">№ ${t[1]} · ${titles[t[1]]} · ${done?p.marks[i]?'Верно':t[1]<=firstPart&&!p.inputs[i]?.trim()?'Пропуск':'Ошибка':'Самопроверка'}</summary><div class="stack"><div class="math">${math(t[3])}</div><div class="note">Твой ответ — ${esc(p.inputs[i]||'не записан')}</div>${solution(t,true)}${School.rubricLink?.(p,i)||''}${done?'':`<div class="tags">${btn('grade:'+j+':'+i+':1','Решено верно','soft') }${btn('grade:'+j+':'+i+':0','Нужно повторить')}</div>`}</div></details>`
  }).join('')}${btn('close','Готово','primary')}`)
  studyTools.report(dlg,p.list.map((id,i)=>({id,grade:!(i in p.marks),review:p.marks[i]===false,skip:ids.get(id)[1]<=firstPart&&!p.inputs[i]?.trim()})),list=>begin(list.map(id=>ids.get(id)),'Разбор пробника'),selected);
  School.paperScore?.(dlg.querySelector('.paperActions'),p);
@@ -815,7 +815,7 @@ function act(action){
  mark(answerOK(current(),val,expressions));break}
  case 'option':if(quiz.pos in quiz.marks)break;quiz.inputs[quiz.pos]=quiz.choices[n];mark(quiz.choices[n]===current()[4]);break;
  case 'giveup':mark(false);break;
- case 'reveal':$('#answerZone').innerHTML=solution(current(),true)+'<div class="tags">'+btn('yes','Решено верно','primary')+btn('giveup','Нужно повторить')+'</div>';break;
+ case 'reveal':$('#answerZone').innerHTML=solution(current(),true)+(School.rubricLink?.(quiz,quiz.pos)||'')+'<div class="tags">'+btn('yes','Решено верно','primary')+btn('giveup','Нужно повторить')+'</div>';break;
  case 'yes':mark(true);break;
  case 'next':advance();break;
  case 'jump':quiz.pos=n;persist();showTask();break;
