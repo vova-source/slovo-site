@@ -371,3 +371,13 @@ button.axBtn.plain{color:var(--hint);background:transparent}
  #essayHints article:last-child{border-bottom:none}
  #essayHints mark{background:#fff0b3;color:#442c06;border-radius:3px;padding:1px 2px}
 }
+
+@media screen{
+ #academy .axCompare{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+ #academy .axAnswer{padding:12px;border-radius:12px;background:var(--wash);min-width:0}
+ #academy .axAnswer>strong{display:block;font-size:14px;margin-bottom:5px;color:var(--hint)}
+ #academy .axCompare .axAnswer:last-child{background:var(--tint)}
+ #academy .axCompare .axAnswer:last-child strong{color:var(--accent)}
+ #academy .axAnswer .math{overflow:auto;max-width:100%}
+ #academy .axAnswer .math p{margin:4px 0}
+}

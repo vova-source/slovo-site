@@ -155,13 +155,20 @@
    }
   }
  });
+ function answerCard(t,a,raw){
+  const mine='<div class="axAnswer"><strong>Твой ответ</strong><div class="axNoteLine">'+e(raw)+'</div></div>';
+  if(ru&&t?.n===27)return mine+note('Сочинение оценивается по критериям. Открой «План и проверка» в редакторе.');
+  // Only bundled solutions may contain trusted maths markup. Imported history stays plain text.
+  const correct=t?.key?ru?e(String(t.key).split('|').join(' / ')):'<div class="math">'+math(t.key)+'</div>':a.key?e(a.key):t?'Сверь решение с образцом ниже.':'В сохранённой попытке нет ключа.';
+  return '<div class="axCompare">'+mine+'<div class="axAnswer"><strong>Верный ответ</strong><div>'+correct+'</div></div></div>'
+ }
  pageFn('detail',uid=>{
   const a=events.find(x=>x.uid===uid&&x.s===sub);if(!a)return;
   const t=item(a.id),q=!t&&(a.unit!=null?{prompt:a.prompt,key:a.key,why:a.explanation}:exercise(a)),h=events.filter(x=>x.s===sub&&x.id===a.id),c=cards.get(sub+':'+a.id),r=doc('reasons'),key=sub+':'+a.id;
-  const raw=a.raw||'не записан';
+  const raw=String(a.raw??'').trim()?String(a.raw):'не записан';
   show('История решения',note((t?'№ '+a.n+' · '+title(a.n):q?.prompt||a.prompt)+' · '+h.length+' попыток'+(c?' · '+label(c):''))+(t?t.q():'')+
-    (q?'<div>Твой ответ · '+draw(q,raw)+'</div><div>Верный ответ · '+draw(q,q.key)+'</div>'+explanation(q)+(c?btn('reviewSingle:'+a.uid,'Повторить упражнение','solid'):''):note('Твой ответ — '+raw+' · Верный — '+(t?.key||a.key||'по образцу')))+field('Причина ошибки',select('axReason',reasons,r[key]||(a.guess?'Угадал':'')))+
-    (t?'<details open><summary>Разбор</summary>'+t.why()+'</details>'+wrap(btn('redo:'+a.id,'Решить снова','solid')+btn('go:'+a.n+':theory','Теория')+btn('similar:'+a.n+':'+a.id,'Аналог')+btn('saveWhy:'+a.id,'В конспект')):'')+
+    (q?'<div>Твой ответ · '+draw(q,raw)+'</div><div>Верный ответ · '+draw(q,q.key)+'</div>'+explanation(q)+(c?btn('reviewSingle:'+a.uid,'Повторить упражнение','solid'):''):answerCard(t,a,raw))+field('Причина ошибки',select('axReason',reasons,r[key]||(a.guess?'Угадал':'')))+
+    (t?'<details open><summary>Разбор</summary>'+t.why(false)+'</details>'+wrap(btn('redo:'+a.id,'Решить снова','solid')+btn('go:'+a.n+':theory','Теория')+btn('similar:'+a.n+':'+a.id,'Аналог')+btn('saveWhy:'+a.id,'В конспект')):'')+
     '<h3>Попытки</h3>'+h.slice().reverse().map(x=>note((x.day?date(x.day):'Ранее')+' · '+(x.ok?'Верно':'Ошибка')+' · '+(x.raw||'—')+(x.help?' · с подсказкой':''))).join(''));
   $('#axReason').onchange=ev=>put('reasons',{...doc('reasons'),[key]:ev.target.value})
  });

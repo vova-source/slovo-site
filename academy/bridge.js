@@ -33,7 +33,7 @@
    return {id,n:d.n,q:()=>taskBody(d,true),key:d.key,why:()=>solutionText(d,true),rule:ruleOf(id).replace(/^\d+ · /,''),manual:d.n===27,source:sourceOf(id),size:d.q.length}
   }
   const t=ids.get(id);
-  return {id,n:t[1],q:()=>'<div class="math">'+math(t[3])+'</div>',key:t[4],why:()=>solution(t,true),rule:t[2],manual:t[1]>firstPart,source:'Банк',size:t[3].length}
+  return {id,n:t[1],q:()=>'<div class="math">'+math(t[3])+'</div>',key:t[4],why:(includeAnswer=true)=>solution(t,true,includeAnswer),rule:t[2],manual:t[1]>firstPart,source:'Банк',size:t[3].length}
  }
  const theoryOf=n=>ru?theory(n):'<div class="math">'+math(guides[n])+'</div>';
  const check=(id,raw)=>ru?matches(topic(id),raw,dataFor(id).key):answerOK(ids.get(id),raw,true);
