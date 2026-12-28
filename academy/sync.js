@@ -22,7 +22,7 @@
   return value
  }))}
  async function backup(manual=false){
-  const x=JSON.parse(JSON.stringify(bundle()));
+  const x=JSON.parse(JSON.stringify(await currentBundle()));
   if(manual)await A.saveSnapshot(x);
   else await access('snapshots','put','premerge',x);
   return x
@@ -223,7 +223,7 @@
    const button=$('[data-ax="mergeData"]');if(button.disabled)return;
    try{
     button.disabled=true;result('Сохраняю снимок и объединяю записи…');
-    await merge(x);if(rev!==undefined)put('remote',{rev});location.reload()
+    await merge(x);if(rev!==undefined){put('remote',{rev});setQueue(false)}location.reload()
    }catch(err){button.disabled=false;result(err.message)}
   }
  }
@@ -233,15 +233,21 @@
    '<input type="file" hidden accept=".json" id="dataImport"><details id="snapshotHistory"><summary>Снимки и восстановление</summary>'+note('Здесь хранятся три последних ручных снимка и копия перед последним объединением. При очистке браузера эти копии исчезнут. Для переноса скачай JSON.')+'<div id="versions"></div></details>'+
    '<h3>Приложение и офлайн</h3><div id="installArea"></div>'+
    wrap(btn('model','Настроить репетитора'))+
-   '<details><summary>Личный сервер · добровольно</summary>'+note('Синхронизация передаёт на твой сервер полную копию, включая диалоги. Сначала войди и проверь версию на сервере.')+
+   '<div id="axQueue" role="status"></div>'+(remoteEnabled?'<details id="axPersonal"><summary>Личный сервер · добровольно</summary>'+note('Сначала войди и сравни версии. «Отправить копию» передаёт все предметы и диалоги на твой сервер. Без сети отправка последней версии отложится до подключения. Её можно отменить.')+
    field('Пароль сервера',input('syncPassword','','password','autocomplete="current-password"'))+
-   wrap(btn('login','Войти')+btn('pull','Сравнить и загрузить')+btn('push','Отправить копию')+btn('logout','Выйти'))+'</details><div id="syncInfo" role="status"></div>');
+   wrap(btn('login','Войти')+btn('pull','Сравнить и загрузить')+btn('push','Отправить копию')+btn('logout','Выйти'))+'</details>':note('На этом адресе доступен перенос через файл. Скачай JSON и открой его через «Импорт JSON» на другом устройстве.'))+
+   '<div id="syncInfo" role="status"></div>');
+  queuedStatus();
   $('#dataImport').onchange=async ev=>{try{const f=ev.target.files[0];if(!f)return;ev.target.value='';if(f.size>50000000)throw Error('Файл больше 50 МБ.');await preview(parse(await f.text()))}catch(err){result(err.message)}};
   const history=$('#snapshotHistory');
   history.ontoggle=()=>{if(history.open)listCopies().catch(A.saveError)};
   A.install?.()
  });
- H.exportFull=()=>A.download('Слово-'+A.iso(day())+'.json',JSON.stringify(bundle()),'application/json');
+ H.exportFull=async()=>{
+  let x;
+  try{x=await currentBundle()}catch{result('Полный журнал недоступен. Скачиваются записи из открытой вкладки.');x=bundle()}
+  A.download('Слово-'+A.iso(day())+'.json',JSON.stringify(x),'application/json')
+ };
  H.chooseFile=()=>$('#dataImport').click();
  H.makeCopy=async()=>{
   const b=$('[data-ax="makeCopy"]');if(b.disabled)return;
@@ -261,20 +267,82 @@
    A.download('Слово-снимок-'+new Date(x.stamp).toISOString().slice(0,19).replaceAll(':','-')+'.json',JSON.stringify(x),'application/json')
   }catch(err){result(err.message)}
  };
+ async function currentBundle(){
+  // Other open subjects can have written results since this tab loaded.
+  if(!await A.ready)throw Error('Полный журнал недоступен. Проверь доступ к данным браузера.');
+  const [answers,files]=await Promise.all(['answers','files'].map(t=>access(t,'getAll')));
+  const x=bundle(),byId=new Map(answers.map(a=>[a.uid,a])),byFile=new Map(files.map(f=>[f.id,f]));
+  for(const a of x.events)byId.set(a.uid,a);
+  for(const f of x.files)if(!byFile.has(f.id)||byFile.get(f.id).updated<f.updated)byFile.set(f.id,f);
+  return {...x,events:[...byId.values()].sort((a,b)=>a.t-b.t),files:[...byFile.values()]}
+ }
+ const remoteEnabled=window.isSecureContext&&/^https?:$/.test(location.protocol)&&!['xn--b1arjbl.online','www.xn--b1arjbl.online'].includes(location.hostname)&&!location.hostname.endsWith('.github.io');
+ const queue=()=>doc('queued',false);
+ const revision=()=>doc('remote').rev||0;
+ const queueCopy={
+  pending:'После подключения отправится последняя копия с этого устройства.',
+  conflict:'На сервере другая версия. Сравни и объедини её с текущей, затем отправь копию заново.',
+  login:'Войди на личный сервер и повтори отправку.',
+  paused:'Отправка приостановлена. Проверь соединение и повтори отправку.'
+ };
+ function queuedStatus(){
+  const box=$('#axQueue');if(!box)return;
+  const q=queue();
+  box.innerHTML=q?note(queueCopy[q.state]||queueCopy.paused)+wrap(btn('cancelQueue','Отменить отправку')):''
+ }
+ const setQueue=v=>{const ok=put('queued',v);queuedStatus();return ok};
+ H.cancelQueue=()=>{if(setQueue(false))result('Отложенная отправка отменена.')};
  async function request(path,body,method){
-  const r=await fetch('/api/'+path,{method:method||(body?'POST':'GET'),headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store'});
-  if(!r.ok)throw Error(({409:'На сервере другая версия. Сначала сравни и объедини данные.',401:'Требуется вход.',503:'Модуль сервера выключен.'})[r.status]||'Личный сервер недоступен.');
+  if(!remoteEnabled)throw Error('Личный сервер на этом адресе недоступен.');
+  const r=await fetch('/api/'+path,{method:method||(body?'POST':'GET'),headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store',redirect:'error'});
+  if(!r.ok)throw Object.assign(Error(({409:queueCopy.conflict,401:'Требуется вход.',503:'Модуль сервера выключен.'})[r.status]||'Личный сервер недоступен.'),{status:r.status});
   return r.json()
  }
+ let sending=false;
+ async function sendCopy(automatic){
+  if(sending||!remoteEnabled||!A.loaded)return;
+  const q=queue(),rev=automatic?q.rev:revision();
+  if(automatic&&(q.state!=='pending'||!navigator.onLine))return;
+  if(!navigator.onLine){
+   if(setQueue({id:A.uid(),state:'pending',rev}))result(queueCopy.pending);
+   return
+  }
+  sending=true;
+  const current=()=>!q||queue()?.id===q.id;
+  const push=$('[data-ax="push"]');
+  if(push)push.disabled=true;
+  try{
+   // Verify the session and revision first, before sending any local work.
+   const server=await request('progress'),data=await currentBundle();
+   if(!current())return;
+   if(server.rev!==rev||revision()!==rev||server.data&&server.data.format!=='slovo-academy')throw Object.assign(Error(queueCopy.conflict),{status:409});
+   const button=$('[data-ax="cancelQueue"]');if(button)button.disabled=true;
+   const r=await request('progress',{rev,data},'PUT');
+   if(r.rev!==rev+1)throw Error('Сервер не подтвердил запись.');
+   put('remote',{rev:r.rev});if(current())setQueue(false);result('Сохранена версия '+r.rev)
+  }catch(err){
+   if(!current())return;
+   const state=err.status===409?'conflict':err.status===401?'login':err instanceof TypeError?'pending':'paused';
+   if(automatic||q||state==='pending'||state==='conflict')setQueue({id:A.uid(),state,rev});
+   result(state==='pending'?queueCopy.pending:err.message)
+  }finally{sending=false;if(push)push.disabled=false}
+ }
+ const send=automatic=>{
+  const run=()=>sendCopy(automatic);
+  return navigator.locks?navigator.locks.request('slovo-academy-upload',run):run()
+ };
+ A.resumeSync=()=>{
+  if(remoteEnabled&&A.loaded&&navigator.onLine&&queue()?.state==='pending')return send(true)
+ };
  for(const k of ['login','logout','pull','push'])H[k]=async()=>{
   try{
    if(k==='login'){const password=$('#syncPassword').value;$('#syncPassword').value='';await request('login',{password});return result('Вход выполнен.')}
-   if(k==='logout'){await request('logout',{});put('remote',{});return result('Сеанс завершён.')}
+   if(k==='logout'){setQueue(false);await request('logout',{});put('remote',{});return result('Сеанс завершён.')}
    if(k==='pull'){const r=await request('progress');if(!r.data){put('remote',{rev:0});return result('На сервере пока нет данных.')}return await preview(parse(JSON.stringify(r.data)),r.rev)}
-   if(!navigator.onLine){put('queued',true);return result('Отправка запланирована после восстановления связи.')}
-   const r=await request('progress',{rev:doc('remote').rev||0,data:bundle()},'PUT');put('remote',{rev:r.rev});put('queued',false);result('Сохранена версия '+r.rev)
+   return await send(false)
   }catch(err){result(err.message)}
  };
- window.addEventListener('online',()=>{if(doc('queued',false))H.push()});
+ window.addEventListener('online',A.resumeSync);
+ window.addEventListener('storage',ev=>{if(ev.key===prefix+'queued')queuedStatus()});
  Object.assign(A,{bundle,merge,inspect})
 })(School);

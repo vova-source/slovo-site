@@ -99,7 +99,7 @@
   if(!live)A.saveError();
   else for(const s in keys)events.push(...await A.access('snapshots','get','history:'+s)||[]);
   initHistory();
-  A.init?.();A.loaded=true;
+  A.init?.();A.loaded=true;if(live)A.resumeSync?.();
  }
  Object.assign(A,{topic,pool,title,nums,item,theoryOf,check,launch,go,refresh,mark});
  document.addEventListener('DOMContentLoaded',init,{once:true})
