@@ -112,24 +112,81 @@
   box.scrollTop=0;box.querySelector('#axDialogTitle').focus({preventScroll:true});
  }
  function leaveLesson(){if(A.task?.course)A.task=A.task.previousTask}
- function hide(){leaveLesson();if(box.open)box.close();current='';back=[]}
+ // Only passive course screens may be replayed by browser history. Exercises and
+ // commands stay in the existing in-memory stack, including its scroll positions.
+ let courseDepth=0;
+ const coursePath=path=>{
+  if(path==='courses'||path==='map')return true;
+  const match=typeof path==='string'&&/^(?:course|map):(\d+)$/.exec(path);
+  return !!match&&nums().includes(Number(match[1]))
+ };
+ function rememberCourse(paths){
+  history.pushState({...history.state,slovoCourses:paths},'');
+  courseDepth=paths.length
+ }
+ function dismiss(){
+  leaveLesson();if(box.open)box.close();current='';back=[];courseDepth=0
+ }
+ function hide(){
+  const depth=courseDepth,entry=history.state;
+  dismiss();
+  // Opening theory or practice pushes its own entry in the same handler.
+  if(depth)queueMicrotask(()=>{
+   if(!box.open&&history.state===entry)history.go(-depth)
+  })
+ }
+ function restoreCourse(event){
+  if(!A.loaded)return;
+  const entry=history.state,paths=entry?.slovoCourses;
+  const valid=!entry?.overlay&&!entry?.slovoTask&&Array.isArray(paths)&&paths.length&&
+   paths.length<=24&&paths.length<history.length&&paths.every(coursePath);
+  if(event?.type==='popstate'&&courseDepth&&back.length>=courseDepth&&!entry?.overlay&&!entry?.slovoTask){
+   const parent=back.slice(0,courseDepth).map(frame=>frame.path);
+   stepBack();
+   rememberCourse(parent);
+   return
+  }
+  if(!valid){if(courseDepth)dismiss();return}
+  const path=paths.at(-1);
+  if(courseDepth===paths.length&&current===path)return;
+  const frames=courseDepth?[...back,position()]:[];
+  const frame=frames[paths.length-1];
+  back=paths.slice(0,-1).map((path,i)=>frames[i]?.path===path?frames[i]:{path,top:0});
+  courseDepth=paths.length;
+  returnTo(frame?.path===path?frame:{path,top:0})
+ }
+ window.addEventListener('popstate',restoreCourse);
+ window.addEventListener('pageshow',restoreCourse);
  function run(path){
   const [key,...args]=path.split(':');
   if(!H[key])return;
+  const remember=!returning&&A.pages.has(key)&&coursePath(path)&&(
+   box.open?courseDepth>0&&courseDepth<24&&current!==path&&back.length+1===courseDepth:
+   !document.querySelector('dialog[open]')&&!history.state?.overlay&&!history.state?.slovoTask
+  );
   if(A.pages.has(key)){
    leaveLesson();
    if(!returning&&current&&current!==path&&box.open)back.push(position());
    current=path;
   }
-  H[key](...args)
+  H[key](...args);
+  if(remember&&box.open&&current===path)rememberCourse([...back.map(frame=>frame.path),path])
  }
  A.pages=new Set();
  function pageFn(key,fn){A.pages.add(key);H[key]=fn}
  function rerun(){if(current)run(current)}
- H.exit=hide;H.back=()=>{
-  const frame=back.pop();if(!frame)return;
+ function returnTo(frame){
   returning=true;
   try{run(frame.path);restore(frame)}finally{returning=false}
+ }
+ function stepBack(){
+  const frame=back.pop();if(frame)returnTo(frame)
+ }
+ H.exit=hide;H.back=()=>{
+  if(!back.length)return;
+  const tracked=courseDepth===back.length+1;
+  stepBack();
+  if(tracked){courseDepth--;history.back()}
  };
  document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-ax]');if(!b)return;
@@ -380,7 +437,7 @@
    if(el.closest('.axBody')&&el.matches(':focus-visible'))uncover(el)
   });
   box.onclose=()=>{if(A.refreshSkills){A.refreshSkills=false;paint()}};
-  box.oncancel=()=>{leaveLesson();back=[];current=''};
+  box.oncancel=ev=>{ev.preventDefault();hide()};
   $('#study').insertAdjacentHTML('afterend','<div id="axHome" class="ax"></div>');
 
   $('.rail nav').insertAdjacentHTML('beforebegin','<div id="axNav" role="navigation" aria-label="Меню разделов"></div>');
@@ -419,6 +476,7 @@
   menu();A.loaded=true;paint();A.setup?.();
   const route=JSON.parse(sessionStorage.getItem('ax-route')||'null');
   if(route?.s===sub){sessionStorage.removeItem('ax-route');run(route.path)}
+  else if(!box.open&&history.state?.slovoCourses)restoreCourse()
  };
  Object.assign(A,{btn,opt,select,field,input,wrap,note,perc,sum,stats,statuses,show,hide,run,pageFn,rerun,paint,dashboard,box:()=>box});
 })(School);
