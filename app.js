@@ -190,10 +190,6 @@ function switchPage(next){
 }
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)switchPage(b.dataset.page)};
 $('clearSearch').onclick=()=>{$('query').value='';$('section').value='';draw();$('query').focus()};
-document.addEventListener('keydown',e=>{
- if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing||panel.open||$('catalog').hidden||e.target.closest('input,select,textarea,[contenteditable]'))return;
- if(e.key==='/'){e.preventDefault();focusStudySearch()}
-});
 $('query').onkeydown=studySearchKey;
 $('query').oninput=draw;$('section').onchange=draw;
 $('grid').onclick=e=>{

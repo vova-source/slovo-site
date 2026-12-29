@@ -392,7 +392,7 @@ function render(){
  <div class="tools">${physics&&all?physToggle():'<h2>'+title+' <span class="count" id="count" aria-live="polite"></span></h2>'}
  ${lib?(tab==='pdf'?btn('print','Собрать лист','soft','file'):btn('tab:pdf','Материалы PDF','soft','file')):''}
  ${lib?'</div><div class="tools libfilters">':'<div class="layoutChoice"></div>'}
- <label class="field">${ic('search')}<input type="search" id="search" aria-label="Поиск" autocomplete="off" placeholder="${lib?'Номер урока или тема':tab==='saved'?'Тема, урок или ID':'Номер, тема или ID'}" value="${esc(query)}"></label>
+ <label class="field">${ic('search')}<input type="search" id="search" aria-label="Поиск" aria-keyshortcuts="/" autocomplete="off" placeholder="${lib?'Номер урока или тема':tab==='saved'?'Тема, урок или ID':'Номер, тема или ID'}" value="${esc(query)}"></label>
  ${sel('filter',choices,lib?'Номер задания':'Раздел')}
  ${lib?sel('block',[['','Все блоки'],['1','Блок 1'],['2','Блок 2'],['3','Блок 3'],['4','Блок 4'],['5',physics?'Клуб 110':'Планиметрия']],'Блок курса')+btn('sort','<span>'+sortLabel()+'</span>','outline sorter','sort'):''}</div>
  <div class="strips"><div id="chips" class="tags">${groups.map(([v,name])=>chip('group',v,name,group)).join('')}</div>
@@ -738,9 +738,6 @@ document.addEventListener('click',e=>{
 $('#zoom').onclick=()=>$('#zoom').close();
 document.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing||$('#zoom').open)return;
- if(!dlg.open&&e.key==='/'&&$('#search')&&e.target.tagName!=='INPUT'){
-  e.preventDefault();focusStudySearch()
- }
  if(dlg.open&&e.key==='Enter'&&!e.repeat&&!e.target.closest('button,a,summary,input,textarea,select')){
   const b=dlg.querySelector('.continue button');if(b){e.preventDefault();b.click()}
  }

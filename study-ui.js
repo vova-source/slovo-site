@@ -81,6 +81,13 @@
   };
   jump.onclick=window.focusStudySearch;
   const available=el=>el&&!el.closest('[hidden],[inert]')&&!el.matches(':disabled,[aria-disabled="true"]')&&el.getClientRects().length&&getComputedStyle(el).visibility==='visible';
+  // Never swallow a fraction, date or URL typed into an editor.
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='/'||e.defaultPrevented||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+    if(e.target.closest?.('input,select,textarea,[contenteditable],[role="textbox"]')||document.querySelector('dialog[open]'))return;
+    if(!available(activeSearch()))return;
+    e.preventDefault();window.focusStudySearch()
+  });
   // Keyboard shortcuts past the sidebar and header, using the current filtered results.
   const shortcuts=document.createElement('div');
   shortcuts.id='studySkip';
