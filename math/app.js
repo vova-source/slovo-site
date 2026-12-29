@@ -328,14 +328,14 @@ function hideModal(){
 }
 function close(){
  if(!dlg.open)return;
- hideModal();render();
+ hideModal();redrawStudyCatalog(dlg,render);
  if(history.state?.overlay)history.back()
 }
 window.addEventListener('popstate',e=>{
  if(!navReady)return;
- if(dlg.open){hideModal();render()}
  const dest=e.state?.tab||'all';
- if(dest!==tab)navigate(dest,null,true)
+ if(dest!==tab)navigate(dest,null,true);
+ else if(dlg.open){hideModal();redrawStudyCatalog(dlg,render)}
 });
 function navBar(){
  $('nav').innerHTML=sections.map(([k,l,i])=>btn('tab:'+k,l+(k==='wrong'&&state.wrong.length?'<span class="dotcount">'+state.wrong.length+'</span>':''),k===tab?'active':'',i)).join('');
@@ -467,7 +467,7 @@ function modal(title,html){
  clearInterval(timer);dlg.innerHTML=`<div class="row top"><h2 id="title">${title}</h2>${btn('close','','round','x','Закрыть')}</div><div class="body stack">${html}</div>`;
  if(!dlg.open){
   if(!history.state?.overlay)history.pushState({tab,overlay:true},'',location.href);
-  dlg.showModal();
+  showStudyDialog(dlg);
  }
  dlg.scrollTop=0;School.mount?.();
 }

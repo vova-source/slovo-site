@@ -220,7 +220,7 @@ $('grid').onclick=e=>{
 function modal(title,content,task=false,tab=''){
  panel.innerHTML=`<div class="top"><div class="row">${task?numberBadge(current):'<h2 id="modalTitle">'+title+'</h2>'}<button class="close" data-close aria-label="Закрыть">${icon('close')}</button></div>
  ${task?'<h2 id="modalTitle">'+title+'</h2><div class="tabs">'+[['theory','book','Теория'],['video','video','Видео'],['practice','pen','Практика']].map(([k,i,t])=>'<button class="'+(k===tab?'active':'')+'" data-tab="'+k+'">'+icon(i)+t+'</button>').join('')+'</div>':''}</div><div class="content">${content}</div>`;
- if(!panel.open)panel.showModal();panel.scrollTop=0;School.mount?.();
+ if(!panel.open)showStudyDialog(panel);panel.scrollTop=0;School.mount?.();
 }
 const ext=' target="_blank" rel="noopener noreferrer"';
 const hasClip=n=>videoURL(clip(n))||(topics[n]||[]).some(i=>videoURL(videos[i].url));
@@ -400,7 +400,7 @@ $('links').onclick=()=>{
 };
 if(School.start.accept(total)){initDays();setupReviews();draw()}
 
-panel.addEventListener('close',()=>{if(!$('catalog').hidden)draw()});
+panel.addEventListener('close',()=>{if(!$('catalog').hidden)redrawStudyCatalog(panel,draw)});
 for(const box of [$('study'),$('materials')]){
  box.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.id&&!b.classList.contains('dismiss'))studyAction(b.dataset,b)});
 }

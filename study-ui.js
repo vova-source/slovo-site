@@ -148,6 +148,43 @@
     if(e.target.matches(':focus-visible'))revealControl(e.target)
   });
 
+  // A task can redraw its catalog even before the dialog closes. Keep an action, not a detached DOM node.
+  const origins=new WeakMap();
+  window.showStudyDialog=dialog=>{
+    const el=document.activeElement;
+    origins.delete(dialog);
+    let selector;
+    if(el?.matches('#query,#search'))selector='#'+el.id;
+    else if(el?.closest('#grid,#extra')){
+      const attr=['data-do','data-theory','data-solve','data-watch','data-ax'].find(key=>el.hasAttribute(key));
+      if(attr){
+        const zone=el.closest('#extra')?'#extra':el.closest('h3')?'#grid h3':el.closest('.actions')?'#grid .actions':'#grid';
+        selector=zone+' ['+attr+'="'+CSS.escape(el.getAttribute(attr))+'"]'
+      }
+    }
+    if(selector)origins.set(dialog,{selector,offset:el.getBoundingClientRect().top,hash:location.hash});
+    dialog.showModal()
+  };
+  window.redrawStudyCatalog=(dialog,draw)=>{
+    if(dialog.open)return;
+    const origin=origins.get(dialog);
+    origins.delete(dialog);
+    const active=document.activeElement;
+    const restore=origin&&origin.hash===location.hash&&(active===document.body||dialog.contains(active)||active?.matches(origin.selector));
+    draw();
+    if(!restore||document.querySelector('dialog[open]'))return;
+    const target=document.querySelector(origin.selector);
+    if(available(target)){
+      const shift=target.getBoundingClientRect().top-origin.offset;
+      if(Math.abs(shift)>1)window.scrollBy({top:shift,behavior:'instant'});
+      target.focus({preventScroll:true});
+      revealControl(target)
+    }else{
+      const fallback=document.querySelector('#grid .empty button')||activeSearch();
+      if(available(fallback))fallback.focus()
+    }
+  };
+
   // Catalog filters and saved lists can replace the focused control during a redraw.
   window.updateStudyList=(button,update)=>{
     if(document.activeElement!==button)return update();
