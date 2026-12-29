@@ -307,7 +307,7 @@ function setup(){
    const requested=location.hash.slice(1);
    if(!physics&&requested==='interactive')group='live';
    tab=['all','videos','hw','games','pdf','wrong','saved'].includes(requested)?requested:'all';
-   history.replaceState({tab},'',location.href);
+   if(!catalogDialog())history.replaceState({tab},'',location.href);
    history.scrollRestoration='manual';navReady=true;
  }
 }
@@ -331,11 +331,41 @@ function close(){
  hideModal();redrawStudyCatalog(dlg,render);
  if(history.state?.overlay)history.back()
 }
+// History may restore a catalog screen. It must never replay a command such as starting a quiz.
+function catalogDialog(){
+ const state=history.state,view=state?.catalogDialog;
+ if(!state?.overlay||state.tab!==tab||!view||!Number.isInteger(view.n)||!byN[view.n]?.length)return;
+ if(['theory','choose','sheet'].includes(view.kind)||physics&&view.kind==='clips')return view
+}
+function rememberDialog(kind,n,options={}){
+ const entry=history.state;
+ if(entry?.overlay)history.replaceState({...entry,catalogDialog:{kind,n,...options}},'');
+ // The previous screen's button may have disappeared when its contents were replaced.
+ if(document.activeElement===document.body&&dlg.open){
+  const title=dlg.querySelector('#title');
+  title.tabIndex=-1;title.focus({preventScroll:true})
+ }
+}
+function restoreCatalogDialog(){
+ const view=catalogDialog();
+ if(!navReady||dlg.open||!view)return;
+ const {kind,n}=view;
+ if(document.activeElement===document.body){
+  const action=$('#grid .actions [data-do="'+kind+':'+n+'"]')||$('#grid .actions [data-do="theory:'+n+'"]');
+  action?.focus({preventScroll:true})
+ }
+ if(kind==='theory')theory(n);
+ if(kind==='sheet')sheetMenu(n);
+ if(kind==='clips')physicsVideos(n);
+ if(kind==='choose')choose(n,view)
+}
+window.addEventListener('pageshow',restoreCatalogDialog);
 window.addEventListener('popstate',e=>{
  if(!navReady)return;
  const dest=e.state?.tab||'all';
  if(dest!==tab)navigate(dest,null,true);
  else if(dlg.open){hideModal();redrawStudyCatalog(dlg,render)}
+ restoreCatalogDialog()
 });
 function navBar(){
  $('nav').innerHTML=sections.map(([k,l,i])=>btn('tab:'+k,l+(k==='wrong'&&state.wrong.length?'<span class="dotcount">'+state.wrong.length+'</span>':''),k===tab?'active':'',i)).join('');
@@ -504,14 +534,25 @@ function physicsVideos(n){
  <h3>Разборы заданий · ${tasks.length}</h3>
  <div class="list">${tasks.map(t=>`<div class="lesson"><div><small>ID ${t[0]}</small><h3>${esc(t[2])}</h3></div>
  ${reviewActions(t)}</div>`).join('')}</div>`)
+ rememberDialog('clips',n)
 }
 function theory(n){
  const ls=lessons.filter(l=>l.topics.includes(n)),t=byN[n].find(t=>t[5]&&t[5].length>140&&!(t[5].chunk?t[5].short:t[5].startsWith('<p>Ответ')))||byN[n].find(t=>t[5]);
  modal('№ '+n+' · '+titles[n],`<div class="tags">${btn('choose:'+n,'Решать','primary','pen') }${btn('sheet:'+n,'Материалы PDF','outline','file')}</div><div><h3>Главное по теме</h3><div class="math">${math(guides[n])}</div></div><div class="note"><b>Пример с разбором</b><div class="math">${math(t[3])}</div><details><summary>Показать решение</summary><div class="math">${math(t[5])}</div>${source(t)}</details></div><h3>Учебник «100балльного репетитора»</h3><div class="list">${reading[n-1].map(([u,title])=>link('https://100points.ru/wiki/'+subject+'/'+u+'/',title,'resource')).join('')}</div>${ls.length?'<h3>Занятия с '+(physics?'Эбонитом':'Ильичом')+'</h3>'+ls.map(lessonRow).join(''):''}`)
+ rememberDialog('theory',n)
 }
-function choose(n){
+function choose(n,view){
  const groups=[...new Set(byN[n].map(t=>t[2]))];
  modal('№ '+n+' · '+titles[n],`${drafts().map((p,j)=>p.list.every(id=>ids.get(id)?.[1]===n)?btn('resume:'+j,'Продолжить · '+esc(p.name)+' · '+(p.pos+1)+' из '+p.list.length,'soft','play'):'').join('')}${physics?'':mathLab.menu(n)}<b>Тема тренировки</b>${sel('sub',[['','Все темы'],...groups.map((v,i)=>[i,v+' · '+byN[n].filter(t=>t[2]==v).length])],'Тема')}<b>Количество заданий</b>${sel('amount',[5,10,15,25,50,1].map(i=>[i,i]),'Количество')}<div class="tags">${btn('train:'+n,'Начать тренировку','primary','play') }${btn('theory:'+n,'Теория','soft','book')}</div><small>Сначала появятся нерешённые задачи. Если в теме меньше заданий, тренировка будет короче.</small>`)
+ const topic=$('#sub'),amount=$('#amount');
+ if(view){
+  for(const [select,value] of [[topic,view.topic],[amount,view.amount]]){
+   if([...select.options].some(opt=>opt.value===value))select.value=value
+  }
+ }
+ const remember=()=>rememberDialog('choose',n,{topic:topic.value,amount:amount.value});
+ topic.onchange=amount.onchange=remember;
+ remember()
 }
 function pick(arr,k){
  const passed=new Set(state.done);const sorted=shuffle(arr).sort((a,b)=>Number(passed.has(a[0]))-Number(passed.has(b[0]))||Number(!a[5])-Number(!b[5]));
@@ -780,6 +821,7 @@ function refreshBuilder(practice=$('#asPractice')?.getAttribute('aria-pressed')=
 function sheetMenu(n){
  let files=lessons.filter(l=>l.files.length&&l.topics.includes(n));
  modal('PDF · '+titles[n],`<p>Лист из пяти задач с ответами на отдельной странице.</p>${btn('topicPDF:'+n,'Печать или сохранение в PDF','primary','file')}${files.length?'<h3>Материалы курса</h3>'+files.map(lessonRow).join(''):''}`)
+ rememberDialog('sheet',n)
 }
 let printRun=0;
 async function printTasks(tasks,name=''){
