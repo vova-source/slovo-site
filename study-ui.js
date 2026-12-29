@@ -169,8 +169,11 @@
 
 // Swipe through the same sections, in the same order, as the navigation bar.
 window.enableSectionSwipe=(inGame=()=>false)=>{
- let tabs;
  let gesture=null;
+ // Chrome may deliver a queued point after the next swipe starts, reusing the same touch ID.
+ function currentTouch(e){
+  return gesture&&e.timeStamp>=gesture.start&&(!e.changedTouches.length||e.changedTouches[0].identifier===gesture.id)
+ }
  const main=document.querySelector('main');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let slide;
@@ -186,6 +189,7 @@ window.enableSectionSwipe=(inGame=()=>false)=>{
   const direction=dx<0?1:-1;
   function enter(){
    releaseDrag(g,false);
+   if(blocked()||!next.isConnected||!g.tabs[g.index].classList.contains('active'))return;
    next.click();
    if(!reduced.matches)slide=main.animate([{translate:direction*56+'px 0',opacity:0},{translate:'0 0',opacity:1}],{duration:220,easing:'cubic-bezier(.2,.75,.3,1)'});
   }
@@ -200,35 +204,36 @@ window.enableSectionSwipe=(inGame=()=>false)=>{
   if(slide?.onfinish)slide.onfinish();
   slide?.cancel();
   if(e.touches.length!==1||blocked()||e.target.closest('input,textarea,select,[contenteditable],dialog,video,iframe'))return;
-  tabs=[...document.querySelectorAll('nav button')];
-  if(!tabs.some(b=>b.classList.contains('active'))||e.target.closest('header'))return;
+  const tabs=[...document.querySelectorAll('nav button')];
+  const index=tabs.findIndex(b=>b.classList.contains('active'));
+  if(index<0||e.target.closest('header'))return;
   const t=e.touches[0];
   if(t.clientX<24||t.clientX>innerWidth-24||getSelection()?.toString())return;
   for(let el=e.target;el&&el!==document.body;el=el.parentElement){
    if(el.scrollWidth>el.clientWidth+1&&['auto','scroll'].includes(getComputedStyle(el).overflowX))return;
   }
-  gesture={x:t.clientX,y:t.clientY,start:e.timeStamp,scroll:scrollY};
+  gesture={id:t.identifier,x:t.clientX,y:t.clientY,start:e.timeStamp,scroll:scrollY,tabs,index};
  },{passive:true});
  document.addEventListener('touchmove',e=>{
-  if(!gesture)return;
+  if(!currentTouch(e))return;
   const t=e.touches[0];
   if(e.touches.length!==1||Math.abs(t.clientY-gesture.y)>Math.max(16,Math.abs(t.clientX-gesture.x)*0.65))return cancelSwipe();
   const dx=t.clientX-gesture.x;
   if(reduced.matches||Math.abs(dx)<8&&!gesture.drag)return;
-  const index=tabs.findIndex(b=>b.classList.contains('active'));
+  const {tabs,index}=gesture;
   const limit=tabs[index+(dx<0?1:-1)]?60:18;
   gesture.drag=limit*Math.tanh(dx/120);
   main.style.translate=gesture.drag+'px 0';
  },{passive:true});
- document.addEventListener('touchcancel',cancelSwipe,{passive:true});
+ document.addEventListener('touchcancel',e=>{if(currentTouch(e))cancelSwipe()},{passive:true});
  document.addEventListener('touchend',e=>{
+  if(!currentTouch(e))return;
   const g=gesture;gesture=null;
-  if(!g||blocked()||e.touches.length||e.timeStamp-g.start>850||Math.abs(scrollY-g.scroll)>8)return releaseDrag(g);
+  if(!e.changedTouches.length||blocked()||e.touches.length||e.timeStamp-g.start>850||Math.abs(scrollY-g.scroll)>8)return releaseDrag(g);
   const t=e.changedTouches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;
   if(Math.abs(dx)<Math.max(55,Math.min(100,innerWidth*0.16))||Math.abs(dx)<2*Math.abs(dy))return releaseDrag(g);
-  const index=tabs.findIndex(b=>b.classList.contains('active'));
-  const next=tabs[index+(dx<0?1:-1)];
-  if(index<0||!next)return releaseDrag(g);
+  const next=g.tabs[g.index+(dx<0?1:-1)];
+  if(!next)return releaseDrag(g);
   changeSection(next,dx,g);
  },{passive:true});
 };
