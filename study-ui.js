@@ -77,6 +77,35 @@
   };
   jump.onclick=window.focusStudySearch;
   const available=el=>el&&!el.closest('[hidden],[inert]')&&!el.matches(':disabled,[aria-disabled="true"]')&&el.getClientRects().length&&getComputedStyle(el).visibility==='visible';
+  // Keyboard shortcuts past the sidebar and header, using the current filtered results.
+  const shortcuts=document.createElement('div');
+  shortcuts.id='studySkip';
+  shortcuts.setAttribute('role','group');
+  shortcuts.setAttribute('aria-label','Быстрый переход');
+  shortcuts.innerHTML='<button type="button">К содержанию</button><button type="button">К списку</button>';
+  document.body.prepend(shortcuts);
+  const [contentLink,listLink]=shortcuts.children;
+  const firstControl=scope=>{
+    for(const el of scope.querySelectorAll('a[href],button,input,select,summary,textarea')){
+      if(el.tabIndex>=0&&available(el))return el
+    }
+  };
+  const listTarget=()=>{
+    const grid=document.getElementById('grid');
+    if(!grid||grid.closest('[hidden]'))return;
+    const item=grid.querySelector('article[data-topic] h3 button');
+    return available(item)?item:firstControl(grid)
+  };
+  contentLink.onfocus=()=>{listLink.hidden=!listTarget()};
+  contentLink.onclick=()=>{
+    const target=firstControl(document.querySelector('main'));
+    if(target)target.focus()
+  };
+  listLink.onclick=()=>{
+    const target=listTarget();
+    if(target)target.focus();
+    else contentLink.click()
+  };
   window.studySearchKey=e=>{
     if(e.key!=='Enter'||e.isComposing)return;
     e.preventDefault();
