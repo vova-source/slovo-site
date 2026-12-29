@@ -297,6 +297,7 @@ document.addEventListener('keydown',e=>{
 });
 
 let group='',block='',view='all',sort='new',sessionViews={},navReady=false;
+const sortLabel=()=>sort==='new'?'Сначала новые':'Сначала старые';
 const libraryPage=()=>['videos','hw','pdf'].includes(tab);
 const defaults=()=>({bookmarks:[],watched:[],recent:null,backlog:[]});
 const drafts=()=>[state.practice,...(state.backlog||[])].filter(Boolean);
@@ -392,7 +393,7 @@ function render(){
  ${lib?'</div><div class="tools libfilters">':'<div class="layoutChoice"></div>'}
  <label class="field">${ic('search')}<input type="search" id="search" aria-label="Поиск" autocomplete="off" placeholder="${lib?'Номер урока или тема':tab==='saved'?'Тема, урок или ID':'Номер, тема или ID'}" value="${esc(query)}"></label>
  ${sel('filter',choices,lib?'Номер задания':'Раздел')}
- ${lib?sel('block',[['','Все блоки'],['1','Блок 1'],['2','Блок 2'],['3','Блок 3'],['4','Блок 4'],['5',physics?'Клуб 110':'Планиметрия']],'Блок курса')+btn('sort',sort==='new'?'Сначала новые':'Сначала старые','outline sorter','sort'):''}</div>
+ ${lib?sel('block',[['','Все блоки'],['1','Блок 1'],['2','Блок 2'],['3','Блок 3'],['4','Блок 4'],['5',physics?'Клуб 110':'Планиметрия']],'Блок курса')+btn('sort','<span>'+sortLabel()+'</span>','outline sorter','sort'):''}</div>
  <div class="strips"><div id="chips" class="tags">${groups.map(([v,name])=>chip('group',v,name,group)).join('')}</div>
  <button id="resetSearch" data-do="reset" class="link" hidden>Сбросить</button></div>
  <div id="extra"></div><div id="${lib?'library':'grid'}" class="${lib?'list':''}"></div><div id="tails"></div>`;
@@ -416,6 +417,35 @@ function lessonMatches(l,q,number){
  return q.split(' ').every(word=>hay.includes(word))
 }
 const fileMatches=(k,v)=>v==='all'||k===v||(v==='other'&&!['ДЗ','Класс','Конспект'].includes(k));
+// A library belongs to one open section. Keep unchanged links and controls in place.
+const libraryRows=new WeakMap();
+function showLessons(root,rows,reviews){
+ if(!rows.length){
+  root.innerHTML=reviews?'<p class="muted">По этому номеру пока доступны только видеоразборы задач.</p>':empty();
+  return
+ }
+ let cache=libraryRows.get(root);
+ if(!cache){cache=new Map();libraryRows.set(root,cache)}
+ const next=rows.map(lesson=>{
+  const html=lessonRow(lesson);
+  let entry=cache.get(lesson);
+  if(entry?.html!==html){entry={html};cache.set(lesson,entry)}
+  return entry
+ });
+ const changed=next.filter(entry=>!entry.node);
+ if(changed.length){
+  const fragment=document.createElement('template');
+  fragment.innerHTML=changed.map(entry=>entry.html).join('');
+  changed.forEach((entry,index)=>{entry.node=fragment.content.children[index]})
+ }
+ const wanted=new Set(next.map(entry=>entry.node));
+ for(const child of [...root.children])if(!wanted.has(child))child.remove();
+ let cursor=root.firstElementChild;
+ for(const {node} of next){
+  if(node===cursor)cursor=node.nextElementSibling;
+  else root.insertBefore(node,cursor)
+ }
+}
 function lessonResults(q,number){
  const list=lessons.filter(l=>(!physics||tab!=='videos'||l.clip)&&(tab==='pdf'?l.files.length:tab==='hw'?l.hw||l.files.some(f=>f[0]==='ДЗ'):true)&&(!block||l.block===+block)&&(!filter||l.topics.includes(+filter))&&lessonMatches(l,q,number));
  const watched=state.watched,hw=state.hw;
@@ -430,7 +460,7 @@ function lessonResults(q,number){
  if(tab==='videos'&&recent&&!q&&!filter&&!block&&view==='all')$('#extra').innerHTML=`<div class="resumeRow"><div><small>Последнее открытое видео</small><b>${esc(displayTitle(recent))}</b></div>${clipLink(recent,'Открыть снова')}</div>`;
  const reviews=physics&&tab==='videos'&&filter&&!q&&!block&&view==='all'?byN[+filter]?.filter(t=>t[8]).length:0;
  if(reviews)$('#extra').innerHTML=btn('clips:'+filter,'Видеоразборы из банка · '+reviews,'soft','video');
- $('#library').innerHTML=rows.map(lessonRow).join('')||(reviews?'<p class="muted">По этому номеру пока доступны только видеоразборы задач.</p>':empty());
+ showLessons($('#library'),rows,reviews);
  if(!q&&!filter&&!block)$('#tails').innerHTML=`<div class="courseLinks">${physics?link(courseUrl+'courses/3085','Физика с Эбонитом')+' '+link(courseUrl+'courses/3848','Клуб 110'):link(courseUrl+'courses/3082','Легион с Ильичом')+' '+link(courseUrl+'courses/2175','Теория планиметрии')}</div>`;
 }
 function results(){
@@ -896,7 +926,7 @@ function act(action){
    if(!physics&&tab==='all'&&(v==='live'||location.hash==='#interactive'))history.replaceState({tab},'',v==='live'?'#interactive':'#all');
    break;
  case 'view':view=v;results();break;
- case 'sort':sort=sort==='new'?'old':'new';render();break;
+ case 'sort':sort=sort==='new'?'old':'new';$('.sorter span').textContent=sortLabel();results();break;
  case 'clips':if(physics)physicsVideos(n);else navigate('videos',{filter:v});break;
  case 'videoCourse':navigate('videos',{filter:v});break;
  case 'matched':navigate('videos',{query});break;
