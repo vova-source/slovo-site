@@ -99,15 +99,26 @@
     week.setAttribute('aria-label','На этой неделе дней занятий — '+count+'. Открыть прогресс');
   };
 
-  // Keep keyboard navigation between the sticky header and the mobile tab bar.
+  // Reveal the focus ring inside the scrolling area that owns the control.
   function revealControl(el){
-    if(!el.closest('main')||el.closest('dialog'))return;
-    const r=el.getBoundingClientRect(),nav=document.querySelector('.rail nav').getBoundingClientRect();
-    const top=document.querySelector('header .bar').getBoundingClientRect().bottom+7;
-    const end=(nav.height?nav.top:innerHeight)-7;
+    const dialog=el.closest('dialog');
+    let top,end;
+    if(dialog){
+      const title=dialog.querySelector(':scope > .top');
+      if(!title||dialog===el||title.contains(el))return;
+      top=title.getBoundingClientRect().bottom;
+      end=dialog.getBoundingClientRect().bottom
+    }else{
+      if(!el.closest('main'))return;
+      const nav=document.querySelector('.rail nav').getBoundingClientRect();
+      top=document.querySelector('header .bar').getBoundingClientRect().bottom;
+      end=nav.height?nav.top:innerHeight
+    }
+    const r=el.getBoundingClientRect();
+    top+=7;end-=7;
     if(r.height>end-top)return;
     const delta=r.top<top?r.top-top:r.bottom>end?r.bottom-end:0;
-    if(delta)window.scrollBy({top:delta,behavior:'instant'})
+    if(delta)(dialog||window).scrollBy({top:delta,behavior:'instant'})
   }
   document.addEventListener('focusin',e=>{
     if(e.target.matches(':focus-visible'))revealControl(e.target)

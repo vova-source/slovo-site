@@ -42,7 +42,9 @@
 .letterKeys.spellKeys{display:flex;flex-wrap:wrap;gap:14px}
 .letterKeys.spellKeys button{width:auto;padding:10px 16px;height:auto;font-size:1.1rem;border-radius:12px}
 :is(.spelling,.doubleN) .missedWords span{white-space:pre-line;overflow-wrap:anywhere;max-width:100%}
-.dark .schoolSheet a,.dark .schoolSheet details a{color:var(--blue)}
+html:not(.dark) .record a.soft{color:#2354c7}
+.dark .schoolSheet a,.dark .schoolSheet details a,.dark .schoolFile a:first-child{color:var(--blue)}
+#panel :is(a,summary,button,input,select,textarea):focus-visible{outline-color:var(--accent)}
 .dark .schoolFile small{color:var(--muted)}
 .schoolFile span{overflow-wrap:anywhere}
 .week>div button{display:grid;justify-items:center;gap:2px;font-size:inherit;padding:4px 0;border-radius:12px;color:var(--muted)}
