@@ -404,7 +404,8 @@ $('games').onclick=e=>{
  }
 };
 document.addEventListener('keydown',e=>{
- if(!round||panel.open||e.repeat||e.altKey||e.metaKey||e.ctrlKey)return;
+ if(!round||e.defaultPrevented||e.isComposing||e.repeat||e.altKey||e.metaKey||e.ctrlKey)return;
+ if(document.querySelector('dialog[open]')||e.target.closest?.('input,textarea,select,[contenteditable]'))return;
  const {id,q,answers,index}=round;
  if(answers.length>index){
  if(['Enter',' '].includes(e.key)&&!e.target?.closest?.('a, input, nav, #stats')){e.preventDefault();advanceGame()}

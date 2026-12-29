@@ -308,8 +308,8 @@ function setup(){
    const requested=location.hash.slice(1);
    if(!physics&&requested==='interactive')group='live';
    tab=['all','videos','hw','games','pdf','wrong','saved'].includes(requested)?requested:'all';
-   const course=history.state?.tab===tab&&!history.state?.overlay&&history.state?.slovoCourses;
-   if(!catalogDialog()&&!course)history.replaceState({tab},'',location.href);
+   const dialog=history.state?.tab===tab&&!history.state?.overlay&&(history.state?.slovoCourses||history.state?.slovoFind);
+   if(!catalogDialog()&&!dialog)history.replaceState({tab},'',location.href);
    history.scrollRestoration='manual';navReady=true;
  }
 }

@@ -22,7 +22,7 @@ function openHit(hit,read){
   return;
  }
  if(here==='ru'){
-  if(page!=='all'||document.getElementById('catalog').hidden)switchPage('all');
+  if(document.getElementById('catalog').hidden||page!=='all'&&!history.state?.slovoFind)switchPage('all');
   openTask(n,read?'theory':'practice');
  }else if(read)theory(n);
  else choose(n);
@@ -31,9 +31,9 @@ function setup(){
  const trigger=document.getElementById('findOnPage');
  const finder=document.createElement('dialog');
  finder.id='finder';finder.setAttribute('aria-label','Поиск по всем предметам');
- finder.innerHTML='<div class="finderHead">'+trigger.innerHTML+'<input id="findText" type="search" aria-label="Номер, тема или раздел сайта" placeholder="Номер, тема, раздел" autocomplete="off" enterkeyhint="search"><button class="findClose" aria-label="Закрыть поиск">Закрыть</button></div>'+
+ finder.innerHTML='<div class="finderHead">'+trigger.innerHTML+'<input id="findText" type="search" aria-describedby="findKeys" aria-label="Номер, тема или раздел сайта" placeholder="Номер, тема, раздел" autocomplete="off" enterkeyhint="search"><button class="findClose" aria-label="Закрыть поиск">Закрыть</button></div>'+
   '<div class="findScope">'+Object.entries({any:'Все',...names}).map(([key,label])=>'<button data-subject="'+key+'">'+label+'</button>').join('')+'</div>'+
-  '<div class="findStatus" aria-live="polite"></div><div class="findList"></div><div class="findHint"><span>↑ ↓ &nbsp;Выбрать</span><span>Enter &nbsp;Открыть</span><span>Esc &nbsp;Закрыть</span></div>';
+  '<div class="findStatus" role="status" aria-live="polite" aria-atomic="true"><span class="findCount"></span><span class="findPosition"></span></div><div class="findList"></div><div class="findHint" id="findKeys"><span>↑ ↓ &nbsp;Выбрать</span><span>Enter &nbsp;Открыть</span><span>Esc &nbsp;Закрыть</span></div>';
  document.body.append(finder);
  const input=finder.querySelector('input'),list=finder.querySelector('.findList');
  let scope='any',active=0,hits=[];
@@ -60,6 +60,9 @@ function setup(){
  function highlight(i){
   active=Math.max(0,Math.min(hits.length-1,i));
   [...list.children].forEach((el,k)=>el.classList.toggle('picked',k===active));
+  const hit=hits[active];
+  const detail=hit?(hit.path?'Раздел':'№ '+hit.n)+' · '+hit.title+' · '+names[hit.subject]:'';
+  finder.querySelector('.findPosition').textContent=hit?' — '+(active+1)+' из '+hits.length+'. '+detail:'';
   list.children[active]?.scrollIntoView({block:'nearest',behavior:'instant'});
  }
  function draw(){
@@ -72,7 +75,7 @@ function setup(){
   const preferred=h=>norm(h.title)===val||norm(h.title).startsWith(val);
   hits=[...links.filter(preferred),...hits,...links.filter(h=>!preferred(h))];
   finder.querySelectorAll('[data-subject]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.subject===scope)));
-  finder.querySelector('.findStatus').textContent=hits.length?(val?'Найдено · '+hits.length:scope==='any'?'Ищи тему или раздел сайта, например «Прогресс»':'Темы и разделы · '+names[scope]):'Ничего не найдено. Попробуй номер или часть слова.';
+  finder.querySelector('.findCount').textContent=hits.length?(val?'Найдено · '+hits.length:scope==='any'?'Ищи тему или раздел сайта, например «Прогресс»':'Темы и разделы · '+names[scope]):'Ничего не найдено. Попробуй номер или часть слова.';
   list.replaceChildren();
   for(const [i,h] of hits.entries()){
    const row=document.createElement('div');row.className='findRow';
@@ -96,27 +99,62 @@ function setup(){
   }
   list.scrollTop=0;highlight(0);
  }
- function select(i,read){if(!hits[i])return;finder.close();openHit(hits[i],read)}
- finder.querySelector('.findClose').onclick=()=>finder.close();
+ // A single entry per search. Only the current dialog keeps its query, scope and rows.
+ let session=0;
+ function inSearch(){
+  const state=history.state;
+  return Number.isSafeInteger(state?.slovoFind)&&state.slovoFind>0&&!state.overlay&&!state.slovoTask&&!state.slovoCourses
+ }
+ function dismiss(after){
+  finder.close();
+  if(!inSearch()){after?.();return}
+  // Let the browser finish restoring the prior scroll position before jumping.
+  if(after)window.addEventListener('popstate',()=>setTimeout(after,0),{once:true});
+  history.back()
+ }
+ function select(i,read){
+  const hit=hits[i];if(!hit)return;
+  // Sections have different routing (including dialogs with no history of their own).
+  // Consume the search entry before navigating so Back will never re-run a command.
+  if(hit.path&&hit.subject===here)return dismiss(()=>openHit(hit,read));
+  if(i!==active)highlight(i);
+  finder.close();openHit(hit,read)
+ }
+ finder.querySelector('.findClose').onclick=()=>dismiss();
+ finder.oncancel=e=>{e.preventDefault();dismiss()};
  finder.querySelector('.findScope').onclick=e=>{
   if(!e.target.dataset.subject)return;scope=e.target.dataset.subject;draw();input.focus({preventScroll:true});
  };
  input.oninput=draw;
  input.onkeydown=e=>{
   if(e.isComposing)return;
-  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();finder.close();return}
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();dismiss();return}
   if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();highlight(active+(e.key==='ArrowUp'?-1:1))}
   if(e.key==='Enter'){e.preventDefault();select(active,false)}
  };
  finder.onclick=e=>{
   if(e.target!==finder)return;
   const r=finder.getBoundingClientRect();
-  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)finder.close();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss();
  };
  function show(){
   if(document.querySelector('dialog[open]'))return;
-  scope='any';input.value='';finder.showModal();draw();input.focus();
+  session=Date.now();
+  history.pushState({...history.state,slovoFind:session},'');
+  scope='any';input.value='';finder.showModal();draw();input.focus()
  }
+ function restoreSearch(){
+  if(!inSearch()){if(finder.open)finder.close();return}
+  if(document.querySelector('dialog[open]'))return;
+  const fresh=session!==history.state.slovoFind;
+  session=history.state.slovoFind;
+  finder.showModal();
+  if(fresh){scope='any';input.value='';draw()}
+  else highlight(active);
+  input.focus({preventScroll:true})
+ }
+ window.addEventListener('popstate',restoreSearch);
+ window.addEventListener('pageshow',restoreSearch);
  trigger.onclick=show;
  trigger.setAttribute('aria-label','Поиск тем и разделов сайта по всем трём предметам');trigger.title='Поиск по всем предметам · Ctrl+K';
  trigger.setAttribute('aria-keyshortcuts','Control+k Meta+k');
