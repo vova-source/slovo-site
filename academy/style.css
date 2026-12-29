@@ -603,3 +603,28 @@ body:has(#startNotice:not([hidden])) #studySkip{display:none}
  header .bar :is(#stats,button#progress) :is(.ring,#ring){display:none}
  header .bar .subjects :is(span,a){font-size:12px}
 }
+
+/* Use the space around the labels for tapping without expanding each card unnecessarily. */
+@media screen and (max-width:680px){
+ main .tools:has(#axFilterToggle:not([hidden])) :is(h2,.physToggle){max-width:calc(100% - 96px)}
+ main .tools .layoutChoice{padding:2px}
+ main .tools .layoutChoice button{width:40px;height:40px}
+ #grid article>:is(.row,.cardtop){min-height:40px}
+ #grid article :is(.bookmark,.star){width:40px;height:40px}
+ #grid article .cardtop .clip{min-height:40px;min-width:36px}
+ #grid article h3{margin:3px 0 5px}
+ #grid article h3 button{min-height:36px;max-width:100%}
+ #grid .axSkill{margin:0 0 4px}
+ #grid .axSkill button{min-height:40px}
+ #grid article .actions>*,.listMode #grid article .actions .soft{min-height:44px}
+ #grid article .cardlinks{margin:4px 0 -7px}
+ #grid article .cardlinks button{min-height:44px}
+ .listMode #grid article{padding-block:8px;row-gap:2px}
+ .listMode #grid article h3{padding:0}
+ .listMode #grid article h3 button{min-height:32px}
+ .listMode #grid .axSkill{margin:0}
+}
+@media screen and (max-width:379px){
+ .listMode #grid article:has(.clip) .cardtop{grid-column:1/-1}
+ .listMode #grid article:has(.clip) .actions{grid-row:2}
+}
