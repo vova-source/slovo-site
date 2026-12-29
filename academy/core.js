@@ -4,6 +4,55 @@ window.School=(()=>{
  const sub=/\/physics\//.test(location.pathname)?'physics':/\/math\//.test(location.pathname)?'math':'ru';
  const ru=sub==='ru',prefix='slovo.academy.1.',safe=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
  const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
+ // Never initialise a course or import history from an incomplete catalog.
+ const start=(()=>{
+  let failed=false,complete=false,accepted=false,notice;
+  const slow=setTimeout(()=>display(true),12000);
+  function display(waiting){
+   if(!document.body||complete)return;
+   if(!notice){
+    notice=document.createElement('section');
+    notice.id='startNotice';notice.setAttribute('aria-labelledby','startHeading');
+    const links=Object.entries(names).filter(([key])=>key!==sub).map(([key,label])=>{
+     const href=(ru?'':'../')+(key==='ru'?'':key+'/')+'index.html';
+     return '<a href="'+href+'">'+safe(label)+'</a>'
+    }).join('');
+    notice.innerHTML='<div><img alt="" width="42" height="42" src="'+(ru?'':'../')+'logo.svg"><strong>'+safe(names[sub])+'</strong>'+
+     '<h1 id="startHeading" role="alert"></h1><p></p><button type="button">Повторить загрузку</button>'+
+     '<h2>Другие предметы</h2><div>'+links+'</div></div>';
+    document.body.append(notice);
+    notice.querySelector('button').onclick=()=>location.reload()
+   }
+   notice.querySelector('h1').textContent=waiting?'Загрузка занимает больше времени':'Не удалось загрузить предмет';
+   notice.querySelector('p').textContent=waiting?'Можно подождать или повторить загрузку.':'Проверь подключение к интернету и попробуй ещё раз. Сохранённый прогресс останется на устройстве.';
+   document.documentElement.classList.add('startPaused');
+   if(!notice.contains(document.activeElement))notice.querySelector('button').focus({preventScroll:true})
+  }
+  function fail(){
+   if(complete)return;
+   failed=true;clearTimeout(slow);
+   if(document.body)display(false)
+  }
+  const resourceError=ev=>{
+   const tag=ev.target;
+   if(tag instanceof HTMLScriptElement&&tag.src&&!tag.async)fail();
+   else if(ev instanceof ErrorEvent&&ev.filename&&ev.filename.startsWith(new URL(ru?'./':'../',location.href).href))fail()
+  };
+  window.addEventListener('error',resourceError,true);
+  window.addEventListener('DOMContentLoaded',ev=>{
+   clearTimeout(slow);window.removeEventListener('error',resourceError,true);
+   if(failed||!accepted||typeof S.init!=='function'){
+    ev.stopImmediatePropagation();fail();return
+   }
+   complete=true;notice?.remove();document.documentElement.classList.remove('startPaused')
+  },{capture:true,once:true});
+  function accept(count){
+   const minimum=Number(document.body.dataset.catalogSize);
+   if(!Number.isInteger(count)||count<1||count<minimum)fail();
+   return accepted=!failed
+  }
+  return {accept,fail,get failed(){return failed}}
+ })();
  const get=(k,d={})=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
  const doc=(k,d)=>get(prefix+k,d),uid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
  const day=t=>{const d=new Date(t??Date.now());return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000};
@@ -67,7 +116,7 @@ window.School=(()=>{
   return access('files','put',data.id,data).catch(()=>alert('Запись не сохранена. Проверь доступное место.'))
  }
  const saveError=()=>{if(!$('#saveWarning'))document.body.insertAdjacentHTML('beforeend','<div id="saveWarning" role="alert">Браузер не сохранил историю. Скачай копию данных.</div>')};
- const S={keys,names,sub,ru,prefix,safe,$,all,get,doc,put,uid,day,iso,date,snapshot,access,saveSnapshot,importRows,events,docs,cards,file,ready,handlers:{},pending:{},saveError};
+ const S={keys,names,sub,ru,start,prefix,safe,$,all,get,doc,put,uid,day,iso,date,snapshot,access,saveSnapshot,importRows,events,docs,cards,file,ready,handlers:{},pending:{},saveError};
  const steps=[1,3,7,14,30,60];
  function apply(a){applyTo(a,cards)}
  function applyTo(a,queue){

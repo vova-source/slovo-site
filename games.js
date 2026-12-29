@@ -415,7 +415,7 @@ document.addEventListener('keydown',e=>{
  if(q.choices.includes(choice)){e.preventDefault();answerGame(String(choice))}
 });
 window.addEventListener('hashchange',gameRoute);
-if(location.hash)gameRoute();
+if(location.hash&&!School.start.failed)gameRoute();
  // Ассоциации по материалу «Запоминалки для словарных слов», урок 12, задание 9.
 const wordMemory={
  каморка:'В кАМОРке спряталось итальянское amore — «любовь».',

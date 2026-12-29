@@ -927,13 +927,14 @@ document.addEventListener('click',e=>{
   updateStudyList(el,()=>act(action))
  }else act(action)
 });
-update();
 async function boot(){
+ if(!School.start.accept(typeof taskBank==='undefined'?0:taskBank.length))return;
+ update();
  db=physics?taskBank:mathLab.prepare(taskBank);ids=new Map(db.map(t=>[t[0],t]));byN=titles.map((_,n)=>db.filter(t=>t[1]===n));
  $('#begin').disabled=false;render();
  if(group==='live')requestAnimationFrame(()=>$('#chips')?.scrollIntoView({block:'start'}));
 }
-boot().catch(e=>{$('#meta').textContent='Не удалось открыть банк. Открой сайт в актуальной версии Chrome, Яндекс Браузера или Edge.';console.error(e)});
+boot().catch(()=>School.start.fail());
 
 
 const guides=physics?physicsTopics.guides:['',

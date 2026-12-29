@@ -112,7 +112,7 @@ function restoreView(v){
   showGameFeedback(r,r.choice,key,r.answers[r.index],r.index===r.deck.length-1);
  }
 }
-if(state._restoreView){
+if(state._restoreView&&!School.start.failed){
  const view=state._restoreView;
  delete state._restoreView;
  restoreView(view);persist();

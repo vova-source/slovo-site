@@ -51,7 +51,7 @@ const physThemes=[
   [8,"Погрешность косвенных измерений"],
   [8,"Экспериментальное исследование"],
   [9,"Теоретические утверждения"]
-].map(([section,title],id)=>({id,section,title,rows:taskBank.filter(t=>t[2]===title)}));
+].map(([section,title],id)=>({id,section,title,rows:typeof taskBank==='undefined'?[]:taskBank.filter(t=>t[2]===title)}));
 
 function physToggle(){
  return `<div class="physToggle" role="group" aria-label="Группировка заданий">

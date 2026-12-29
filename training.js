@@ -84,7 +84,7 @@ function dailyPlan(){
  const last=item(fresh.some(j=>!used.includes(j))?'Новое':'Закрепление',[...fresh.filter(j=>topicOf(j)!==weak),...fresh,...shuffle(pool)]);
  return [a,b,last,review];
 }
-const bankExercises=new Set(Object.values(bankLookup));
+const bankExercises=new Set(typeof bankLookup==='undefined'?[]:Object.values(bankLookup));
 const bankIds=n=>ids(n).filter(id=>dataFor(id).hw?.bankId);
 function bankMenu(){
  const groups=numbers.map(n=>bankIds(n));
