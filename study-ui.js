@@ -94,7 +94,22 @@
       if(el.tabIndex>=0&&available(el))return el
     }
   };
+  // Enter moves to the first matching material without opening a new tab or changing progress.
+  function firstMaterial(library){
+    const row=library.querySelector('.lesson');
+    if(!row){
+      const reviews=document.querySelector('#extra [data-do^="clips:"]');
+      return available(reviews)?reviews:null
+    }
+    const selector={videos:'a[data-clip]',hw:'a.soft',pdf:'a.outline, a.soft'}[library.dataset.kind];
+    const link=row.querySelector(selector);
+    if(available(link))return link;
+    const course=row.querySelector('a.schoolLink');
+    return available(course)?course:null
+  }
   const listTarget=()=>{
+    const library=document.getElementById('library');
+    if(library)return firstMaterial(library);
     const grid=document.getElementById('grid');
     if(!grid||grid.closest('[hidden]'))return;
     const item=grid.querySelector('article[data-topic] h3 button');
@@ -114,6 +129,8 @@
     if(e.key!=='Enter'||e.isComposing)return;
     e.preventDefault();
     if(e.repeat)return;
+    const library=document.getElementById('library');
+    if(library){firstMaterial(library)?.focus();return}
     const actions=document.querySelectorAll('#extra .taskLink, #grid .actions :is([data-solve],[data-do^="choose:"],[data-do^="retry:"],[data-do^="single:"],[data-do^="themeOpen:"])');
     let single;
     for(const action of actions){

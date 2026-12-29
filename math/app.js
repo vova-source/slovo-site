@@ -402,7 +402,12 @@ function render(){
  input.onkeydown=studySearchKey;
  input.oninput=()=>{query=input.value;results()};
  $('#filter').value=filter;$('#filter').onchange=e=>{filter=e.target.value;results()};
- if(lib){$('#block').value=block;$('#block').onchange=e=>{block=e.target.value;results()}}
+ if(lib){
+  $('#library').dataset.kind=tab;
+  input.enterKeyHint='search';
+  input.setAttribute('aria-description','Введи тему, «урок 9» или «задание 9». Enter переведёт к первому результату.');
+  $('#block').value=block;$('#block').onchange=e=>{block=e.target.value;results()}
+ }
  results()
 }
 const normalize=s=>s.toLowerCase().replaceAll('ё','е').replace(/\s+/g,' ').trim();
