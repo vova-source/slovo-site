@@ -296,9 +296,38 @@ function practice(n){
  ${n===27?essay():`<form id="practice">${quickChoices(dataFor(activeId()))}<div class="row"><input id="answer" class="field" required autocomplete="off" aria-label="Ответ" placeholder="${placeholder}" ${/^\d/.test(keyFor(n))?'inputmode="numeric"':''} value="${esc(state.answers[activeId()]||'')}"><button class="primary">Проверить</button></div><p role="alert" class="error"></p></form>`}
  <div id="result" aria-live="polite"></div>`;
 }
+// One history entry per task dialog. Switching tabs and variants changes that entry in place.
+let taskInHistory=false;
+function restoreTaskDialog(){
+ const task=history.state?.slovoTask;
+ if(!task||panel.open||$('catalog').hidden||School.start.failed)return;
+ const {n,tab,index}=task;
+ if(!Number.isInteger(n)||n<1||n>lessons.length||!['theory','video','practice'].includes(tab))return;
+ if(document.activeElement===document.body){
+  const key={theory:'theory',video:'watch',practice:'solve'}[tab];
+  $('grid').querySelector('.actions [data-'+key+'="'+n+'"]')?.focus({preventScroll:true})
+ }
+ openTask(n,tab,index)
+}
+window.addEventListener('pageshow',restoreTaskDialog);
+window.addEventListener('popstate',e=>{
+ if(e.state?.slovoTask){
+  // A game link also changes the hash. Let the route restore the underlying catalog first.
+  requestAnimationFrame(restoreTaskDialog)
+ }else if(taskInHistory){
+  taskInHistory=false;
+  if(panel.open)panel.close()
+ }
+});
 function openTask(n,tab,index=firstVariant(n)){
  variant=hasPracticeVariant(n,index)?index:firstVariant(n);
  current=n;modal(lessons[n-1][0],{practice,theory,video}[tab](n),true,tab);
+ const previous=history.state?.slovoTask;
+ if(previous?.n!==n||previous.tab!==tab||previous.index!==variant){
+  const method=previous?'replaceState':'pushState';
+  history[method]({...history.state,slovoTask:{n,tab,index:variant}},'',location.href)
+ }
+ taskInHistory=true
 }
 function matches(n,raw,key=keyFor(n)){
  const normalize=value=>clean(value).replace(/[\s,.;‑–—-]+/g,'');
@@ -400,7 +429,13 @@ $('links').onclick=()=>{
 };
 if(School.start.accept(total)){initDays();setupReviews();draw()}
 
-panel.addEventListener('close',()=>{if(!$('catalog').hidden)redrawStudyCatalog(panel,draw)});
+panel.addEventListener('close',()=>{
+ if(panel.open)return;
+ const back=taskInHistory&&history.state?.slovoTask;
+ taskInHistory=false;
+ if(!$('catalog').hidden)redrawStudyCatalog(panel,draw);
+ if(back)history.back()
+});
 for(const box of [$('study'),$('materials')]){
  box.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.id&&!b.classList.contains('dismiss'))studyAction(b.dataset,b)});
 }
