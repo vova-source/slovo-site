@@ -272,11 +272,22 @@
  pageFn('filters',()=>{
   show('Отбор заданий',field('Статус',select('axLevel',[['','Любой'],...statuses.map((s,i)=>[i,s])],f.level))+field('Показать',select('axFocus',[['','Все'],...Object.entries(focusLabels)],f.focus))+field('Источник',select('axSource',A.sources,f.source))+field('Уровень ЕГЭ по ФИПИ',select('axDifficulty',['Любой',...new Set(nums().map(n=>A.difficulty(n)))],f.difficulty))+field('Сложность по моим ответам',select('axHard',['Любая','Высокая','Средняя','Низкая'],f.hard))+field('Сначала',select('axSort',[['','По номеру'],...Object.entries(sortLabels)],f.sort))+wrap(btn('applyFilters','Применить','solid')+btn('applyFilters:reset','Сбросить')))
  });
- H.applyFilters=reset=>{
-  f=reset?{}:Object.fromEntries(['level','focus','source','difficulty','hard','sort'].map(k=>[k,$('#ax'+k[0].toUpperCase()+k.slice(1)).value]));
+ const filterDefaults={level:'',focus:'',source:'Все',difficulty:'Любой',hard:'Любая',sort:''};
+ function refreshFilters(next=-1){
   put('filters.'+sub,f);hide();A.refresh();
-  const toggle=$('#axFilterToggle');
-  if(toggle&&!toggle.hidden)toggle.focus({preventScroll:true})
+  const chips=all('#axFilter .axCriterion');
+  const target=chips[Math.min(next,chips.length-1)]||$('#axFilterToggle');
+  if(target&&!target.hidden)target.focus({preventScroll:true})
+ }
+ H.applyFilters=reset=>{
+  f=reset?{}:Object.fromEntries(Object.keys(filterDefaults).map(k=>[k,$('#ax'+k[0].toUpperCase()+k.slice(1)).value]));
+  refreshFilters()
+ };
+ H.dropFilter=key=>{
+  if(!Object.hasOwn(filterDefaults,key))return;
+  const next=all('#axFilter .axCriterion').findIndex(el=>el.dataset.criterion===key);
+  f={...f,[key]:filterDefaults[key]};
+  refreshFilters(next)
  };
  function paint(){
   if(!A.loaded)return;
@@ -319,8 +330,13 @@
    target?.focus({preventScroll:true})
   }
   const length=articles.filter(el=>!el.hidden).length;
-  const labels=[f.level&&statuses[f.level],focusLabels[f.focus],f.source!=='Все'&&f.source,
-   f.difficulty&&f.difficulty!=='Любой'&&f.difficulty+' уровень',f.hard&&f.hard!=='Любая'&&'Сложность — '+f.hard.toLowerCase(),sortLabels[f.sort]].filter(Boolean);
+  const criteria=Object.entries({
+   level:f.level&&statuses[f.level],focus:focusLabels[f.focus],source:f.source!=='Все'&&f.source,
+   difficulty:f.difficulty&&f.difficulty!=='Любой'&&f.difficulty+' уровень',
+   hard:f.hard&&f.hard!=='Любая'&&'Сложность — '+f.hard.toLowerCase(),sort:sortLabels[f.sort]
+  }).filter(([,label])=>label);
+  const labels=criteria.map(([,label])=>label);
+  const canFilter=!!articles.length||!!grid.querySelector('[data-topic-empty]');
   const anchor=$('main .tools .filter,main .tools .select');
   let control=$('#axFilterToggle');
   if(!control&&anchor){
@@ -329,16 +345,21 @@
    anchor.after(control)
   }
   if(control){
-   control.hidden=!articles.length;
+   control.hidden=!canFilter;
    control.classList.toggle('active',!!labels.length);
    control.title='Фильтры'+(labels.length?' · '+labels.join(' · '):'');
    control.setAttribute('aria-label',control.title)
   }
   const summary=$('#axFilter');
-  summary.hidden=!articles.length||(!labels.length&&!!control);
+  summary.hidden=!canFilter||(!labels.length&&!!control);
   summary.innerHTML=(control?'':btn('filters','Фильтры'))+
-   (labels.length?'<small>'+e(labels.join(' · '))+'</small>'+btn('applyFilters:reset','Сбросить','plain'):'')+
-   (articles.length&&!length?note('Нет заданий с такими параметрами. Измени фильтры.'):'');
+   criteria.map(([key,label])=>{
+    const action=criteria.length===1?'applyFilters:reset':'dropFilter:'+key;
+    const hint=key==='sort'?'Убрать сортировку':'Снять фильтр';
+    return '<button type="button" class="axBtn axCriterion" data-ax="'+action+'" data-criterion="'+key+'" aria-label="'+e(label)+' · '+hint+'" title="'+hint+'">'+e(label)+'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 4l8 8m0-8-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>'
+   }).join('')+
+   (criteria.length>1?btn('applyFilters:reset','Сбросить отбор','plain'):'')+
+   (articles.length&&!length?note('Нет подходящих заданий. Сними фильтр или измени условия отбора.'):'');
   if(articles.length&&$('#count'))$('#count').textContent=length
  }
  pageFn('topic',value=>{

@@ -405,6 +405,7 @@ function lessonResults(q,number){
 }
 function results(){
  const q=studyQuery(normalize(query)),number=studyMaterialNumber(query),extra=$('#extra');extra.innerHTML='';$('#tails').innerHTML='';
+ $('#resetSearch').textContent=resetLabel();
  $('#resetSearch').hidden=!(filter||q||view!=='all'||block||group);
  if($('#library'))return lessonResults(q,number);
  if(physics&&tab==='all'&&state.byTheme)return physCatalogue(q);
@@ -430,13 +431,18 @@ function results(){
  <h3>${btn('theory:'+n,titles[n],'')}</h3>
  <div class="actions">${btn('theory:'+n,'Теория','outline','book')}${btn((tab==='wrong'?'retry:':'choose:')+n,'Решать','soft','pen')}</div>
  <div class="cardlinks">${clips?btn('clips:'+n,'Видео · '+clips,'','video','Видеоуроки к заданию '+n):''}${btn('sheet:'+n,'PDF','','file','PDF к заданию '+n)}${wrong&&tab!=='wrong'?btn('mistakes:'+n,plural(wrong,['ошибка','ошибки','ошибок']),'bad right'):''}</div></article>`
- }).join('')||(!pinned.length&&!saved.length&&!matches.length?empty():'');
+ }).join('')||(!pinned.length&&!saved.length&&!matches.length?empty(tab!=='saved'||!group||group==='topics'):'');
+ if($('#grid .empty [data-do="reset"]'))$('#resetSearch').hidden=true;
  if(saved.length)$('#tails').innerHTML='<div class="list">'+saved.map(lessonRow).join('')+'</div>';
  School.paint?.();
 }
-function empty(){
+function resetLabel(){
+ if(!filter&&!group&&!block&&view==='all')return 'Очистить поиск';
+ return query?'Сбросить поиск и выбор':'Сбросить выбор'
+}
+function empty(topics=false){
  const constrained=query||filter||block||group||view!=='all';
- return `<div class="empty"><h3>${constrained?'Ничего не найдено':tab==='wrong'?state.formulaErrors?.length?'Ошибки по формулам — '+state.formulaErrors.length:'Ошибок пока нет':'Пока здесь пусто'}</h3><p>${constrained?'Попробуй другую тему или убери фильтры.':tab==='wrong'?'После неверного ответа задание появится здесь.':'Нажми на закладку у темы, задачи или урока, чтобы сохранить их здесь.'}</p>${btn(constrained?'reset':'home',constrained?'Сбросить фильтры':'К заданиям','soft')}</div>`
+ return `<div class="empty"${topics&&constrained?' data-topic-empty':''}><h3>${constrained?'Ничего не найдено':tab==='wrong'?state.formulaErrors?.length?'Ошибки по формулам — '+state.formulaErrors.length:'Ошибок пока нет':'Пока здесь пусто'}</h3><p>${constrained?'Попробуй другую тему или убери фильтры.':tab==='wrong'?'После неверного ответа задание появится здесь.':'Нажми на закладку у темы, задачи или урока, чтобы сохранить их здесь.'}</p>${btn(constrained?'reset':'home',constrained?resetLabel():'К заданиям','soft')}</div>`
 }
 function reviewActions(t){
  const context='задание '+t[1]+' · ID '+t[0];

@@ -128,6 +128,8 @@ function refreshShortcuts(){
 }
 function draw(){
  const shown=filterNumbers();
+ const resetLabel=$('section').value?($('query').value?'Сбросить поиск и раздел':'Сбросить раздел'):'Очистить поиск';
+ $('clearSearch').textContent=resetLabel;
  $('clearSearch').hidden=!shown.length||(!$('query').value&&!$('section').value);
  $('reviewCount').textContent='Повторить · '+reviewIds().length;
  $('reviewCount').hidden=page==='all'||page==='wrong'||!reviewIds().length;
@@ -153,7 +155,7 @@ function draw(){
  }).join('');
  if(!shown.length){
  const filter=$('query').value||$('section').value;
- $('grid').innerHTML='<div class="empty"><h3>'+(filter?'Ничего не найдено':page==='saved'?'Здесь будут избранные задания':Object.values(state.games||{}).some(g=>g.missed?.length)?'В заданиях ошибок нет. Есть слова для повторения.':'Пока нет ошибок')+'</h3>'+(filter?'Попробуй изменить номер или тему.':page==='saved'?'Нажми на закладку в карточке задания.':'Задания с неверным ответом попадут сюда для повторения.')+'<br><button class="soft" data-reset>'+(filter?'Сбросить фильтры':'Все задания')+'</button></div>';
+ $('grid').innerHTML='<div class="empty"'+(filter?' data-topic-empty':'')+'><h3>'+(filter?'Ничего не найдено':page==='saved'?'Здесь будут избранные задания':Object.values(state.games||{}).some(g=>g.missed?.length)?'В заданиях ошибок нет. Есть слова для повторения.':'Пока нет ошибок')+'</h3>'+(filter?'Попробуй изменить номер или тему.':page==='saved'?'Нажми на закладку в карточке задания.':'Задания с неверным ответом попадут сюда для повторения.')+'<br><button class="soft" data-reset>'+(filter?resetLabel:'Все задания')+'</button></div>';
  }
  School.paint?.();
 }
