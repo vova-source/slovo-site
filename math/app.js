@@ -775,7 +775,7 @@ async function printTasks(tasks,name=''){
  const run=++printRun,owner=dlg.open?dlg.querySelector('#title'):null,paper=$('#paper');
  const active=()=>run===printRun&&(!owner||owner.isConnected&&dlg.open);
  document.getElementById('printIssue')?.remove();
- paper.replaceChildren();
+ paper.classList.remove('printMeasure');paper.replaceChildren();
  function retry(message){
   if(!active())return;
   paper.replaceChildren();
@@ -796,6 +796,11 @@ async function printTasks(tasks,name=''){
  const pictures=[...paper.querySelectorAll('img')];
  // Paper stays hidden until printing. Its diagrams must load even outside the viewport.
  for(const img of pictures)img.loading='eager';
+ // A display:none sheet does not request the fonts needed for its equations.
+ if(paper.querySelector('.katex')){
+  paper.classList.add('printMeasure');
+  void paper.offsetHeight
+ }
  let timeout;
  try{
   await Promise.race([
@@ -803,7 +808,7 @@ async function printTasks(tasks,name=''){
    new Promise((_,fail)=>{timeout=setTimeout(fail,30000)})
   ])
  }catch{return retry('Не удалось загрузить все рисунки и шрифты. Список заданий сохранён.')}
- finally{clearTimeout(timeout)}
+ finally{clearTimeout(timeout);if(run===printRun)paper.classList.remove('printMeasure')}
  if(active())window.print();
  else if(run===printRun)paper.replaceChildren()
 }

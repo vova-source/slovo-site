@@ -149,7 +149,13 @@ function formulaPlay(){
  ${answered?`<div role="status" class="formulaNote ${marks[pos]?'g-yes':'g-no'}"><b>${marks[pos]?'Верно!':'Ошибка. Верный ответ'}</b> ${equation(card.right)}<p>${esc(card.why)}</p></div>
  <div class="continue">${btn(last?'finish':'next',last?'Итоги':'Дальше','g-play g-wide',last?'cup':'play')}</div>`:`<div class="g-under"><small>Выбери формулу</small>${btn('endGame','Завершить игру','link')}</div>`}</div>`);
  const options=dlg.querySelector('.g-choices');
- if([...options.querySelectorAll('.katex')].some(tex=>tex.getBoundingClientRect().width>tex.closest('button').clientWidth-12))options.classList.add('longFormula');
+ const fit=()=>{
+  if(!options.isConnected)return;
+  options.classList.remove('longFormula');
+  if([...options.querySelectorAll('.katex')].some(tex=>tex.getBoundingClientRect().width>tex.closest('button').clientWidth-12))options.classList.add('longFormula')
+ };
+ fit();
+ if(document.fonts?.status==='loading')document.fonts.ready.then(fit);
  if(answered)dlg.querySelector('.continue button').focus({preventScroll:true})
 }
 function formulaPick(i){
