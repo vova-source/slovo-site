@@ -54,12 +54,16 @@
     up.id='toTop';
     up.setAttribute('aria-label','Наверх');
     up.innerHTML=icon('next');
-    up.onclick=()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    up.onclick=e=>window.scrollTo({top:0,behavior:!e.detail||matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
     document.body.append(up);
     const sync=()=>{up.hidden=scrollY<690};
     window.addEventListener('scroll',sync,{passive:true});
     sync();
   }
+  // Move keyboard focus before the scroll hides the button in all three subjects.
+  document.getElementById('toTop').addEventListener('click',e=>{
+    if(!e.detail)document.querySelector('.brand')?.focus({preventScroll:true})
+  });
   // Keep the current catalog and filters while returning to the search box.
   const bar=document.querySelector('header .bar');
   const jump=document.createElement('button');

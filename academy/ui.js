@@ -163,10 +163,17 @@
    if(active)el.setAttribute('aria-current','location');else el.removeAttribute('aria-current')
   })
  }
- function reachCatalog(home=false){
+ function reachCatalog(home=false,keyboard=false){
   const tools=$('main .tools');if(!tools)return;
   const top=home?0:scrollY+tools.getBoundingClientRect().top-topInset();
   window.scrollTo({top:Math.max(0,top),behavior:'instant'});
+  if(keyboard){
+   const dest=home?$('main h1'):tools.querySelector('h2,.physToggle [aria-pressed="true"]');
+   if(dest?.offsetWidth){
+    if(dest.matches('h1,h2'))dest.tabIndex=-1;
+    dest.focus({preventScroll:true})
+   }
+  }
   markSection()
  }
  function menu(){
@@ -183,7 +190,7 @@
   put('menu',{...doc('menu'),compact:!doc('menu').compact});menu();
   $('#axNav>.axBtn').focus({preventScroll:true})
  };
- H.nav=key=>{
+ H.nav=(key,keyboard=trigger?.matches(':focus-visible')&&trigger.dataset.ax==='nav:'+key)=>{
   const panel=$('#materials');
   if(panel.hidePopover&&panel.matches(':popover-open'))panel.hidePopover();
   if(panel.classList.contains('expanded'))$('.materialToggle').click();
@@ -195,7 +202,7 @@
   if(ru&&id)return $(id).click();
   const dest=({home:'all',bank:'all',files:'pdf'})[key]||key;
   if(dest!=='all'||currentSection()!==dest){if(ru)$('[data-page="'+dest+'"]').click();else navigate(dest)}
-  if(dest==='all')reachCatalog(key==='home');
+  if(dest==='all')reachCatalog(key==='home',keyboard);
   else window.scrollTo(0,0)
  };
  H.go=(n,mode)=>A.go(+n,mode);
@@ -390,15 +397,16 @@
   // All subjects share the landing page and catalog. Jump within it without resetting the search.
   rail.addEventListener('click',ev=>{
    if(!ev.target.closest('[data-page="all"],[data-do="tab:all"]'))return;
+   const keyboard=ev.isTrusted&&ev.detail===0;
    if(currentSection()==='all'){
-    ev.preventDefault();ev.stopPropagation();reachCatalog()
+    ev.preventDefault();ev.stopPropagation();reachCatalog(false,keyboard)
    }else if(ev.isTrusted)requestAnimationFrame(()=>{
-    if(currentSection()==='all'&&scrollY===0)reachCatalog()
+    if(currentSection()==='all'&&(keyboard||scrollY===0))reachCatalog(false,keyboard)
    })
   },true);
   $('.brand').addEventListener('click',ev=>{
    if(ev.button||ev.ctrlKey||ev.metaKey||ev.altKey||ev.shiftKey)return;
-   ev.preventDefault();H.nav('home')
+   ev.preventDefault();H.nav('home',ev.isTrusted&&ev.detail===0)
   });
   let scheduled=false;
   function scheduleMark(){
