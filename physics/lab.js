@@ -100,7 +100,7 @@ function themeOpen(index){
  $('#themeNum').onchange=change;change()
 }
 function themeVideos(index){
- modal(esc(physThemes[index].title),`${btn('themeOpen:'+index,'К тренировке','soft','pen')}<div class="list">${themeTasks(index).filter(t=>t[8]).map(t=>`<div class="lesson"><b>№ ${t[1]} · ID ${t[0]}</b><div class="tags">${link(t[8],'Смотреть разбор','rutube')}${btn('single:'+t[0],'Решить','outline','pen')}</div></div>`).join('')}</div>`)
+ modal(esc(physThemes[index].title),`${btn('themeOpen:'+index,'К тренировке','soft','pen')}<div class="list">${themeTasks(index).filter(t=>t[8]).map(t=>`<div class="lesson"><b>№ ${t[1]} · ID ${t[0]}</b>${reviewActions(t)}</div>`).join('')}</div>`)
 }
 
 const formulaIndex=new Map(formulaCards.map(card=>[card.id,card]));

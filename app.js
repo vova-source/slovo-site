@@ -228,8 +228,8 @@ const videoLink=n=>{
 function library(n){
  const ids=n?topics[n]||[]:Object.keys(videos);
  return ids.map(i=>{
- const {url,source,title}=videos[i];
- return `<div class="record"><small>Урок ${i}</small><h3>${esc(title)}</h3><div class="row">${videoURL(url)?'<a class="soft" href="'+esc(url)+'"'+ext+'>'+icon('video')+'RuTube</a>':''}<a class="outline" href="${esc(source)}"${ext}>Урок в 100points</a></div>${lessonFile(i)}${moreFiles(i)}</div>`;
+ const {url,source,title}=videos[i],context=esc('урок '+i+' · '+title);
+ return `<div class="record"><small>Урок ${i}</small><h3>${esc(title)}</h3><div class="row">${videoURL(url)?'<a class="soft" href="'+esc(url)+'"'+ext+' aria-label="RuTube · '+context+'">'+icon('video')+'RuTube</a>':''}<a class="outline" href="${esc(source)}"${ext} aria-label="Урок в 100points · ${context}">Урок в 100points</a></div>${lessonFile(i)}${moreFiles(i)}</div>`;
  }).join('');
 }
 function taskShortcuts(n){

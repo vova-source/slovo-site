@@ -17,8 +17,8 @@ file:'M5 3h10l5 5v13H5zM14 3v6h6M9 13h7m-7 4h5',x:'m6 6 12 12M18 6 6 18',clock:'
 video:'M3 5h13v14H3zM16 10l6-4v12l-6-4',check:'m4 12 5 5L20 6'};
 const ic=k=>`<svg class="ico" viewBox="0 0 24 24" fill="${['play','fire'].includes(k)?'currentColor':'none'}" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="${icons[k]}"/></svg>`,
 esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),
-btn=(a,t,c='outline',i='',label='',pressed)=>`<button class="${c}" data-do="${a}" ${pressed==null?'':'aria-pressed="'+pressed+'" '}${label?'aria-label="'+esc(label)+'" title="'+esc(label)+'"':''}>${i?ic(i):''}${t}</button>`,
-link=(u,t,c='link')=>`<a class="${c}" target="_blank" rel="noopener noreferrer" href="${esc(u)}">${esc(t)}</a>`,
+btn=(a,t,c='outline',i='',label='',pressed,hint=label)=>`<button class="${c}" data-do="${a}" ${pressed==null?'':'aria-pressed="'+pressed+'" '}${label?'aria-label="'+esc(label)+'" title="'+esc(hint)+'"':''}>${i?ic(i):''}${t}</button>`,
+link=(u,t,c='link',context='')=>`<a class="${c}" target="_blank" rel="noopener noreferrer" href="${esc(u)}"${context?' aria-label="'+esc(t+' · '+context)+'"':''}>${esc(t)}</a>`,
 sel=(id,values,label)=>`<label class="select">${ic('sliders')}<select id="${id}" aria-label="${label}">${values.map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join('')}</select>${ic('down')}</label>`;
 const titles=physics?physicsTopics.titles:['','Планиметрия','Векторы','Стереометрия','Начала теории вероятностей','Вероятности сложных событий','Простейшие уравнения','Вычисления и преобразования','Производная функции и её график','Задачи с прикладным содержанием','Текстовые задачи','Графики функций','Исследование функции с помощью производной','Уравнения','Стереометрическая задача','Неравенства','Финансовая математика','Планиметрическая задача','Задача с параметром','Числа и их свойства'];
 const cats=physics?physicsTopics.cats:['Все разделы','Геометрия','Алгебра','Вероятность','Функции','Задачи'],cat=physics?physicsTopics.cat:[0,1,1,1,3,3,2,2,4,5,5,4,4,2,1,2,5,1,2,2],ns=titles.map((_,i)=>i).slice(1),sections=[['all','Задания','grid'],['hw','Домашки','book'],['games','Игры','game'],['saved','Избранное','save'],['wrong','Ошибки','again']];
@@ -439,16 +439,22 @@ function empty(){
  const constrained=query||filter||block||group||view!=='all';
  return `<div class="empty"><h3>${constrained?'Ничего не найдено':tab==='wrong'?state.formulaErrors?.length?'Ошибки по формулам — '+state.formulaErrors.length:'Ошибок пока нет':'Пока здесь пусто'}</h3><p>${constrained?'Попробуй другую тему или убери фильтры.':tab==='wrong'?'После неверного ответа задание появится здесь.':'Нажми на закладку у темы, задачи или урока, чтобы сохранить их здесь.'}</p>${btn(constrained?'reset':'home',constrained?'Сбросить фильтры':'К заданиям','soft')}</div>`
 }
+function reviewActions(t){
+ const context='задание '+t[1]+' · ID '+t[0];
+ return `<div class="tags">${link(t[8],'Смотреть разбор','rutube',context)}${btn('single:'+t[0],'Решить','outline','pen','Решить · '+context)}</div>`
+}
 function clipLink(l,title){
- if(physics)return l.clips.map((url,i)=>'<a class="rutube" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'" data-clip="'+l.id+'">'+ic('play')+esc(title&&l.clips.length===1?title:l.clipNames[i])+'</a>').join('');
- return `<a class="rutube" target="_blank" rel="noopener noreferrer" href="${esc(l.clip)}" data-clip="${l.id}" aria-label="${esc('Rutube · '+l.name)}">${ic('play')}${title||(l.geo?'Rutube':'Rutube · Короткая версия')}</a>`
+ const clip=(url,label)=>`<a class="rutube" target="_blank" rel="noopener noreferrer" href="${esc(url)}" data-clip="${l.id}" aria-label="${esc(label+' · '+displayTitle(l))}">${ic('play')}${esc(label)}</a>`;
+ if(physics)return l.clips.map((url,i)=>clip(url,title&&l.clips.length===1?title:l.clipNames[i])).join('');
+ return clip(l.clip,title||(l.geo?'Rutube':'Rutube · Короткая версия'))
 }
 function lessonRow(l){
  const hw=tab==='hw',mark=hw?state.hw.includes(l.id):state.watched.includes(l.id),saved=state.bookmarks.includes(l.id),video=l.clip?clipLink(l):physics?'':l.no?'<small>Короткой записи пока нет</small>':'';
- const check=hw||tab==='videos'&&l.clip?btn('complete:'+l.id,mark?(hw?'Готово':'Просмотрено'):(hw?'Выполнено':'Просмотрено'),'completion '+(mark?'checked':''),mark?'check':'circle',mark?'Снять отметку':hw?'Отметить домашку выполненной':'Отметить видео просмотренным'):'';
+ const name=displayTitle(l),label=hw?(mark?'Готово':'Выполнено'):'Просмотрено';
+ const check=hw||tab==='videos'&&l.clip?btn('complete:'+l.id,label,'completion '+(mark?'checked':''),mark?'check':'circle',label+' · '+name,mark,mark?'Снять отметку':hw?'Отметить домашку выполненной':'Отметить видео просмотренным'):'';
  const files=l.files.filter(([k])=>tab!=='pdf'||fileMatches(k,view)).sort(([a],[b])=>hw?Number(b==='ДЗ')-Number(a==='ДЗ'):0);
- return `<div class="lesson" id="lesson-${l.id}"><div class="lessonhead"><div><small>${l.course===3848?'Клуб 110':l.geo?'Теория планиметрии':'Блок '+l.block} ${l.topics.length?'· В банке '+l.topics.map(n=>'№ '+n).join(', '):''}</small><h3>${esc(displayTitle(l))}</h3>${l.note?'<small>'+esc(l.note)+'</small>':''}</div><div class="row">${check}${btn('bookmark:'+l.id,'','round star'+(saved?' on':''),'save',(saved?'Убрать урок из избранного':'Сохранить урок')+' · '+displayTitle(l),saved)}</div></div>
- <div class="tags">${video}${files.map(([k,f,label])=>link(pdfUrl+f,(label||k)+' · PDF',hw&&k==='ДЗ'?'soft':'outline')).join('')}${link(courseUrl+'lesson/'+l.id,'В школе','schoolLink')}</div></div>`
+ return `<div class="lesson" id="lesson-${l.id}"><div class="lessonhead"><div><small>${l.course===3848?'Клуб 110':l.geo?'Теория планиметрии':'Блок '+l.block} ${l.topics.length?'· В банке '+l.topics.map(n=>'№ '+n).join(', '):''}</small><h3>${esc(name)}</h3>${l.note?'<small>'+esc(l.note)+'</small>':''}</div><div class="row">${check}${btn('bookmark:'+l.id,'','round star'+(saved?' on':''),'save',(saved?'Убрать урок из избранного':'Сохранить урок')+' · '+name,saved)}</div></div>
+ <div class="tags">${video}${files.map(([k,f,label])=>link(pdfUrl+f,(label||k)+' · PDF',hw&&k==='ДЗ'?'soft':'outline',name)).join('')}${link(courseUrl+'lesson/'+l.id,'В школе','schoolLink',name)}</div></div>`
 }
 
 function modal(title,html){
@@ -492,7 +498,7 @@ function physicsVideos(n){
  ${courses.length?btn('videoCourse:'+n,'Уроки курса · '+courses.length,'soft','video'):''}
  <h3>Разборы заданий · ${tasks.length}</h3>
  <div class="list">${tasks.map(t=>`<div class="lesson"><div><small>ID ${t[0]}</small><h3>${esc(t[2])}</h3></div>
- <div class="tags">${link(t[8],'Смотреть разбор','rutube')}${btn('single:'+t[0],'Решить','outline','pen')}</div></div>`).join('')}</div>`)
+ ${reviewActions(t)}</div>`).join('')}</div>`)
 }
 function theory(n){
  const ls=lessons.filter(l=>l.topics.includes(n)),t=byN[n].find(t=>t[5]&&t[5].length>140&&!(t[5].chunk?t[5].short:t[5].startsWith('<p>Ответ')))||byN[n].find(t=>t[5]);

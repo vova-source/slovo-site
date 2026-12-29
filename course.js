@@ -312,7 +312,7 @@ const coursePDF={
 function lessonFile(i){
  const doc=coursePDF[i];
  const title=i==11?'Части речи русского языка':videos[i].title;
- return `<div class="schoolFile"><a href="theory/lesson-${i}.pdf?v=5"${ext}>${icon('file')}<span>${esc(title)}<small>Урок школы ${i} · ${doc.label} · ${doc.pages} стр.</small></span></a><a href="${doc.download}"${ext}>Скачать оригинал</a></div>`
+ return `<div class="schoolFile"><a href="theory/lesson-${i}.pdf?v=5"${ext}>${icon('file')}<span>${esc(title)}<small>Урок школы ${i} · ${doc.label} · ${doc.pages} стр.</small></span></a><a href="${doc.download}"${ext} aria-label="Скачать оригинал · урок ${i} · ${esc(title)}">Скачать оригинал</a></div>`
 }
 function taskSheet(n){
  const href='theory/task-'+n+'.pdf?v=5',title='Задание № '+n+' · '+lessons[n-1][0];
@@ -320,12 +320,12 @@ function taskSheet(n){
 }
 function handouts(n){
  const group=topics[n]||[];
- const extra=group.length?`<details><summary>Уроки школы и материалы · ${group.length}</summary>${group.map(i=>lessonFile(i)+moreFiles(i)).join('')}</details>`:'';
+ const extra=group.length?`<details><summary aria-label="Уроки школы и материалы · ${group.length} · задание ${n}">Уроки школы и материалы · ${group.length}</summary>${group.map(i=>lessonFile(i)+moreFiles(i)).join('')}</details>`:'';
  return '<div class="schoolSheet">'+taskSheet(n)+extra+'</div>';
 }
 function moreFiles(i){
  const list=coursePDF[i].extras;
- return list.length?`<details><summary>Ещё материалы · ${list.length}</summary>${list.map(([title,url])=>`<a href="${url}"${ext}>${esc(title)} · PDF</a>`).join('')}</details>`:'';
+ return list.length?`<details><summary aria-label="Ещё материалы · ${list.length} · урок ${i}">Ещё материалы · ${list.length}</summary>${list.map(([title,url])=>`<a href="${url}"${ext} aria-label="${esc(title)} · PDF · урок ${i}">${esc(title)} · PDF</a>`).join('')}</details>`:'';
 }
 function pdfLibrary(){
  modal('PDF по заданиям ЕГЭ',`<div class="resources"><a href="theory/all.pdf?v=5"${ext}>Сборник по 27 заданиям · PDF</a></div>
