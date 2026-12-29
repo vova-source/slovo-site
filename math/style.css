@@ -91,7 +91,10 @@ nav{gap:4px}nav button{position:relative}
  .strips{gap:8px;margin-bottom:14px}.chip{padding:7px 10px;font-size:.81rem;min-height:38px}.chip span{font-size:.75rem}
  .strips .link{font-size:.8rem}.videosShortcut .ico{display:none}.lib .tools h2{width:auto}.lib .tools .soft{font-size:.81rem;padding:8px 10px}
  .libfilters{display:grid;grid-template-columns:1fr 1fr}.libfilters .field{grid-column:1/-1;width:100%}.libfilters select{width:100%}.libfilters .sorter{grid-column:1/-1;justify-self:start;border:0;background:none;min-height:35px;padding:2px;font-size:.875rem}
- .lib .tools{margin-bottom:11px}.lesson .lessonhead{position:relative;display:block}.lessonhead .star{position:absolute;right:2px;top:-5px}.lessonhead h3{font-size:1rem;margin-right:12px}.lessonhead .completion{padding:4px;min-height:36px}.lessonhead .row:has(.completion){margin-top:5px}.lesson .lessonhead{margin-bottom:8px}.lesson .tags{gap:6px}.lesson .schoolLink{margin:0}
+ .lib .tools{margin-bottom:11px}.lesson .lessonhead{position:relative;display:block}.lessonhead .star{position:absolute;right:2px;top:-5px;width:44px;height:44px}
+ /* Wrap only the first lines around the bookmark's touch target. */
+ .lessonhead>div:first-child::before{content:"";float:right;width:44px;height:43px}
+ .lessonhead h3{font-size:1rem;overflow-wrap:anywhere}.lessonhead .completion{padding:4px;min-height:36px}.lessonhead .row:has(.completion){margin-top:5px}.lesson .lessonhead{margin-bottom:8px}.lesson .tags{gap:6px}.lesson .schoolLink{margin:0}
  .lesson a,.lesson button{padding:8px;font-size:.84rem;min-height:40px}
  .lib #chips{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:thin;padding:2px 0 4px}.lib .chip{white-space:nowrap}
  .taskLink{flex-wrap:wrap;font-size:.93rem}.resumeRow .rutube{width:100%}
