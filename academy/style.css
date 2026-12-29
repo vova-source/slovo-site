@@ -628,3 +628,37 @@ body:has(#startNotice:not([hidden])) #studySkip{display:none}
  .listMode #grid article:has(.clip) .cardtop{grid-column:1/-1}
  .listMode #grid article:has(.clip) .actions{grid-row:2}
 }
+
+@media screen{
+ .axTopicReport .axTopicHead{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;margin:0 0 6px}
+ #academy .axTopicHead h3{margin:0 auto 0 0;font-size:16px}
+ #axTopicOrder{width:auto;min-height:44px}
+ #axColumnNav:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:6px;margin:4px 0 8px;color:var(--hint);font-size:14px}
+ #axColumnNav .axBtn{font-size:20px;min-height:44px;min-width:48px;padding:0 12px}
+ #axColumnNav [aria-disabled=true]{opacity:.5;cursor:default}
+ .axTopicReport .axScroll{overscroll-behavior-x:contain}
+ .axTopicHead label{display:inline-flex;align-items:center;gap:7px;min-height:44px;cursor:pointer;font-size:14px;font-weight:650}
+ .axTopicHead input[type=checkbox]{margin:0}
+ #axByTopic tbody th[scope=row]{font-weight:550;background:var(--paper)}
+ #axByTopic :is(th,td):first-child{width:1%;padding-inline:5px 9px}
+ #axByTopic .axBtn{min-height:44px;min-width:52px;padding-inline:9px}
+ #axByTopic .axQuickStats,#axByTopic.axBrief tr>:nth-child(n+8){display:none}
+ #axByTopic.axBrief tbody th[scope=row]{white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+ #axByTopic.axBrief tr>:nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}
+ @media(max-width:850px){
+  #axByTopic.axBrief tr>:is(:nth-child(4),:nth-child(5)){display:none}
+ }
+ @media(max-width:680px){
+  #axTopicOrder{width:100%;font-size:16px}
+  #axByTopic.axBrief tr>:nth-child(n+3){display:none}
+  #axByTopic.axBrief .axQuickStats{display:flex;gap:2px 12px;flex-wrap:wrap;margin-top:4px;color:var(--hint);font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
+  .axQuickStats span{white-space:nowrap}
+  .axQuickStats b{color:var(--ink);font-weight:700}
+  #axByTopic.axBrief tr>:nth-child(2){padding-inline:4px}
+  #axByTopic.axBrief td{padding-block:9px}
+  #axByTopic .axBtn{font-size:14px}
+ }
+}
+@media print{
+ #axByTopic .axQuickStats,.axTopicHead label,#axColumnNav,#axTopicOrder{display:none}
+}

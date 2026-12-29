@@ -68,6 +68,44 @@
    return topics
   }
  }
+ // Both layouts use the export rows. The full table stays available for comparing columns.
+ const orders=[['attempts','Больше попыток'],['errors','Больше ошибок'],['number','По номеру'],['priority','По приоритету']];
+ let allColumns=false,order='attempts';
+ function sortTopics(){
+  const [header,...topics]=table;
+  const column={attempts:2,errors:5,priority:12}[order];
+  topics.sort((a,b)=>(column?b[column]-a[column]:0)||a[0]-b[0]);
+  table=[header,...topics]
+ }
+ function topicReport(){
+  sortTopics();
+  const headers=table[0];
+  function body(line){
+   const [n,name,total,,,errors,accuracy]=line;
+   const summary=total?'<span>Попытки <b>'+total+'</b></span><span>Ошибки <b>'+errors+'</b></span><span>Точность <b>'+e(accuracy)+'</b></span>':'Нет попыток';
+   return '<tr data-number="'+n+'"><td><button type="button" class="axBtn" data-ax="topic:'+n+'" aria-label="№ '+n+' · '+e(name)+'">№ '+n+'</button></td>'+
+    '<th scope="row">'+e(name)+'<span class="axQuickStats">'+summary+'</span></th>'+
+    line.slice(2).map(v=>'<td>'+e(v)+'</td>').join('')+'</tr>'
+  }
+  return '<section class="axTopicReport"><div class="axTopicHead"><h3 id="axTopicTitle">По заданиям</h3>'+
+   '<label><input id="axAllColumns" type="checkbox" aria-controls="axByTopic"'+(allColumns?' checked':'')+'>Все столбцы</label>'+
+   '<select id="axTopicOrder" aria-label="Сортировка заданий">'+A.opt(orders,order)+'</select></div>'+
+   '<div id="axColumnNav" hidden><button class="axBtn" type="button" aria-label="Предыдущие столбцы" aria-controls="axByTopic">←</button>'+
+   '<span>Листать столбцы</span><button class="axBtn" type="button" aria-label="Следующие столбцы" aria-controls="axByTopic">→</button></div>'+
+   '<div class="axScroll" role="region" aria-labelledby="axTopicTitle"'+(allColumns?' tabindex="0"':'')+'>'+
+   '<table id="axByTopic" aria-labelledby="axTopicTitle" class="'+(allColumns?'':'axBrief')+'"><thead><tr>'+
+   headers.map(v=>'<th scope="col">'+e(v)+'</th>').join('')+'</tr></thead><tbody>'+
+   table.slice(1).map(body).join('')+'</tbody></table></div></section>'
+ }
+ function syncColumns(){
+  const nav=$('#axColumnNav');
+  if(!nav)return;
+  const region=nav.nextElementSibling,max=region.scrollWidth-region.clientWidth;
+  nav.hidden=!allColumns||max<2;
+  nav.firstElementChild.setAttribute('aria-disabled',String(region.scrollLeft<=1));
+  nav.lastElementChild.setAttribute('aria-disabled',String(region.scrollLeft>=max-1))
+ }
+ window.addEventListener('resize',syncColumns);
  function render(){
   const log=events.filter(x=>x.s===sub&&x.day<=end).sort((a,b)=>a.day-b.day||a.t-b.t);
   const series=history(log),snapshot=timeline(log),current=log.filter(x=>x.day>=from),r=series(current);
@@ -81,7 +119,7 @@
   }else for(let a=from;a<=end;a+=delta){
    const b=Math.min(end,a+delta-1),v=series(current.filter(x=>x.day>=a&&x.day<=b));
    if(metric==='mastery')v.mastery=[...snapshot(b).values()].filter(t=>t.level>=4).length;
-   const info=metric==='first'?v.firstOk+' из '+v.newIds+' новых':metric==='average'||metric==='seconds'?'С замером времени · '+v.count:'Попыток · '+v.total;
+   const info=metric==='total'?'Верно '+v.correct+' · Ошибок '+v.errors:metric==='first'?v.firstOk+' из '+v.newIds+' новых':metric==='average'||metric==='seconds'?'С замером времени · '+v.count:'Попыток · '+v.total;
    dots.push({a,b,v:v[metric],info})
   }
   const topics=snapshot(end);
@@ -118,8 +156,33 @@
     changes('Растут быстрее всего',rows.filter(x=>x.change>0).sort((a,b)=>b.change-a.change),true)+changes('Есть спад',rows.filter(x=>x.change<0).sort((a,b)=>a.change-b.change),true))+
    changes('Пора повторить',rows.filter(x=>x.now))+changes('Меньше трёх попыток',rows.filter(x=>x.total<3))+'</details>'+
    wrap(btn('forecast','Пробники и прогноз','solid')+btn('map','Связи тем')+btn('xlsx','В Excel'))+
-   '<div class="axScroll" tabindex="0"><table id="axByTopic">'+table.map((line,i)=>i?'<tr>'+line.map((v,j)=>'<td>'+(j===0?btn('topic:'+v,'№ '+v):e(v))+'</td>').join('')+'</tr>':cols(line,true)).join('')+'</table></div>'+
+   topicReport()+
    note('Первая попытка учитывается в день первого записанного ответа на задание. Подсказка или угадывание исключают успех с первой попытки. Уровень, последнее занятие и повтор показаны на конец выбранного периода.'),true);
+  const grid=$('#axByTopic'),region=grid.parentElement,nav=$('#axColumnNav');
+  const moveColumns=direction=>{
+   const pinned=grid.rows[0].cells[0].offsetWidth;
+   region.scrollLeft+=direction*Math.max(1,region.clientWidth-pinned-12);
+   syncColumns()
+  };
+  nav.firstElementChild.onclick=()=>moveColumns(-1);
+  nav.lastElementChild.onclick=()=>moveColumns(1);
+  region.onscroll=syncColumns;
+  syncColumns();
+  $('#axTopicOrder').onchange=ev=>{
+   order=ev.target.value;
+   sortTopics();
+   const body=$('#axByTopic tbody');
+   const rows=new Map(Array.from(body.rows,tr=>[+tr.dataset.number,tr]));
+   body.append(...table.slice(1).map(([n])=>rows.get(n)));
+   region.scrollLeft=0
+  };
+  $('#axAllColumns').onchange=ev=>{
+   allColumns=ev.target.checked;
+   grid.classList.toggle('axBrief',!allColumns);
+   region.scrollLeft=0;
+   if(allColumns)region.tabIndex=0;else region.removeAttribute('tabindex');
+   syncColumns()
+  };
   const refreshFilter=el=>{
    const focused=document.activeElement===el;
    render();
