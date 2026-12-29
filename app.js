@@ -217,9 +217,18 @@ $('grid').onclick=e=>{
   else switchPage('all')
  }
 };
+function taskTabs(tab){
+ const items=[['theory','book','Теория'],['video','video','Видео'],['practice','pen','Практика']];
+ return '<div class="tabs" role="tablist" aria-label="Раздел задания">'+items.map(([key,image,label])=>{
+  const active=key===tab;
+  return `<button role="tab" id="taskTab-${key}" aria-selected="${active}" tabindex="${active?0:-1}" aria-controls="taskContent" class="${active?'active':''}" data-tab="${key}">${icon(image)}${label}</button>`
+ }).join('')+'</div>'
+}
 function modal(title,content,task=false,tab=''){
- panel.innerHTML=`<div class="top"><div class="row">${task?numberBadge(current):'<h2 id="modalTitle">'+title+'</h2>'}<button class="close" data-close aria-label="Закрыть">${icon('close')}</button></div>
- ${task?'<h2 id="modalTitle">'+title+'</h2><div class="tabs">'+[['theory','book','Теория'],['video','video','Видео'],['practice','pen','Практика']].map(([k,i,t])=>'<button class="'+(k===tab?'active':'')+'" data-tab="'+k+'">'+icon(i)+t+'</button>').join('')+'</div>':''}</div><div class="content">${content}</div>`;
+ const heading='<h2 id="modalTitle">'+title+'</h2>';
+ const attributes=task?` id="taskContent" role="tabpanel" tabindex="0" aria-labelledby="taskTab-${tab}"`:'';
+ panel.innerHTML=`<div class="top"><div class="row">${task?numberBadge(current):heading}<button class="close" data-close aria-label="Закрыть">${icon('close')}</button></div>
+ ${task?heading+taskTabs(tab):''}</div><div class="content"${attributes}>${content}</div>`;
  if(!panel.open)showStudyDialog(panel);panel.scrollTop=0;School.mount?.();
 }
 const ext=' target="_blank" rel="noopener noreferrer"';
@@ -405,12 +414,26 @@ panel.onsubmit=e=>{
  Object.assign(state.clips,updates);persist();panel.close()
  }
 };
+// Keep the beginning of a long tab panel below the sticky title when tabbing into it.
+panel.addEventListener('focusin',e=>{if(e.target.id==='taskContent')panel.scrollTop=0});
+panel.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing||!e.target.matches('.tabs [role="tab"]'))return;
+ const tabs=[...e.target.parentElement.children],index=tabs.indexOf(e.target),count=tabs.length;
+ const next={ArrowLeft:(index+count-1)%count,ArrowRight:(index+1)%count,Home:0,End:count-1}[e.key];
+ if(!Number.isInteger(next))return;
+ e.preventDefault();
+ tabs[next].focus({preventScroll:true})
+});
 panel.onclick=e=>{
  if(e.target===panel){const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close();return}
  const d=e.target.closest('button')?.dataset;if(!d)return;
  if(studyAction(d,e.target.closest('button')))return;
  if('close'in d)panel.close();
- if(d.tab)openTask(current,d.tab,variant);
+ if(d.tab){
+  if(!e.target.closest('.tabs [aria-selected="true"]'))openTask(current,d.tab,variant);
+  const tab=panel.querySelector('.tabs [aria-selected="true"]');
+  (tab?.getClientRects().length?tab:$('taskContent'))?.focus({preventScroll:true})
+ }
  if('variant'in d&&+d.variant!==variant&&hasPracticeVariant(current,+d.variant))openTask(current,'practice',+d.variant);
  if(d.next)start(+d.next);
  if('remove'in d){delete state.clips[current];persist();openTask(current,'video',variant)}
