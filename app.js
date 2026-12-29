@@ -197,7 +197,16 @@ $('query').oninput=draw;$('section').onchange=draw;
 $('grid').onclick=e=>{
  const button=e.target.closest('button');if(!button)return;
  const d=button.dataset;
- if(d.save){const n=+d.save;state.saved=toggle(state.saved,n,!state.saved.includes(n));persist();draw();document.querySelector('[data-save="'+n+'"]')?.focus({preventScroll:true})}
+ if(d.save){
+  const n=+d.save,active=!state.saved.includes(n);
+  state.saved=toggle(state.saved,n,active);persist();
+  if(page==='saved')updateStudyList(button,draw);
+  else{
+   button.classList.toggle('on',active);
+   button.setAttribute('aria-pressed',String(active));
+   button.setAttribute('aria-label',(active?'Убрать из избранного':'В избранное')+' · задание '+n)
+  }
+ }
  if(d.watch)openTask(+d.watch,'video');
  if(d.theory)openTask(+d.theory,'theory');
  if(d.solve)openTask(+d.solve,'practice');

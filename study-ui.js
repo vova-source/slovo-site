@@ -99,6 +99,42 @@
     week.setAttribute('aria-label','На этой неделе дней занятий — '+count+'. Открыть прогресс');
   };
 
+  // Keep keyboard navigation between the sticky header and the mobile tab bar.
+  function revealControl(el){
+    if(!el.closest('main')||el.closest('dialog'))return;
+    const r=el.getBoundingClientRect(),nav=document.querySelector('.rail nav').getBoundingClientRect();
+    const top=document.querySelector('header .bar').getBoundingClientRect().bottom+7;
+    const end=(nav.height?nav.top:innerHeight)-7;
+    if(r.height>end-top)return;
+    const delta=r.top<top?r.top-top:r.bottom>end?r.bottom-end:0;
+    if(delta)window.scrollBy({top:delta,behavior:'instant'})
+  }
+  document.addEventListener('focusin',e=>{
+    if(e.target.matches(':focus-visible'))revealControl(e.target)
+  });
+
+  // Catalog filters and saved lists can replace the focused control during a redraw.
+  window.updateStudyList=(button,update)=>{
+    if(document.activeElement!==button)return update();
+    const scope=button.closest('dialog')||document;
+    const attr=button.hasAttribute('data-save')?'data-save':'data-do';
+    const action=button.getAttribute(attr),kind=action.split(':')[0];
+    const group=attr==='data-save'?'[data-save]':['fav','bookmark','complete'].includes(kind)?'[data-do^="'+kind+':"]':null;
+    const controls=()=>[...scope.querySelectorAll(group)].filter(el=>!el.closest('[hidden]')&&el.getClientRects().length)
+      .sort((a,b)=>Number(a.closest('article')?.style.order||0)-Number(b.closest('article')?.style.order||0));
+    const index=group?controls().indexOf(button):-1;
+    update();
+    if(button.isConnected||scope!==document&&!scope.open)return;
+    const same=scope.querySelector('['+attr+'="'+CSS.escape(action)+'"]');
+    const options=index>=0&&!same?controls():[];
+    const fallback=()=>['.empty button','#extra .taskLink','#tails .lesson button','#grid .actions button','#axFilter button','main .tools input']
+      .map(selector=>scope.querySelector(selector)).find(el=>el?.getClientRects().length);
+    const next=same?.getClientRects().length?same:options[Math.min(index,options.length-1)]||fallback();
+    if(!next)return;
+    next.focus({preventScroll:true});
+    if(!next.matches(':focus-visible'))revealControl(next)
+  };
+
   let layout='tiles';
   try{if(localStorage.getItem('slovo-layout')==='list')layout='list'}catch{}
   window.setupLayout=()=>{

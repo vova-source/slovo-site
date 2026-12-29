@@ -17,7 +17,7 @@ file:'M5 3h10l5 5v13H5zM14 3v6h6M9 13h7m-7 4h5',x:'m6 6 12 12M18 6 6 18',clock:'
 video:'M3 5h13v14H3zM16 10l6-4v12l-6-4',check:'m4 12 5 5L20 6'};
 const ic=k=>`<svg class="ico" viewBox="0 0 24 24" fill="${['play','fire'].includes(k)?'currentColor':'none'}" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="${icons[k]}"/></svg>`,
 esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),
-btn=(a,t,c='outline',i='',label='')=>`<button class="${c}" data-do="${a}" ${label?'aria-label="'+esc(label)+'" title="'+esc(label)+'"':''}>${i?ic(i):''}${t}</button>`,
+btn=(a,t,c='outline',i='',label='',pressed)=>`<button class="${c}" data-do="${a}" ${pressed==null?'':'aria-pressed="'+pressed+'" '}${label?'aria-label="'+esc(label)+'" title="'+esc(label)+'"':''}>${i?ic(i):''}${t}</button>`,
 link=(u,t,c='link')=>`<a class="${c}" target="_blank" rel="noopener noreferrer" href="${esc(u)}">${esc(t)}</a>`,
 sel=(id,values,label)=>`<label class="select">${ic('sliders')}<select id="${id}" aria-label="${label}">${values.map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join('')}</select>${ic('down')}</label>`;
 const titles=physics?physicsTopics.titles:['','Планиметрия','Векторы','Стереометрия','Начала теории вероятностей','Вероятности сложных событий','Простейшие уравнения','Вычисления и преобразования','Производная функции и её график','Задачи с прикладным содержанием','Текстовые задачи','Графики функций','Исследование функции с помощью производной','Уравнения','Стереометрическая задача','Неравенства','Финансовая математика','Планиметрическая задача','Задача с параметром','Числа и их свойства'];
@@ -43,7 +43,21 @@ function date(offset=0){const d=new Date();d.setDate(d.getDate()-offset);return 
 function streak(){let s=0,i=state.days.includes(date())?0:1;while(state.days.includes(date(i++)))s++;return s}
 const plural=(n,forms)=>n+' '+forms[n%100>=11&&n%100<=14?2:n%10==1?0:n%10>1&&n%10<5?1:2];
 const badge=n=>`<span class="num g${cat[n]}">Задание ${n}</span>`;
-const favBtn=(n,item=false)=>{let active=(item?state.pinned:state.fav).includes(n);return btn((item?'pin:':'fav:')+n,'','round star right'+(active?' on':''),'save',active?'Убрать из избранного':'Добавить в избранное')};
+const favLabel=(n,item,active)=>(active?'Убрать из избранного':'Добавить в избранное')+(item?' · задача '+n:' · задание '+n);
+const favBtn=(n,item=false)=>{
+ const active=(item?state.pinned:state.fav).includes(n);
+ return btn((item?'pin:':'fav:')+n,'','round star right'+(active?' on':''),'save',favLabel(n,item,active),active)
+};
+function toggleFavorite(n,item){
+ const list=item?state.pinned:state.fav;
+ toggle(list,n);save();
+ if(!item&&tab==='saved'){results();return}
+ const active=list.includes(n),label=favLabel(n,item,active);
+ document.querySelectorAll('[data-do="'+(item?'pin:':'fav:')+n+'"]').forEach(el=>{
+  el.classList.toggle('on',active);el.setAttribute('aria-pressed',String(active));
+  el.setAttribute('aria-label',label);el.title=label
+ })
+}
 const source=t=>(t[8]?link(t[8],'Видеоразбор','rutube')+' ':'')+link(examUrl+'task-'+t[0]+'/','№ '+t[0]+' · 100балльный репетитор');
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function update(){
@@ -433,7 +447,7 @@ function lessonRow(l){
  const hw=tab==='hw',mark=hw?state.hw.includes(l.id):state.watched.includes(l.id),saved=state.bookmarks.includes(l.id),video=l.clip?clipLink(l):physics?'':l.no?'<small>Короткой записи пока нет</small>':'';
  const check=hw||tab==='videos'&&l.clip?btn('complete:'+l.id,mark?(hw?'Готово':'Просмотрено'):(hw?'Выполнено':'Просмотрено'),'completion '+(mark?'checked':''),mark?'check':'circle',mark?'Снять отметку':hw?'Отметить домашку выполненной':'Отметить видео просмотренным'):'';
  const files=l.files.filter(([k])=>tab!=='pdf'||fileMatches(k,view)).sort(([a],[b])=>hw?Number(b==='ДЗ')-Number(a==='ДЗ'):0);
- return `<div class="lesson" id="lesson-${l.id}"><div class="lessonhead"><div><small>${l.course===3848?'Клуб 110':l.geo?'Теория планиметрии':'Блок '+l.block} ${l.topics.length?'· В банке '+l.topics.map(n=>'№ '+n).join(', '):''}</small><h3>${esc(displayTitle(l))}</h3>${l.note?'<small>'+esc(l.note)+'</small>':''}</div><div class="row">${check}${btn('bookmark:'+l.id,'','round star'+(saved?' on':''),'save',saved?'Убрать урок из избранного':'Сохранить урок')}</div></div>
+ return `<div class="lesson" id="lesson-${l.id}"><div class="lessonhead"><div><small>${l.course===3848?'Клуб 110':l.geo?'Теория планиметрии':'Блок '+l.block} ${l.topics.length?'· В банке '+l.topics.map(n=>'№ '+n).join(', '):''}</small><h3>${esc(displayTitle(l))}</h3>${l.note?'<small>'+esc(l.note)+'</small>':''}</div><div class="row">${check}${btn('bookmark:'+l.id,'','round star'+(saved?' on':''),'save',(saved?'Убрать урок из избранного':'Сохранить урок')+' · '+displayTitle(l),saved)}</div></div>
  <div class="tags">${video}${files.map(([k,f,label])=>link(pdfUrl+f,(label||k)+' · PDF',hw&&k==='ДЗ'?'soft':'outline')).join('')}${link(courseUrl+'lesson/'+l.id,'В школе','schoolLink')}</div></div>`
 }
 
@@ -846,8 +860,8 @@ function act(action){
  case 'top':window.scrollTo({top:0,behavior:'instant'});break;
  case 'close':if(isGame()&&!quiz.finished&&completed(quiz)&&dlg.querySelector('#answerZone'))confirmGameEnd();else close();break;
  case 'theme':state.dark=!state.dark;saveSubjectTheme();save();update();break;
- case 'fav':toggle(state.fav,n);save();results();break;
- case 'pin':toggle(state.pinned,n);save();document.querySelectorAll('[data-do="pin:'+n+'"]').forEach(el=>el.outerHTML=favBtn(n,true));break;
+ case 'fav':toggleFavorite(n,false);break;
+ case 'pin':toggleFavorite(n,true);break;
  case 'hw':toggle(state.hw,n);save();results();break;
  case 'stats':stats();break;
  case 'transfer':transfer();break;
@@ -901,7 +915,13 @@ function act(action){
  case 'grade':{let p=state.papers[n];if(b in p.marks)return;p.marks[b]=!!+c;record(p.list[b],!!+c,false,{raw:p.inputs[b],source:'exam'});let y=dlg.scrollTop;report(n);dlg.scrollTop=y;break}
  }
 }
-document.addEventListener('click',e=>{let el=e.target.closest('[data-do]');if(el&&!el.disabled)act(el.dataset.do)});
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-do]');if(!el||el.disabled)return;
+ const action=el.dataset.do;
+ if(/^(?:group|view|byTheme|sort|bookmark|complete|reset)(?::|$)/.test(action)||tab==='saved'&&action.startsWith('fav:')){
+  updateStudyList(el,()=>act(action))
+ }else act(action)
+});
 update();
 async function boot(){
  db=physics?taskBank:mathLab.prepare(taskBank);ids=new Map(db.map(t=>[t[0],t]));byN=titles.map((_,n)=>db.filter(t=>t[1]===n));
