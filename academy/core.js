@@ -6,25 +6,15 @@ window.School=(()=>{
  const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
  // Never initialise a course or import history from an incomplete catalog.
  const start=(()=>{
-  let failed=false,complete=false,accepted=false,notice;
+  let failed=false,complete=false,accepted=false,original;
   const slow=setTimeout(()=>display(true),12000);
   function display(waiting){
-   if(!document.body||complete)return;
-   if(!notice){
-    notice=document.createElement('section');
-    notice.id='startNotice';notice.setAttribute('aria-labelledby','startHeading');
-    const links=Object.entries(names).filter(([key])=>key!==sub).map(([key,label])=>{
-     const href=(ru?'':'../')+(key==='ru'?'':key+'/')+'index.html';
-     return '<a href="'+href+'">'+safe(label)+'</a>'
-    }).join('');
-    notice.innerHTML='<div><img alt="" width="42" height="42" src="'+(ru?'':'../')+'logo.svg"><strong>'+safe(names[sub])+'</strong>'+
-     '<h1 id="startHeading" role="alert"></h1><p></p><button type="button">Повторить загрузку</button>'+
-     '<h2>Другие предметы</h2><div>'+links+'</div></div>';
-    document.body.append(notice);
-    notice.querySelector('button').onclick=()=>location.reload()
-   }
-   notice.querySelector('h1').textContent=waiting?'Загрузка занимает больше времени':'Не удалось загрузить предмет';
-   notice.querySelector('p').textContent=waiting?'Можно подождать или повторить загрузку.':'Проверь подключение к интернету и попробуй ещё раз. Сохранённый прогресс останется на устройстве.';
+   const notice=$('#startNotice');
+   if(!notice||complete)return;
+   const title=notice.querySelector('h1'),info=notice.querySelector('p');
+   original??={title:title.textContent,info:info.textContent};
+   title.textContent=waiting?'Загрузка занимает больше времени':original.title;
+   info.textContent=waiting?'Можно подождать или повторить загрузку.':original.info;
    document.documentElement.classList.add('startPaused');
    if(!notice.contains(document.activeElement))notice.querySelector('button').focus({preventScroll:true})
   }
@@ -44,7 +34,7 @@ window.School=(()=>{
    if(failed||!accepted||typeof S.init!=='function'){
     ev.stopImmediatePropagation();fail();return
    }
-   complete=true;notice?.remove();document.documentElement.classList.remove('startPaused')
+   complete=true;$('#startNotice')?.remove();document.documentElement.classList.remove('startPaused')
   },{capture:true,once:true});
   function accept(count){
    const minimum=Number(document.body.dataset.catalogSize);
@@ -162,3 +152,5 @@ window.School=(()=>{
  Object.assign(S,{apply,applyTo,add,record,saveRound});
  return S
 })();
+
+document.documentElement.classList.remove('startPaused');
