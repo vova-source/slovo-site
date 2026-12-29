@@ -67,19 +67,21 @@ main.wrap{padding-top:clamp(20px,2.05vw,32px)}
 main .hero{
   display:flex;align-items:center;isolation:isolate;overflow:hidden;margin:0 0 16px;
   padding:26px clamp(27px,2.65vw,42px);border-radius:24px;min-height:228px;
-  color:white;background:radial-gradient(ellipse at 79% 97%,#587aff 0,transparent 55%),linear-gradient(108deg,#2657eb 0%,#376afb 54%,#644cf5);
+  color:white;background:radial-gradient(ellipse at 79% 97%,#587aff 0,transparent 55%),linear-gradient(108deg,#2351dc 0%,#305ce9 54%,#644cf5);
 }
 .dark main .hero{background:radial-gradient(ellipse at 70% 100%,#354fab 0,transparent 55%),linear-gradient(109deg,#193784,#254cc0 56%,#4938b4)}
 main .hero.compact{display:none}
-.hero:before{content:"";position:absolute;inset:-65% -12% -65% 28%;transform:rotate(-11deg);z-index:-2;background-image:linear-gradient(90deg,#ffffff22 1px,transparent 1px),linear-gradient(#ffffff22 1px,transparent 1px);background-size:31px 31px;mask-image:linear-gradient(90deg,transparent 10%,black 60%)}
+.hero:before{content:"";position:absolute;inset:-65% -12% -65% 28%;transform:rotate(-11deg);z-index:-2;background-image:linear-gradient(90deg,#ffffff22 1px,transparent 1px),linear-gradient(#ffffff22 1px,transparent 1px);background-size:31px 31px;mask-image:linear-gradient(90deg,transparent 33%,black 63%)}
 .hero .heroArt{height:94%;margin:auto 0;width:49%;object-fit:contain;position:absolute;inset:0 2.5% 0 auto;z-index:-1;pointer-events:none}
 main .hero>div{width:57%;max-width:57%}
 main .hero .row{gap:0}
-main .hero :is(.tag,#year){display:inline-flex;align-items:center;background:#ffffff25;border:1px solid #ffffff35;gap:7px;color:white;border-radius:30px;font-size:12px;letter-spacing:.3px;padding:5px 12px;line-height:1.3;font-weight:800}
+main .hero :is(.tag,#year){display:inline-flex;align-items:center;background:#17399438;border:1px solid #ffffff55;gap:7px;color:white;border-radius:30px;font-size:12px;letter-spacing:.3px;padding:5px 12px;line-height:1.3;font-weight:800}
 main .hero :is(.tag,#year) svg,main .hero .tag i{width:17px;height:17px}
 main .hero h1{font-size:clamp(34px,3.4vw,48px);line-height:1.12;max-width:none;color:white;letter-spacing:-.046em;font-weight:800;margin:12px 0 6px}
 .mathSite .hero h1{font-size:clamp(29px,2.72vw,41px)}
-main .hero p,main .hero #meta{font-size:15px;line-height:1.4;max-width:none;font-weight:550;color:#e6eeff;letter-spacing:0;margin:0}
+main .hero p,main .hero #meta{font-size:15px;line-height:1.4;max-width:none;font-weight:550;color:#fff;letter-spacing:0;margin:0}
+.dark main .hero #subtitle{color:#fff}
+main .hero :is(#begin,#drafts button):focus-visible{outline:3px solid #fff;outline-offset:3px}
 main .hero-actions{margin:0;gap:10px;max-width:none}
 main .hero #begin{min-height:46px;border-radius:13px;padding:11px 20px;gap:9px;margin:21px 0 0;background:#fff;color:#214ed6;box-shadow:0 4px 12px #10195425;font-size:15px;font-weight:800}
 main .hero #begin:hover{background:#edf4ff;box-shadow:0 5px 16px #111f6f55}
@@ -111,7 +113,7 @@ main .tools #count{font-size:14px;font-weight:750;letter-spacing:0;padding:4px 1
 .tools .filter select{background:transparent;border:0;color:var(--ink)}
 .tools :is(.field,.search){width:clamp(200px,19vw,280px);padding-inline:13px;gap:9px}
 .tools :is(.field,.search,.filter):focus-within,.tools .select:focus-within select{border-color:var(--accent);box-shadow:0 0 0 3px var(--tint)}
-.tools :is(.field,.search) input::placeholder{color:var(--hint)}
+input::placeholder,textarea::placeholder{color:var(--hint);opacity:1}
 .tools select{width:172px;padding:0 32px 0 39px;font-weight:650;text-overflow:ellipsis;color:var(--ink)}
 .tools :is(.select,.filter) svg{color:var(--hint)}
 .tools :is(.select,.filter) svg:last-child{right:10px}
@@ -289,7 +291,7 @@ footer{font-size:13px;gap:18px;justify-content:center}
   main .hero>div{width:63%;max-width:63%}
   main .hero :is(.tag,#year){padding:4px 9px;font-size:11px;gap:5px}
   main .hero h1,.mathSite .hero h1{font-size:clamp(23px,6.55vw,32px);max-width:none;line-height:1.1;margin:10px 0 6px}
-  .mathSite .hero h1{font-size:clamp(22px,5.9vw,28px)}
+  .mathSite .hero h1{font-size:clamp(22px,5.9vw,28px);max-width:11em}
   main .hero p,main .hero #meta{font-size:clamp(12px,3.25vw,14px);line-height:1.4}
   main .hero #begin{padding:10px 14px;gap:6px;min-height:43px;font-size:13px;letter-spacing:-.2px;margin-top:15px}
   main .hero #begin svg{width:13px;height:13px}
