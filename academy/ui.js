@@ -284,6 +284,8 @@
   markSection();
   if(!grid)return;
   if(!$('#axFilter'))grid.before(Object.assign(document.createElement('div'),{id:'axFilter',className:'ax'}));
+  const focused=document.activeElement;
+  const focusCard=focused?.closest('#grid>article[data-topic]');
   const sorted=articles.map(el=>{
    const n=+el.dataset.topic,r=snapshot.topic(n),l=r.level,acc=perc(r.ok,r.count);
    const matches=activeFilter()?matching(n):null;
@@ -294,10 +296,26 @@
     (matches?.length?btn('filteredPractice:'+n,'Решать по фильтру · '+matches.length,'axFiltered'):'')+
     (r.count?'<small>С первой попытки '+perc(r.first,r.unique)+' · '+(r.last===day()?'Сегодня':date(r.last))+'</small>':'');
    el.querySelector('.axSkill')?.remove();el.querySelector('h3').after(details);
+   for(const button of el.querySelectorAll('h3 button,.actions button,.axSkill button')){
+    const label=button.textContent.trim().replace('↻ ','к повторению ');
+    button.setAttribute('aria-label',label+' · задание '+n)
+   }
    return {el,...r}
   });
-  for(const {el} of sorted)el.style.order='';
-  if(f.sort)sorted.sort((a,b)=>f.sort==='accuracy'?(a.count?a.accuracy:2)-(b.count?b.accuracy:2):b[f.sort]-a[f.sort]).forEach((r,i)=>r.el.style.order=i);
+  // Keep the reading and Tab order in sync with the displayed sort.
+  if(f.sort){
+   const compare=(a,b)=>f.sort==='accuracy'?(a.count?a.accuracy:2)-(b.count?b.accuracy:2):b[f.sort]-a[f.sort];
+   sorted.sort((a,b)=>compare(a,b)||a.n-b.n);
+   let next=grid.firstElementChild;
+   for(const {el} of sorted){
+    if(el!==next)grid.insertBefore(el,next);
+    next=el.nextElementSibling
+   }
+  }
+  if(focusCard&&!focusCard.hidden&&document.activeElement!==focused){
+   const target=focused.isConnected?focused:Array.from(focusCard.querySelectorAll('.axSkill button')).find(b=>b.dataset.ax===focused.dataset.ax);
+   target?.focus({preventScroll:true})
+  }
   const length=articles.filter(el=>!el.hidden).length;
   const labels=[f.level&&statuses[f.level],focusLabels[f.focus],f.source!=='Все'&&f.source,
    f.difficulty&&f.difficulty!=='Любой'&&f.difficulty+' уровень',f.hard&&f.hard!=='Любая'&&'Сложность — '+f.hard.toLowerCase(),sortLabels[f.sort]].filter(Boolean);
