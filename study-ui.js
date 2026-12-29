@@ -76,6 +76,23 @@
     box.focus({preventScroll:true});box.select();
   };
   jump.onclick=window.focusStudySearch;
+  const available=el=>el&&!el.closest('[hidden],[inert]')&&!el.matches(':disabled,[aria-disabled="true"]')&&el.getClientRects().length&&getComputedStyle(el).visibility==='visible';
+  window.studySearchKey=e=>{
+    if(e.key!=='Enter'||e.isComposing)return;
+    e.preventDefault();
+    if(e.repeat)return;
+    const actions=document.querySelectorAll('#extra .taskLink, #grid .actions :is([data-solve],[data-do^="choose:"],[data-do^="retry:"],[data-do^="single:"],[data-do^="themeOpen:"])');
+    let single;
+    for(const action of actions){
+      if(!available(action))continue;
+      if(single){e.currentTarget.blur();return}
+      single=action
+    }
+    if(single){
+      const filtered=single.closest('article[data-topic]')?.querySelector('.axFiltered');
+      (available(filtered)?filtered:single).click()
+    }else if(!document.querySelector('#grid'))e.currentTarget.blur()
+  };
   // Preserve what the number means before normalising ordinary catalog searches.
   window.studyMaterialNumber=(text,taskByDefault=false)=>{
     const match=text.trim().match(/^(?:(урок|задание|зад\.?|номер)\s*)?[№#]?\s*(\d+)$/i);
@@ -134,12 +151,17 @@
   // Catalog filters and saved lists can replace the focused control during a redraw.
   window.updateStudyList=(button,update)=>{
     if(document.activeElement!==button)return update();
+    if(button.matches('[data-reset],[data-do="reset"]')){
+      const keyboard=button.matches(':focus-visible');
+      update();
+      if(keyboard)window.focusStudySearch();
+      return
+    }
     const scope=button.closest('dialog')||document;
     const attr=button.hasAttribute('data-save')?'data-save':'data-do';
     const action=button.getAttribute(attr),kind=action.split(':')[0];
     const group=attr==='data-save'?'[data-save]':['fav','bookmark','complete'].includes(kind)?'[data-do^="'+kind+':"]':null;
-    const controls=()=>[...scope.querySelectorAll(group)].filter(el=>!el.closest('[hidden]')&&el.getClientRects().length)
-      .sort((a,b)=>Number(a.closest('article')?.style.order||0)-Number(b.closest('article')?.style.order||0));
+    const controls=()=>[...scope.querySelectorAll(group)].filter(available);
     const index=group?controls().indexOf(button):-1;
     update();
     if(button.isConnected||scope!==document&&!scope.open)return;

@@ -274,7 +274,9 @@
  });
  H.applyFilters=reset=>{
   f=reset?{}:Object.fromEntries(['level','focus','source','difficulty','hard','sort'].map(k=>[k,$('#ax'+k[0].toUpperCase()+k.slice(1)).value]));
-  put('filters.'+sub,f);hide();A.refresh()
+  put('filters.'+sub,f);hide();A.refresh();
+  const toggle=$('#axFilterToggle');
+  if(toggle&&!toggle.hidden)toggle.focus({preventScroll:true})
  };
  function paint(){
   if(!A.loaded)return;

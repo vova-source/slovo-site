@@ -192,7 +192,7 @@ document.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing||panel.open||$('catalog').hidden||e.target.closest('input,select,textarea,[contenteditable]'))return;
  if(e.key==='/'){e.preventDefault();focusStudySearch()}
 });
-$('query').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();const choices=document.querySelectorAll('#grid [data-solve]');if(choices.length===1)choices[0].click();else e.target.blur()}};
+$('query').onkeydown=studySearchKey;
 $('query').oninput=draw;$('section').onchange=draw;
 $('grid').onclick=e=>{
  const button=e.target.closest('button');if(!button)return;
@@ -210,7 +210,10 @@ $('grid').onclick=e=>{
  if(d.watch)openTask(+d.watch,'video');
  if(d.theory)openTask(+d.theory,'theory');
  if(d.solve)openTask(+d.solve,'practice');
- if('reset'in d)switchPage($('query').value||$('section').value?page:'all');
+ if('reset'in d){
+  if($('query').value||$('section').value)updateStudyList(button,()=>switchPage(page));
+  else switchPage('all')
+ }
 };
 function modal(title,content,task=false,tab=''){
  panel.innerHTML=`<div class="top"><div class="row">${task?numberBadge(current):'<h2 id="modalTitle">'+title+'</h2>'}<button class="close" data-close aria-label="Закрыть">${icon('close')}</button></div>

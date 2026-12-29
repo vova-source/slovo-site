@@ -368,7 +368,7 @@ function render(){
  <div id="extra"></div><div id="${lib?'library':'grid'}" class="${lib?'list':''}"></div><div id="tails"></div>`;
  setupLayout();
  const input=$('#search');
- input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();const hits=document.querySelectorAll('.taskLink, #grid .actions :is([data-do^="choose:"],[data-do^="retry:"],[data-do^="single:"],[data-do^="themeOpen:"])');if(hits.length===1)hits[0].click();else input.blur()}};
+ input.onkeydown=studySearchKey;
  input.oninput=()=>{query=input.value;results()};
  $('#filter').value=filter;$('#filter').onchange=e=>{filter=e.target.value;results()};
  if(lib){$('#block').value=block;$('#block').onchange=e=>{block=e.target.value;results()}}
