@@ -83,9 +83,20 @@
  function position(){
   const frame={path:current,top:box.scrollTop};
   const el=trigger||document.activeElement;
-  if(!el?.dataset?.ax||!box.querySelector('.axBody')?.contains(el)||!el.getClientRects().length)return frame;
-  frame.action=el.dataset.ax;
-  frame.index=sameAction(frame.action).indexOf(el);
+  if(current==='analysis'){
+   frame.folds=Array.from(box.querySelectorAll('details'),d=>d.open);
+   frame.point=Array.from(box.querySelectorAll('.axChart button')).findIndex(b=>b.getAttribute('aria-pressed')==='true');
+   frame.left=box.querySelector('#axByTopic')?.parentElement.scrollLeft||0
+  }
+  if(!box.querySelector('.axBody')?.contains(el)||!el.getClientRects().length)return frame;
+  const rect=el.getBoundingClientRect();
+  if(!trigger&&(rect.bottom<=box.querySelector('.axTop').getBoundingClientRect().bottom||rect.top>=box.getBoundingClientRect().bottom))return frame;
+  if(el.dataset.ax){
+   frame.action=el.dataset.ax;
+   frame.index=sameAction(frame.action).indexOf(el)
+  }else if(current==='analysis'&&el.matches('summary,select,input')){
+   frame.control=Array.from(box.querySelectorAll('summary,select,input')).indexOf(el)
+  }else return frame;
   frame.offset=el.getBoundingClientRect().top-box.getBoundingClientRect().top;
   return frame
  }
@@ -98,7 +109,14 @@
  }
  function restore(frame){
   if(!box.open||current!==frame.path)return;
-  const el=frame.action&&sameAction(frame.action)[frame.index];
+  if(current==='analysis'&&frame.folds){
+   box.querySelectorAll('details').forEach((d,i)=>{if(i<frame.folds.length)d.open=frame.folds[i]});
+   if(frame.point>=0)H.point(frame.point);
+   const table=box.querySelector('#axByTopic');
+   if(table)table.parentElement.scrollLeft=frame.left
+  }
+  const el=frame.action?sameAction(frame.action)[frame.index]:
+   frame.control>=0&&box.querySelectorAll('summary,select,input')[frame.control];
   if(el)for(let parent=el.closest('details');parent;parent=parent.parentElement.closest('details'))parent.open=true;
   box.scrollTop=frame.top;
   if(!el||el.disabled||!el.getClientRects().length)return;
@@ -112,56 +130,65 @@
   box.scrollTop=0;box.querySelector('#axDialogTitle').focus({preventScroll:true});
  }
  function leaveLesson(){if(A.task?.course)A.task=A.task.previousTask}
- // Only passive course screens may be replayed by browser history. Exercises and
- // commands stay in the existing in-memory stack, including its scroll positions.
- let courseDepth=0;
- const coursePath=path=>{
-  if(path==='courses'||path==='map')return true;
-  const match=typeof path==='string'&&/^(?:course|map):(\d+)$/.exec(path);
+ // Keep the original slovoCourses history key for existing tabs. Only passive
+ // views can be restored. Positions stay in memory, bounded by the current path.
+ const viewFrames=[];
+ let viewDepth=0;
+ function saveView(){
+  if(viewDepth===back.length+1&&box.open)viewFrames[viewDepth-1]=position()
+ }
+ const isHistoryView=path=>{
+  if(['courses','map','analysis','badges'].includes(path))return true;
+  const match=typeof path==='string'&&/^(?:course|map|topic):([1-9]\d*)$/.exec(path);
   return !!match&&nums().includes(Number(match[1]))
  };
- function rememberCourse(paths){
+ function pushView(paths){
+  if(!paths.every(isHistoryView))return;
   history.pushState({...history.state,slovoCourses:paths},'');
-  courseDepth=paths.length
+  viewDepth=paths.length;
+  viewFrames.length=viewDepth-1;
+  for(let i=0;i<viewFrames.length;i++)viewFrames[i]=back[i]
  }
  function dismiss(){
-  leaveLesson();if(box.open)box.close();current='';back=[];courseDepth=0
+  saveView();
+  leaveLesson();if(box.open)box.close();current='';back=[];viewDepth=0
  }
  function hide(){
-  const depth=courseDepth,entry=history.state;
+  const depth=viewDepth,entry=history.state;
   dismiss();
   // Opening theory or practice pushes its own entry in the same handler.
   if(depth)queueMicrotask(()=>{
    if(!box.open&&history.state===entry)history.go(-depth)
   })
  }
- function restoreCourse(event){
+ function restoreView(event){
   if(!A.loaded)return;
   const entry=history.state,paths=entry?.slovoCourses;
   const valid=!entry?.overlay&&!entry?.slovoTask&&Array.isArray(paths)&&paths.length&&
-   paths.length<=24&&paths.length<history.length&&paths.every(coursePath);
-  if(event?.type==='popstate'&&courseDepth&&back.length>=courseDepth&&!entry?.overlay&&!entry?.slovoTask){
-   const parent=back.slice(0,courseDepth).map(frame=>frame.path);
+   paths.length<=24&&paths.length<history.length&&paths.every(isHistoryView);
+  if(event?.type==='popstate'&&viewDepth&&back.length>=viewDepth&&!entry?.overlay&&!entry?.slovoTask){
+   const parent=back.slice(0,viewDepth).map(frame=>frame.path);
    stepBack();
-   rememberCourse(parent);
+   pushView(parent);
    return
   }
-  if(!valid){if(courseDepth)dismiss();return}
+  if(!valid){if(viewDepth)dismiss();return}
   const path=paths.at(-1);
-  if(courseDepth===paths.length&&current===path)return;
-  const frames=courseDepth?[...back,position()]:[];
-  const frame=frames[paths.length-1];
-  back=paths.slice(0,-1).map((path,i)=>frames[i]?.path===path?frames[i]:{path,top:0});
-  courseDepth=paths.length;
-  returnTo(frame?.path===path?frame:{path,top:0})
+  if(viewDepth===paths.length&&current===path)return;
+  saveView();
+  const frames=paths.map((path,i)=>viewFrames[i]?.path===path?viewFrames[i]:{path,top:0});
+  const frame=frames.pop();
+  back=frames;
+  viewDepth=paths.length;
+  returnTo(frame)
  }
- window.addEventListener('popstate',restoreCourse);
- window.addEventListener('pageshow',restoreCourse);
+ window.addEventListener('popstate',restoreView);
+ window.addEventListener('pageshow',restoreView);
  function run(path){
   const [key,...args]=path.split(':');
   if(!H[key])return;
-  const remember=!returning&&A.pages.has(key)&&coursePath(path)&&(
-   box.open?courseDepth>0&&courseDepth<24&&current!==path&&back.length+1===courseDepth:
+  const remember=!returning&&A.pages.has(key)&&isHistoryView(path)&&(
+   box.open?viewDepth>0&&viewDepth<24&&current!==path&&back.length+1===viewDepth:
    !document.querySelector('dialog[open]')&&!history.state?.overlay&&!history.state?.slovoTask
   );
   if(A.pages.has(key)){
@@ -170,7 +197,7 @@
    current=path;
   }
   H[key](...args);
-  if(remember&&box.open&&current===path)rememberCourse([...back.map(frame=>frame.path),path])
+  if(remember&&box.open&&current===path)pushView([...back.map(frame=>frame.path),path])
  }
  A.pages=new Set();
  function pageFn(key,fn){A.pages.add(key);H[key]=fn}
@@ -184,9 +211,10 @@
  }
  H.exit=hide;H.back=()=>{
   if(!back.length)return;
-  const tracked=courseDepth===back.length+1;
+  const tracked=viewDepth===back.length+1;
+  saveView();
   stepBack();
-  if(tracked){courseDepth--;history.back()}
+  if(tracked){viewDepth--;history.back()}
  };
  document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-ax]');if(!b)return;
@@ -476,7 +504,7 @@
   menu();A.loaded=true;paint();A.setup?.();
   const route=JSON.parse(sessionStorage.getItem('ax-route')||'null');
   if(route?.s===sub){sessionStorage.removeItem('ax-route');run(route.path)}
-  else if(!box.open&&history.state?.slovoCourses)restoreCourse()
+  else if(!box.open&&history.state?.slovoCourses)restoreView()
  };
  Object.assign(A,{btn,opt,select,field,input,wrap,note,perc,sum,stats,statuses,show,hide,run,pageFn,rerun,paint,dashboard,box:()=>box});
 })(School);
