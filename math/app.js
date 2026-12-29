@@ -379,16 +379,15 @@ function displayTitle(l){
  if(physics)return l.name;
  return l.no&&l.topics.length?l.name.replace(/\s*\(?№\s*\d+(?:(?:,|\sи)\s*№?\d+)*\)?\s*$/,''):l.name
 }
-function lessonMatches(l,q){
+function lessonMatches(l,q,number){
  if(!q)return true;
- if(/^(урок\s*)?\d+$/.test(q))return l.no===Number(q.replace(/\D/g,''));
- if(/^задание\s*\d+$/.test(q))return l.topics.includes(Number(q.replace(/\D/g,'')));
+ if(number)return number.task?l.topics.includes(number.value):l.no===number.value;
  const hay=normalize(l.name+' '+l.topics.map(n=>titles[n]).join(' '));
  return q.split(' ').every(word=>hay.includes(word))
 }
 const fileMatches=(k,v)=>v==='all'||k===v||(v==='other'&&!['ДЗ','Класс','Конспект'].includes(k));
-function lessonResults(q){
- const list=lessons.filter(l=>(!physics||tab!=='videos'||l.clip)&&(tab==='pdf'?l.files.length:tab==='hw'?l.hw||l.files.some(f=>f[0]==='ДЗ'):true)&&(!block||l.block===+block)&&(!filter||l.topics.includes(+filter))&&lessonMatches(l,q));
+function lessonResults(q,number){
+ const list=lessons.filter(l=>(!physics||tab!=='videos'||l.clip)&&(tab==='pdf'?l.files.length:tab==='hw'?l.hw||l.files.some(f=>f[0]==='ДЗ'):true)&&(!block||l.block===+block)&&(!filter||l.topics.includes(+filter))&&lessonMatches(l,q,number));
  const watched=state.watched,hw=state.hw;
  let variants=tab==='hw'?[['all','Все'],['todo','Осталось'],['done','Готово']]:tab==='videos'?[['all','Все'],['short','Короткие'],['geo','Планиметрия'],['todo','Не смотрел'],['done','Просмотрено']]:[['all','Все'],['ДЗ','Домашки'],['Класс','Класс'],['Задачи','Задачи']];
  if(physics&&tab==='videos')variants=[['all','Все'],['main','Эбонит'],['club','Клуб 110'],['todo','Не смотрел'],['done','Просмотрено']];
@@ -405,15 +404,15 @@ function lessonResults(q){
  if(!q&&!filter&&!block)$('#tails').innerHTML=`<div class="courseLinks">${physics?link(courseUrl+'courses/3085','Физика с Эбонитом')+' '+link(courseUrl+'courses/3848','Клуб 110'):link(courseUrl+'courses/3082','Легион с Ильичом')+' '+link(courseUrl+'courses/2175','Теория планиметрии')}</div>`;
 }
 function results(){
- const q=studyQuery(normalize(query)),extra=$('#extra');extra.innerHTML='';$('#tails').innerHTML='';
+ const q=studyQuery(normalize(query)),number=studyMaterialNumber(query),extra=$('#extra');extra.innerHTML='';$('#tails').innerHTML='';
  $('#resetSearch').hidden=!(filter||q||view!=='all'||block||group);
- if($('#library'))return lessonResults(q);
+ if($('#library'))return lessonResults(q,number);
  if(physics&&tab==='all'&&state.byTheme)return physCatalogue(q);
  const match=n=>(!filter||cat[n]===+filter)&&(group==='one'?n<=firstPart:group==='two'?n>firstPart:true);
  if(!physics&&tab==='all'&&group==='live')return mathLab.cards(q,match);
  let pinned=(tab==='saved'&&(!group||group==='items')?state.pinned:tab==='wrong'?state.wrong:[]).map(id=>ids.get(id)).filter(t=>t&&match(t[1])&&(!q||normalize(t[2]+' '+titles[t[1]]).includes(q)||[t[0],t[1]].includes(+q)));
  const nums=ns.filter(n=>match(n)&&(tab==='all'||(tab==='saved'?(!group||group==='topics')&&state.fav.includes(n):pinned.some(t=>t[1]===n)))&&(!q||String(n)===q.replace(/^задание\s*/,'')||!/^\d+$/.test(q)&&(normalize(titles[n]).includes(q)||byN[n].some(t=>normalize(t[2]).includes(q)))));
- const saved=tab==='saved'&&(!group||group==='lessons')?lessons.filter(l=>state.bookmarks.includes(l.id)&&(!filter||l.topics.some(match))&&lessonMatches(l,q)):[];
+ const saved=tab==='saved'&&(!group||group==='lessons')?lessons.filter(l=>state.bookmarks.includes(l.id)&&(!filter||l.topics.some(match))&&lessonMatches(l,q,number)):[];
  const exact=ids.get(+q.replace(/^id\s*/,''));
  if(tab==='all'&&exact&&match(exact[1])&&(+q>ns.length||/^id/.test(q)))pinned=[exact];
  $('#count').textContent=tab==='wrong'?pinned.length:nums.length+pinned.length+saved.length;
@@ -422,7 +421,7 @@ function results(){
    topicList=pinned;
    extra.innerHTML=`<div class="taskList">${pinned.length>1?btn('review',tab==='wrong'?'Повторить ошибки':'Решать подборку','primary','play'):''}${pinned.map(t=>btn('single:'+t[0],'<b>№ '+t[1]+'</b> '+esc(t[2])+' <small>ID '+t[0]+'</small>','taskLink')).join('')}</div>`
  }
- const matches=tab==='all'&&q&&!filter&&!group&&!exact&&(!/^\d+$/.test(q)||+q>ns.length)?lessons.filter(l=>l.clip&&lessonMatches(l,q)):[];
+ const matches=tab==='all'&&q&&!filter&&!group&&!exact&&(!/^\d+$/.test(q)||+q>ns.length)?lessons.filter(l=>l.clip&&lessonMatches(l,q,number)):[];
  if(matches.length)extra.innerHTML+=`<div class="tags matchVideo">${btn('matched',plural(matches.length,['видеоурок','видеоурока','видеоуроков'])+' по запросу «'+esc(query)+'»','soft','video')}</div>`;
  $('#grid').innerHTML=nums.map(n=>{
  const total=byN[n].length,k=byN[n].filter(t=>done.has(t[0])).length,wrong=state.wrong.filter(id=>ids.get(id)?.[1]===n).length;

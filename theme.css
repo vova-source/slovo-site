@@ -70,3 +70,35 @@ html:not(.dark) .record a.soft{color:#2354c7}
 @media(max-width:520px){.statCards{grid-template-columns:repeat(6,1fr)}.statCards>div{grid-column:span 2}.statCards>div:nth-child(-n+2){grid-column:span 3}.periodTabs button,.statTable.metrics{font-size:.75rem}.dateNav{font-size:.82rem}.dateNav button{padding:6px}}
 .spelling .modeEntry small{color:var(--tone)}
 .judged .wordMemory{margin-top:7px;padding-top:9px;border-top:1px solid currentColor;line-height:1.5;overflow-wrap:anywhere}.wordMemory strong{font-weight:800}
+
+@media screen{
+ #panel:has(.materialSearch){height:94dvh}
+ .materialSearch{display:flex;align-items:center;gap:8px;padding:0 6px 0 12px;min-height:46px;margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--wash);color:var(--hint)}
+ .materialSearch:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px var(--tint)}
+ .materialSearch>svg{flex:none;width:19px;height:19px}
+ #materialQuery{flex:1;min-width:0;width:100%;margin:0;padding:0;min-height:42px;background:none;outline:none;border:0;color:var(--ink);font:500 16px Manrope,Arial,sans-serif}
+ #materialQuery::-webkit-search-cancel-button{display:none}
+ .materialSearch output{white-space:nowrap;font-size:13px;font-weight:650}
+ .materialSearch output:empty,.materialSearch [hidden],#panel .materialFiltered>:not(.schoolSheet,.record,.materialEmpty){display:none}
+ .materialSearch button{width:40px;height:40px;flex:none;border-radius:10px}
+ .materialSearch button:hover{background:var(--tint);color:var(--accent)}
+ .materialSearch button:focus-visible{outline-offset:-2px}
+ #materialHelp{margin-top:5px;font-size:14px}
+ #panel .materialFiltered>.schoolSheet{margin-top:0}
+ .materialEmpty{max-width:320px;margin:4vh auto 0;color:var(--hint);text-align:center}
+ .materialEmpty strong{display:block;margin-bottom:6px;color:var(--ink);font-size:18px}
+ .schoolSheet details:has(>.materialHit)>summary,
+ .schoolSheet details:has(>.materialHit)>.schoolFile:not(.materialHit),
+ .schoolSheet details:has(>.materialHit)>.schoolFile:not(.materialHit)+details{display:none}
+ .schoolFile.materialHit{margin-top:0;background:var(--tint);border-radius:10px;padding:6px 10px}
+ @media(max-width:370px){
+  .materialSearch{gap:5px;padding-left:9px}
+  #materialQuery::placeholder{font-size:14px}
+ }
+ @media(max-height:430px){
+  #panel .top:has(.materialSearch){padding-block:8px}
+  #panel .top:has(.materialSearch) h2{margin-top:0}
+  .materialSearch{margin-top:6px}
+  #bulk{height:clamp(84px,94dvh - 150px,210px)}
+ }
+}

@@ -229,7 +229,7 @@ function library(n){
  const ids=n?topics[n]||[]:Object.keys(videos);
  return ids.map(i=>{
  const {url,source,title}=videos[i],context=esc('урок '+i+' · '+title);
- return `<div class="record"><small>Урок ${i}</small><h3>${esc(title)}</h3><div class="row">${videoURL(url)?'<a class="soft" href="'+esc(url)+'"'+ext+' aria-label="RuTube · '+context+'">'+icon('video')+'RuTube</a>':''}<a class="outline" href="${esc(source)}"${ext} aria-label="Урок в 100points · ${context}">Урок в 100points</a></div>${lessonFile(i)}${moreFiles(i)}</div>`;
+ return `<div class="record" data-number="${i}"><small>Урок ${i}</small><h3>${esc(title)}</h3><div class="row">${videoURL(url)?'<a class="soft" href="'+esc(url)+'"'+ext+' aria-label="RuTube · '+context+'">'+icon('video')+'RuTube</a>':''}<a class="outline" href="${esc(source)}"${ext} aria-label="Урок в 100points · ${context}">Урок в 100points</a></div>${lessonFile(i)}${moreFiles(i)}</div>`;
  }).join('');
 }
 function taskShortcuts(n){
@@ -337,7 +337,7 @@ function score(ok){
  $('result').scrollIntoView({block:'nearest'});
 }
 panel.oninput=e=>{
- if(studyInput(e.target))return;
+ if(e.target.id==='materialQuery'||studyInput(e.target))return;
  if(['answer','draft'].includes(e.target.id))state.lastEdited=activeId();
  if(e.target.id==='answer'){delete e.target.form.dataset.checked;state.answers[activeId()]=e.target.value;$('result').innerHTML=''}
  if(e.target.id==='draft'){paper().draft=e.target.value;const total=wordCount(paper().draft);$('words').textContent=total;$('essayGoal').textContent=essayGoal(total)}
@@ -389,7 +389,10 @@ $('begin').onclick=()=>{
  start(unfinishedTask(list)||list.find(id=>!state.done.includes(id))||list[0]);
 };
 $('stats').onclick=()=>showStats();
-$('links').onclick=()=>modal('Видеоуроки',`<p class="muted">Новый русский с Машей Птипцей · 28 видео и 30 PDF школы</p><details><summary>Добавить свои ссылки списком</summary><p>Добавь ссылки на краткие версии с RuTube. В каждой строке укажи номер задания и через пробел ссылку на видео.</p><form id="batch"><textarea aria-label="Список видео" id="bulk" placeholder="1 https://rutube.ru/video/…">${numbers.filter(n=>clip(n)).map(n=>n+' '+esc(clip(n))).join('\n')}</textarea><p class="muted">Сохранятся только указанные изменения в этом браузере. Убрать ссылку можно во вкладке «Видео» конкретного задания.</p><div class="row"><button class="primary">Сохранить</button><button type="button" class="outline" data-export>Скачать список</button></div><p class="error" role="alert"></p></form></details>${library(0)}`);
+$('links').onclick=()=>{
+ modal('Видеоуроки',`<p class="muted">Новый русский с Машей Птипцей · 28 видео и 30 PDF школы</p><details><summary>Добавить свои ссылки списком</summary><p>Добавь ссылки на краткие версии с RuTube. В каждой строке укажи номер задания и через пробел ссылку на видео.</p><form id="batch"><textarea aria-label="Список видео" id="bulk" placeholder="1 https://rutube.ru/video/…">${numbers.filter(n=>clip(n)).map(n=>n+' '+esc(clip(n))).join('\n')}</textarea><p class="muted">Сохранятся только указанные изменения в этом браузере. Убрать ссылку можно во вкладке «Видео» конкретного задания.</p><div class="row"><button class="primary">Сохранить</button><button type="button" class="outline" data-export>Скачать список</button></div><p class="error" role="alert"></p></form></details>${library(0)}`);
+ filterMaterials('videos')
+};
 if(School.start.accept(total)){initDays();setupReviews();draw()}
 
 panel.addEventListener('close',()=>{if(!$('catalog').hidden)draw()});

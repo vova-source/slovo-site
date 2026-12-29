@@ -312,7 +312,7 @@ const coursePDF={
 function lessonFile(i){
  const doc=coursePDF[i];
  const title=i==11?'Части речи русского языка':videos[i].title;
- return `<div class="schoolFile"><a href="theory/lesson-${i}.pdf?v=5"${ext}>${icon('file')}<span>${esc(title)}<small>Урок школы ${i} · ${doc.label} · ${doc.pages} стр.</small></span></a><a href="${doc.download}"${ext} aria-label="Скачать оригинал · урок ${i} · ${esc(title)}">Скачать оригинал</a></div>`
+ return `<div class="schoolFile" data-lesson="${i}"><a href="theory/lesson-${i}.pdf?v=5"${ext}>${icon('file')}<span>${esc(title)}<small>Урок школы ${i} · ${doc.label} · ${doc.pages} стр.</small></span></a><a href="${doc.download}"${ext} aria-label="Скачать оригинал · урок ${i} · ${esc(title)}">Скачать оригинал</a></div>`
 }
 function taskSheet(n){
  const href='theory/task-'+n+'.pdf?v=5',title='Задание № '+n+' · '+lessons[n-1][0];
@@ -321,7 +321,7 @@ function taskSheet(n){
 function handouts(n){
  const group=topics[n]||[];
  const extra=group.length?`<details><summary aria-label="Уроки школы и материалы · ${group.length} · задание ${n}">Уроки школы и материалы · ${group.length}</summary>${group.map(i=>lessonFile(i)+moreFiles(i)).join('')}</details>`:'';
- return '<div class="schoolSheet">'+taskSheet(n)+extra+'</div>';
+ return '<div class="schoolSheet" data-number="'+n+'">'+taskSheet(n)+extra+'</div>';
 }
 function moreFiles(i){
  const list=coursePDF[i].extras;
@@ -331,4 +331,69 @@ function pdfLibrary(){
  modal('PDF по заданиям ЕГЭ',`<div class="resources"><a href="theory/all.pdf?v=5"${ext}>Сборник по 27 заданиям · PDF</a></div>
  <p class="muted">Выбери номер задания ЕГЭ. Под конспектом можно открыть связанные уроки школы и дополнительные материалы.</p>
  ${numbers.map(handouts).join('')}`);
+ filterMaterials('files')
+}
+
+// Filter the existing list in place. Keep the lesson numbers separate from EGE task numbers.
+function filterMaterials(kind){
+ const video=kind==='videos',content=panel.querySelector('.content');
+ const label=video?'Тема или номер урока':'Тема или номер задания';
+ const bar=document.createElement('div');
+ bar.className='materialSearch';
+ bar.innerHTML=icon('search')+'<input type="search" id="materialQuery" placeholder="'+label+'" aria-label="'+label+'" autocomplete="off" enterkeyhint="search"><output for="materialQuery" aria-live="polite"></output><button type="button" aria-label="Очистить поиск" hidden>'+icon('close')+'</button>';
+ panel.querySelector('.top').append(bar);
+ const field=bar.querySelector('input'),clear=bar.querySelector('button'),count=bar.querySelector('output');
+ const help=document.createElement('p');
+ help.id='materialHelp';help.className='muted';
+ help.textContent=video?'Для поиска по номеру ЕГЭ введи «задание 9».':'Для поиска по занятию введи «урок 12».';
+ field.setAttribute('aria-describedby',help.id);
+ content.querySelector(':scope > .muted').after(help);
+ const empty=document.createElement('p');empty.className='materialEmpty';empty.hidden=true;
+ empty.innerHTML='<strong>Ничего не найдено</strong>Проверь номер или введи часть названия.';
+ content.append(empty);
+ const normalize=s=>s.toLowerCase().replaceAll('ё','е').replace(/\s+/g,' ').trim();
+ const rows=[...content.querySelectorAll(video?':scope > .record':':scope > .schoolSheet')].map(el=>{
+  const num=+el.dataset.number;
+  const tasks=video?numbers.filter(n=>topics[n]?.includes(num)):[num];
+  const lessonsHere=video?[num]:topics[num]||[];
+  const title=video?el.querySelector('h3').textContent+' '+el.querySelector('.schoolFile span').textContent:el.querySelector('.schoolFile span').textContent;
+  return {el,tasks,lessonsHere,title:normalize(title),group:el.querySelector(':scope > details')}
+ });
+ let first;
+ function update(){
+  const text=normalize(field.value),number=studyMaterialNumber(text,!video);
+  const terms=studyQuery(text).split(/\s+/);
+  let total=0;first=null;
+  for(const row of rows){
+   const match=number?(number.task?row.tasks:row.lessonsHere).includes(number.value):terms.every(word=>row.title.includes(word));
+   row.el.hidden=!match;
+   if(row.hit){
+    row.hit.classList.remove('materialHit');
+    row.group.open=row.wasOpen;row.hit=null
+   }
+   if(!match)continue;
+   total++;
+   if(!video&&number&&!number.task&&row.group){
+    row.hit=row.group.querySelector('[data-lesson="'+number.value+'"]');
+    if(row.hit){
+     row.wasOpen=row.group.open;row.group.open=true;
+     row.hit.classList.add('materialHit')
+    }
+   }
+   first??=row.hit||row.el
+  }
+  content.classList.toggle('materialFiltered',!!text);
+  count.textContent=text?total+' из '+rows.length:'';
+  clear.hidden=!field.value;
+  empty.hidden=!!total;
+  panel.scrollTop=0
+ }
+ function reset(){field.value='';update();field.focus({preventScroll:true})}
+ field.addEventListener('input',update);
+ clear.onclick=reset;
+ field.onkeydown=e=>{
+  if(e.isComposing)return;
+  if(e.key==='Escape'&&field.value){e.preventDefault();reset()}
+  if(e.key==='Enter'&&first){e.preventDefault();first.querySelector('a[href]')?.focus()}
+ }
 }

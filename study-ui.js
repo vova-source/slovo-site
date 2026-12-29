@@ -76,6 +76,13 @@
     box.focus({preventScroll:true});box.select();
   };
   jump.onclick=window.focusStudySearch;
+  // Preserve what the number means before normalising ordinary catalog searches.
+  window.studyMaterialNumber=(text,taskByDefault=false)=>{
+    const match=text.trim().match(/^(?:(урок|задание|зад\.?|номер)\s*)?[№#]?\s*(\d+)$/i);
+    if(!match)return null;
+    const prefix=(match[1]||'').toLowerCase();
+    return {value:Number(match[2]),task:prefix.startsWith('зад')||taskByDefault&&prefix!=='урок'}
+  };
   window.studyQuery=s=>{
     const q=s.toLowerCase().trim().replaceAll('ё','е').replace(/^(?:(?:задание|номер|зад\.)\s*)?[№#]?\s*(?=\d)/,'').replace(/^0+(?=\d)/,'');
     if(!/^[a-z\[\];',.]+$/i.test(q)||['id','pdf','sin','cos','tg','ctg','tan','ln','log','exp','arcsin','arccos','arctg'].includes(q)||q.length<3)return q;
