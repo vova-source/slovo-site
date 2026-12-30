@@ -725,3 +725,17 @@ body:has(#startNotice:not([hidden])) #studySkip{display:none}
   .axSolving #axWork>.axRow{grid-template-columns:repeat(2,minmax(0,1fr))}
  }
 }
+
+/* Game controls in the three subjects. */
+.g-survive .g-play{--play-fill:#bd3d14;background:var(--play-fill)}
+.gameCard:hover .g-play,.g-play:hover{filter:none;background:color-mix(in srgb,var(--play-fill,var(--tone)) 90%,#071938)}
+:is(.gamePanel,.gameCard,.arena) :is(.g-play,.round,.g-under .link,.g-solution summary,.gameTitle a,.g-choices button):focus-visible{
+ outline:3px solid var(--accent);outline-offset:3px
+}
+@media screen and (max-width:680px){
+ .gameTitle a{display:inline-flex;min-height:44px;align-items:center;vertical-align:middle}
+ .arena .gameTitle{margin-bottom:6px}
+ dialog.gamePanel{max-width:96vw}
+ .gamePanel .round,.gamePanel .g-under .link,.gamePanel .shortEntry .field,.gamePanel .g-play,.gameCard .g-play,.gamePanel .g-solution summary{min-width:44px;min-height:44px}
+ .gamePanel .g-solution summary{padding-block:12px;box-sizing:border-box}
+}

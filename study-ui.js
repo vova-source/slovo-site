@@ -189,10 +189,11 @@
       if(!title||dialog===el||title.contains(el))return;
       top=title.getBoundingClientRect().bottom;
       end=dialog.getBoundingClientRect().bottom;
-      // Leave room for the pinned answer form when tabbing through the exercise above it.
-      const dock=dialog.querySelector('.axDock');
-      if(dock&&dock.offsetHeight&&!dock.contains(el)&&(el.compareDocumentPosition(dock)&Node.DOCUMENT_POSITION_FOLLOWING)
-        &&getComputedStyle(dock).position==='sticky')end=Math.min(end,dock.getBoundingClientRect().top)
+      // Keep the focused item above sticky answer and next-question controls.
+      for(const dock of dialog.querySelectorAll('.axDock,.continue')){
+        if(dock.offsetHeight&&!dock.contains(el)&&(el.compareDocumentPosition(dock)&Node.DOCUMENT_POSITION_FOLLOWING)
+          &&getComputedStyle(dock).position==='sticky')end=Math.min(end,dock.getBoundingClientRect().top)
+      }
     }else{
       if(!el.closest('main'))return;
       const nav=document.querySelector('.rail nav').getBoundingClientRect();
