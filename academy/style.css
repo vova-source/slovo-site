@@ -675,3 +675,22 @@ body:has(#startNotice:not([hidden])) #studySkip{display:none}
  #notePicture img{max-height:180px;border-radius:10px;object-fit:contain}
  #noteForm input[type=file]{overflow:hidden;text-overflow:ellipsis}
 }
+
+@media screen{
+ #noteMatches:not([hidden]){display:flex;justify-content:space-between;align-items:center;gap:6px;color:var(--hint);font-size:14px}
+ #academy #noteFilters .axBtn[aria-pressed=true]{background:#305ef1;color:white}
+ #academy #noteFilters .axBtn,#noteMatches .axBtn,#academy:has(#noteQuery) .axBody button{min-height:44px}
+ #noteForm{gap:12px}
+ #noteForm #noteBody{min-height:150px;height:clamp(150px,24dvh,245px);font-size:16px}
+ #noteForm>button.solid{min-height:46px}
+ #noteForm #noteTools{gap:6px}
+ #noteTools .axBtn{padding:7px 10px}
+ #noteSaveState{line-height:1.4}
+ @media(max-width:600px){
+  #noteForm{gap:10px}
+  #noteForm input,#noteForm select,#noteQuery{font-size:16px}
+  #noteForm #noteTools .axBtn{font-size:13px}
+  #noteFilters{gap:6px}
+  #noteFilters .axBtn{padding-inline:9px}
+ }
+}

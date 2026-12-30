@@ -159,18 +159,30 @@
    wrap(btn('editNote:'+x.id,'Продолжить','solid')+btn('discardNote:'+x.id,'Удалить черновик','plain'))+'</article>').join('')
  }
  const entries=()=>[...docs.values()].filter(x=>x.type==='note'&&!x.deleted).sort((a,b)=>Number(b.fav)-Number(a.fav)||b.updated-a.updated);
+ // Keep filters in the tab for this list only. Search text never enters history.
+ const categories=['Заметка','Формула','Правило','Исключение'];
+ let listView;
  pageFn('notes',(n,id)=>{
+  const context=(n||0)+'/'+(id||0);
+  if(listView?.context!==context)listView={context,query:'',filter:'all'};
+  const view=listView;
   show('Мои заметки',wrap(btn('editNote:new:'+(n||0)+':'+(id||0),'Создать','solid')+btn('exportNotes','Экспорт'))+
-   input('noteQuery','','search','aria-label="Поиск по заметкам" placeholder="Текст, тег или категория"')+wrap(btn('noteFilter:all','Все')+btn('noteFilter:fav','Избранное')+btn('noteFilter:Формула','Формулы')+btn('noteFilter:Правило','Правила')+btn('noteFilter:Исключение','Исключения'))+'<section id="axNoteDrafts"></section><div id="myNotes"></div>');
-  let filter='';
+   input('noteQuery',view.query,'search','aria-label="Поиск по заметкам" placeholder="Текст, тег или категория" autocomplete="off"')+
+   '<div class="axRow" id="noteFilters" role="group" aria-label="Фильтр заметок">'+btn('noteFilter:all','Все')+btn('noteFilter:fav','Избранное')+btn('noteFilter:Формула','Формулы')+btn('noteFilter:Правило','Правила')+btn('noteFilter:Исключение','Исключения')+'</div>'+
+   '<div id="noteMatches" hidden><span role="status"></span>'+btn('resetNotes','Сбросить','plain')+'</div><section id="axNoteDrafts"></section><div id="myNotes"></div>');
   const paint=()=>{
-   const q=$('#noteQuery').value.toLowerCase();
-   const matches=x=>(!n||(+n===x.n||+n===x.origin)&&x.s===sub)&&(!id||+id===x.task)&&(!filter||filter==='all'||(filter==='fav'?x.fav:x.category===filter))&&[x.name,x.text,x.tags,x.category].join(' ').toLowerCase().includes(q);
+   const filter=view.filter,q=view.query.trim().toLowerCase();
+   for(const b of all('#noteFilters button'))b.setAttribute('aria-pressed',String(b.dataset.ax==='noteFilter:'+filter));
+   const matches=x=>(!n||(+n===x.n||+n===x.origin)&&x.s===sub)&&(!id||+id===x.task)&&(!filter||filter==='all'||(filter==='fav'?x.fav||docs.get(x.target)?.fav:x.category===filter))&&[x.name,x.text,x.tags,x.category].join(' ').toLowerCase().includes(q);
    const results=entries().filter(matches),waiting=drafts().filter(matches);
+   $('#noteMatches').hidden=!q&&filter==='all';
+   $('#noteMatches span').textContent='Найдено · '+(results.length+waiting.length);
    $('#axNoteDrafts').innerHTML=draftList(waiting);
-   $('#myNotes').innerHTML=results.map(x=>'<article class="axItem"><b>'+e(x.name)+'</b>'+note(A.names[x.s]+(x.n?' · № '+x.n:'')+' · '+x.category+' · '+x.tags)+'<div class="paperNote c'+Number(x.color)+'">'+format(x.text,x.highlights)+'</div>'+(x.image&&/^data:image\/(png|jpeg|webp);base64,/.test(x.image)?'<img alt="Изображение заметки" src="'+e(x.image)+'">':'')+wrap(btn('editNote:'+x.id,'Изменить')+btn('starNote:'+x.id,x.fav?'★ В избранном':'☆ В избранное')+(x.s===sub&&x.task?btn('redo:'+x.task,'Задача'):'')+btn('removeNote:'+x.id,'Удалить','plain'))+'</article>').join('')||(waiting.length?'':note('Подходящих заметок пока нет.'))
+   $('#myNotes').innerHTML=results.map(x=>'<article class="axItem"><b>'+e(x.name)+'</b>'+note(A.names[x.s]+(x.n?' · № '+x.n:'')+' · '+x.category+(x.tags?' · '+x.tags:''))+'<div class="paperNote c'+Number(x.color)+'">'+format(x.text,x.highlights)+'</div>'+(x.image&&/^data:image\/(png|jpeg|webp);base64,/.test(x.image)?'<img alt="Изображение заметки" src="'+e(x.image)+'">':'')+wrap(btn('editNote:'+x.id,'Изменить')+btn('starNote:'+x.id,x.fav?'★ В избранном':'☆ В избранное')+(x.s===sub&&x.task?btn('redo:'+x.task,'Задача'):'')+btn('removeNote:'+x.id,'Удалить','plain'))+'</article>').join('')||(waiting.length?'':note('Подходящих заметок пока нет.'))
   };
-  H.noteFilter=v=>{filter=v;paint()};$('#noteQuery').oninput=paint;paint()
+  H.noteFilter=v=>{view.filter=v;paint()};
+  H.resetNotes=()=>{view.filter='all';view.query=$('#noteQuery').value='';paint();$('#noteQuery').focus()};
+  $('#noteQuery').oninput=ev=>{view.query=ev.target.value;paint()};paint()
  });
  H.starNote=id=>{const x=docs.get(id);file({...x,fav:!x.fav});A.rerun()};
  H.removeNote=id=>{if(confirm('Удалить заметку?')){file({...docs.get(id),deleted:true});A.rerun()}};
@@ -181,15 +193,26 @@
  };
  pageFn('editNote',(key,n,id)=>{
   let draft=key==='new'?null:drafts().find(d=>d.id===key||d.target===key);
-  const x=draft||(key!=='new'&&docs.get(key))||{s:sub,n:+n||0,task:+id||0,type:'note'};
+  const x=draft||(key!=='new'&&docs.get(key))||{s:sub,n:+n||0,task:+id||0,type:'note',
+   category:categories.includes(listView?.filter)?listView.filter:categories[0]};
   const draftId=draft?.id||'draft-'+A.uid(),origin=draft?.origin??x.n;
   const original=draft?draft.target:x.id,baseUpdated=draft?draft.baseUpdated:x.updated;
-  show('Конспект','<form class="axStack" id="noteForm">'+field('Заголовок',input('noteName',x.name,'text','required maxlength="160"'))+wrap(field('Категория',select('noteType',['Заметка','Формула','Правило','Исключение'],x.category))+field('Фон заметки',select('noteColor',[[0,'Без цвета'],[1,'Синий'],[2,'Жёлтый'],[3,'Зелёный']],x.color)))+field('Тема',select('noteTopic',[[0,'Без темы'],...A.book[x.s].map((t,i)=>[i+1,t[0]])],x.n))+
+  show('Конспект','<form class="axStack" id="noteForm">'+
+   field('Заголовок',input('noteName',x.name,'text','required maxlength="160" placeholder="Название заметки"'))+
+   '<textarea id="noteBody" required aria-label="Текст конспекта" placeholder="Текст конспекта">'+e(x.text)+'</textarea>'+
+   '<div id="noteTools" class="axRow" role="group" aria-label="Оформление текста">'+btn('noteGrid','Таблица')+
+   [1,2,3,0].map(c=>btn('noteMark:'+c,colors[c],c?'axMark'+c:'plain')).join('')+'</div>'+
+   '<div class="axStack" id="noteGrid" hidden></div><span id="noteStatus" aria-live="polite"></span>'+
+   '<span class="axNote" id="noteSaveState" role="status">'+(draft?'Черновик открыт':'')+'</span>'+
+   '<button type="submit" class="axBtn solid">Сохранить</button>'+
+   wrap(field('Категория',select('noteType',categories,x.category))+
+   field('Фон заметки',select('noteColor',[[0,'Без цвета'],[1,'Синий'],[2,'Жёлтый'],[3,'Зелёный']],x.color)))+
+   field('Тема',select('noteTopic',[[0,'Без темы'],...A.book[x.s].map((t,i)=>[i+1,t[0]])],x.n))+
    field('Метки',input('noteTags',x.tags))+
-   wrap(btn('noteGrid','Таблица')+[1,2,3,0].map(c=>btn('noteMark:'+c,colors[c],c?'axMark'+c:'plain')).join(''))+
-   '<textarea id="noteBody" required aria-label="Текст конспекта">'+e(x.text)+'</textarea><div class="axStack" id="noteGrid" hidden></div><span id="noteStatus" aria-live="polite"></span>'+
+   field('Изображение','<input type="file" id="noteImage" aria-label="Изображение для заметки" accept="image/png,image/jpeg,image/webp">')+
+   '<div id="notePicture" hidden><img alt="Изображение заметки"><button type="button" class="axBtn plain">Убрать изображение</button></div>'+
    note('Выдели текст и нажми на цвет. Для формулы используй $…$. Чтобы изменить таблицу, поставь в неё курсор и нажми «Таблица».')+
-   '<input type="file" id="noteImage" aria-label="Изображение для заметки" accept="image/png,image/jpeg,image/webp"><div id="notePicture" hidden><img alt="Изображение заметки"><button type="button" class="axBtn plain">Убрать изображение</button></div><div id="notePreview"></div><span class="axNote" id="noteSaveState" role="status">'+(draft?'Черновик открыт':'')+'</span><button type="submit" class="axBtn solid">Сохранить</button></form>');
+   '<div id="notePreview"></div></form>');
   const form=$('#noteForm'),status=$('#noteSaveState'),pic=$('#noteImage'),photo=$('#notePicture');
   const submit=form.querySelector('button.solid[type="submit"]');
   const state=editor(x,changed);

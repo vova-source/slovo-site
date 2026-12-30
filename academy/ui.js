@@ -94,7 +94,7 @@
   if(el.dataset.ax){
    frame.action=el.dataset.ax;
    frame.index=sameAction(frame.action).indexOf(el)
-  }else if(current==='analysis'&&el.matches('summary,select,input')){
+  }else if((current==='analysis'||isNotesView(current))&&el.matches('summary,select,input')){
    frame.control=Array.from(box.querySelectorAll('summary,select,input')).indexOf(el)
   }else return frame;
   frame.offset=el.getBoundingClientRect().top-box.getBoundingClientRect().top;
@@ -137,8 +137,13 @@
  function saveView(){
   if(viewDepth===back.length+1&&box.open)viewFrames[viewDepth-1]=position()
  }
+ function isNotesView(path){
+  if(path==='notes')return true;
+  const match=typeof path==='string'&&/^notes:([1-9]\d*)(?::(\d+))?$/.exec(path);
+  return !!match&&nums().includes(+match[1])&&(!match[2]||Number.isSafeInteger(+match[2]))
+ }
  const isHistoryView=path=>{
-  if(['courses','map','analysis','badges'].includes(path))return true;
+  if(['courses','map','analysis','badges'].includes(path)||isNotesView(path))return true;
   const match=typeof path==='string'&&/^(?:course|map|topic):([1-9]\d*)$/.exec(path);
   return !!match&&nums().includes(Number(match[1]))
  };
@@ -201,7 +206,11 @@
  }
  A.pages=new Set();
  function pageFn(key,fn){A.pages.add(key);H[key]=fn}
- function rerun(){if(current)run(current)}
+ function rerun(){
+  if(!current)return;
+  if(isNotesView(current)&&box.open)return returnTo(position());
+  run(current)
+ }
  function returnTo(frame){
   returning=true;
   try{run(frame.path);restore(frame)}finally{returning=false}
