@@ -365,6 +365,8 @@ window.addEventListener('pageshow',restoreCatalogDialog);
 window.addEventListener('popstate',e=>{
  if(!navReady)return;
  const dest=e.state?.tab||'all';
+ // Moving between an exercise and its tools keeps the current quiz and timer alive.
+ if(dest===tab&&e.state?.overlay&&dlg.open&&dlg.classList.contains('axSolving'))return;
  if(dest!==tab)navigate(dest,null,true);
  else if(dlg.open){hideModal();redrawStudyCatalog(dlg,render)}
  restoreCatalogDialog()

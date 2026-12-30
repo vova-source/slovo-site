@@ -143,13 +143,23 @@
   return !!match&&nums().includes(+match[1])&&(!match[2]||Number.isSafeInteger(+match[2]))
  }
  const isHistoryView=path=>{
-  if(['courses','map','analysis','badges'].includes(path)||isNotesView(path))return true;
+  if(['courses','map','analysis','badges'].includes(path)||isNotesView(path)||taskTool(path))return true;
   const match=typeof path==='string'&&/^(?:course|map|topic):([1-9]\d*)$/.exec(path);
   return !!match&&nums().includes(Number(match[1]))
  };
+ // Task tools can be reopened only over the same live exercise.
+ // Never reconstruct an attempt or its input from browser history.
+ function taskTool(path){
+  return A.task&&(history.state?.overlay||history.state?.slovoTask)&&
+   (path==='notes:'+A.task.n+':'+A.task.id||path==='scratch'||path==='reportIssue'||path==='mode'||
+    (path==='taskHint'&&A.task.hintLevel))&&
+   !!document.querySelector('dialog.axSolving[open]:not(#academy)')
+ }
  function pushView(paths){
   if(!paths.every(isHistoryView))return;
-  history.pushState({...history.state,slovoCourses:paths},'');
+  const entry={...history.state,slovoCourses:paths};
+  if(paths.length===1&&taskTool(paths[0]))entry.slovoTaskTool=A.task.id;
+  history.pushState(entry,'');
   viewDepth=paths.length;
   viewFrames.length=viewDepth-1;
   for(let i=0;i<viewFrames.length;i++)viewFrames[i]=back[i]
@@ -169,9 +179,11 @@
  function restoreView(event){
   if(!A.loaded)return;
   const entry=history.state,paths=entry?.slovoCourses;
-  const valid=!entry?.overlay&&!entry?.slovoTask&&Array.isArray(paths)&&paths.length&&
+  const base=!entry?.overlay&&!entry?.slovoTask;
+  const attached=!base&&paths?.length===1&&taskTool(paths[0])&&entry.slovoTaskTool===A.task.id;
+  const valid=(base||attached)&&Array.isArray(paths)&&paths.length&&
    paths.length<=24&&paths.length<history.length&&paths.every(isHistoryView);
-  if(event?.type==='popstate'&&viewDepth&&back.length>=viewDepth&&!entry?.overlay&&!entry?.slovoTask){
+  if(event?.type==='popstate'&&viewDepth&&back.length>=viewDepth&&(base||taskTool(back[0]?.path))){
    const parent=back.slice(0,viewDepth).map(frame=>frame.path);
    stepBack();
    pushView(parent);
@@ -194,7 +206,7 @@
   if(!H[key])return;
   const remember=!returning&&A.pages.has(key)&&isHistoryView(path)&&(
    box.open?viewDepth>0&&viewDepth<24&&current!==path&&back.length+1===viewDepth:
-   !document.querySelector('dialog[open]')&&!history.state?.overlay&&!history.state?.slovoTask
+   (history.state?.overlay||history.state?.slovoTask)?taskTool(path):!document.querySelector('dialog[open]')
   );
   if(A.pages.has(key)){
    leaveLesson();

@@ -67,10 +67,10 @@
   target.insertAdjacentHTML('beforeend','<div class="axAfter">'+(msg?note(msg):'')+(!a.ok&&reason&&reason!=='Не указана'?note('Причина ошибки · '+reason):'')+note('Твой ответ — '+(a.raw||'без ответа')+' · Верный ответ — '+(item(ctx.id).key||'по образцу'))+wrap(btn('hint:4','Объяснить решение')+btn('hint:2',ru?'Связанное правило':'Формулы по теме')+btn('similar:'+ctx.n+':'+ctx.id,'Похожее')+(!a.ok?btn('detail:'+a.uid,'Причина ошибки'):''))+'</div>');
  }
  A.onRecord=a=>{const ctx=A.task;if(ctx?.id===a.id&&ru)queueMicrotask(()=>after(ctx,a))};
- H.mode=()=>{
+ pageFn('mode',()=>{
   const p=pref();
   show('Вид задания',wrap(btn('view:normal','Обычный')+btn('view:wide','На весь экран')+btn('view:focus','Концентрация'))+wrap(btn('font:-1','А−')+e((p.font||17)+' пт')+btn('font:1','А+'))+btn('toggleTime',p.timer?'Скрыть таймер':'Показать таймер')+note('Alt + H — подсказка, Alt + N — заметки, Alt + F — на весь экран. Экзамен доступен через «Пробники».'))
- };
+ });
  H.view=modeName=>{put('solver',{...pref(),mode:modeName});mode();hide()};
  H.font=k=>{put('solver',{...pref(),font:Math.min(26,Math.max(14,(pref().font||17)+Number(k)))});mode();H.mode()};
  H.toggleTime=()=>{put('solver',{...pref(),timer:!pref().timer});hide()};
@@ -89,10 +89,18 @@
  };
  H.hint=level=>{
   const ctx=A.task;if(!ctx)return;
-  const k=+level,t=item(ctx.id);if(!t||k===4&&!ctx.answered)return;
+  const k=+level;
+  if(![1,2,3,4].includes(k)||k===4&&!ctx.answered||!item(ctx.id))return;
   if(!ctx.answered)ctx.help=true;
-  show(['','Направление','Правило','Первый шаг','Разбор'][k],hintText(t,k)+wrap((k<3?btn('hint:'+(k+1),'Дальше'):k===3&&!ctx.answered?note('Полный разбор откроется после попытки.'):'')+btn('exit','Вернуться к задаче','solid')+(k===4?btn('saveWhy:'+t.id,'В конспект'):'')))
+  ctx.hintLevel=k;
+  A.run('taskHint')
  };
+ // Returning to a previously viewed hint does not request help again.
+ pageFn('taskHint',()=>{
+  const ctx=A.task,k=ctx?.hintLevel;if(!k||k===4&&!ctx.answered)return;
+  const t=item(ctx.id);if(!t)return;
+  show(['','Направление','Правило','Первый шаг','Разбор'][k],hintText(t,k)+wrap((k<3?btn('hint:'+(k+1),'Дальше'):k===3&&!ctx.answered?note('Полный разбор откроется после попытки.'):'')+btn('exit','Вернуться к задаче','solid')+(k===4?btn('saveWhy:'+t.id,'В конспект'):'')))
+ });
  // Keep ranges in the source text, never in the rendered formula or answer controls.
  function marker(area,id){
   const key='marker.'+sub+'.'+id;
@@ -159,12 +167,12 @@
   };
   H.clearMarker=()=>{marks=[];saved=null;put(key,[]);repaint()}
  }
- H.scratch=()=>{
+ pageFn('scratch',()=>{
   const id='draft:'+sub+':'+A.task.id;
   show('Черновик','<textarea id="axPaper" aria-label="Промежуточные вычисления" rows="10" placeholder="Промежуточные вычисления…">'+e(A.docs.get(id)?.text)+'</textarea>'+wrap(btn('exit','К задаче','solid')+btn('tools','Справочник')));
   $('#axPaper').oninput=ev=>A.file({id,text:ev.target.value,type:'scratch',s:sub});
- };
- H.reportIssue=()=>{
+ });
+ pageFn('reportIssue',()=>{
   const {id,n}=A.task,key='report:'+sub+':'+id;
   const heading=A.names[sub]+' · № '+n+' · ID '+id+'\n'+item(id).rule+'\n';
   show('Сообщить об ошибке',note('Опиши проблему. Черновик сохранится на устройстве. Скопируй его или скачай для отправки автору сайта.')+
@@ -177,7 +185,7 @@
    catch{report.focus();report.select();msg.textContent='Текст выделен. Нажми «Копировать» или Ctrl + C.'}
   };
   H.downloadIssue=()=>A.download('slovo-report-'+sub+'-'+id+'.txt',report.value,'text/plain')
- };
+ });
  document.addEventListener('keydown',ev=>{
   if(!ev.altKey||!A.task||!root().open||A.box()?.open)return;
   const k=({KeyH:'hint:1',KeyN:'notes:'+A.task.n+':'+A.task.id,KeyF:'view:'+(pref().mode==='wide'?'normal':'wide'),KeyM:'mark'})[ev.code];
