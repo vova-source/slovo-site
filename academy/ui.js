@@ -313,7 +313,7 @@
  };
  H.go=(n,mode)=>A.go(+n,mode);
  H.daily=()=>{hide();ru?daily():studyPlan.open()};
- H.resume=()=>{hide();if(ru){const id=unfinishedTask(exerciseIds);if(id)return openTask(topicOf(id),'practice',versionOf(id));daily()}else if(drafts().length)resumeAt(0);else studyPlan.open()};
+ H.resume=()=>{hide();if(ru){const id=unfinishedTask(exerciseIds);if(id)return openTask(topicOf(id),'practice',versionOf(id));daily()}else resumePractice()};
  A.jump=(s,path)=>{
   if(s===sub)return run(path);
   const url=(ru?'':'../')+(s==='ru'?'':s+'/')+'index.html';
@@ -352,10 +352,15 @@
   const last=past.at(-1),prev=past.at(-2);
   const txt=[target?'Цель '+target:'Сводка',examCountdown(days),plan.length?'План '+plan.filter(x=>x.done).length+' из '+plan.length:''].filter(Boolean);
   const next=plan.find(x=>!x.done&&x.s===sub)||plan.find(x=>!x.done);
-  const resume=ru?unfinishedTask(exerciseIds):drafts()[0];
+  const resume=ru?unfinishedTask(exerciseIds):practiceToResume();
   const course=A.resumeUnit?.(),actions=[];
   if(course&&!course.done)actions.push(course);
-  if(resume)actions.push({path:'resume',label:'Задание № '+(ru?topicOf(resume):A.topic(resume.list[resume.pos])),details:'Сохранённый ответ'});
+  if(resume){
+   const n=ru?topicOf(resume):A.topic(resume.draft.list[resume.pos]);
+   const saved=ru||String(resume.draft.inputs?.[resume.pos]??'').trim();
+   const details=saved?'Сохранённый ответ':'Тренировка · '+(resume.pos+1)+' из '+resume.draft.list.length;
+   actions.push({path:'resume',label:'Задание № '+n,details})
+  }
   if(next)actions.push({path:'startSlot:'+next.id,label:names[next.s]+' № '+next.n,details:'По плану на сегодня · '+next.min+' мин'});
   const waiting=sum(due,r=>r.now);
   const review='Тем для повторения — '+due.length+' · Заданий — '+waiting;

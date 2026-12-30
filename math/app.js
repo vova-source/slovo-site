@@ -73,10 +73,12 @@ function update(){
  $('#days').setAttribute('aria-label',label+'. Открыть прогресс');
  $('#days').title='Дни занятий подряд';
  $('#year').innerHTML=ic('cap')+'ЕГЭ 2027';$('#meta').textContent=(physics?physThemes.length:ns.length)+' тем · '+plural(db.length,['задание','задания','заданий']).replace(/^\d+/,db.length.toLocaleString('ru'));
- $('#begin').innerHTML=ic('play')+(state.practice?'Продолжить':'Начать тренировку');
+ const next=state.practice&&practiceToResume();
+ $('#begin').innerHTML=ic('play')+(next?'Продолжить':state.practice?'К разбору':'Начать тренировку');
  $('#drafts').innerHTML=state.practice?btn('drafts','Мои тренировки · '+drafts().length,'outline'):'';
  if(db.length)studyPlan.updateHome();
- if(state.practice)$('#meta').textContent=state.practice.name+' · '+(state.practice.pos+1)+' из '+state.practice.list.length;
+ if(next)$('#meta').textContent=next.draft.name+' · '+(next.pos+1)+' из '+next.draft.list.length;
+ else if(state.practice)$('#meta').textContent=state.practice.name+' · Всё проверено';
 }
 const gameIcons={
  cup:'M6 3h12v5a6 6 0 0 1-12 0ZM6 5H2v1a6 6 0 0 0 5 6m11-7h4v1a6 6 0 0 1-5 6M12 14v4m-5 3h10m-9 0 1-3h6l1 3',
@@ -700,9 +702,35 @@ function remember(q){
  state.backlog=state.backlog.filter(d=>d.start!==q.start);
  state.practice=q
 }
-function resumeAt(i){
+function uncheckedPosition(p,from=0){
+ for(let j=0;j<p.list.length;j++){
+  const i=(from+j)%p.list.length;
+  if(!(i in p.marks))return i
+ }
+ return -1
+}
+// Previewing a recommendation must not change the position kept in My workouts.
+function practiceToResume(){
+ let empty;
+ for(const [index,draft] of drafts().entries()){
+  const pos=uncheckedPosition(draft,draft.pos);
+  if(pos===-1)continue;
+  const item={index,draft,pos};
+  if(completed(draft)||Object.values(draft.inputs||{}).some(value=>String(value??'').trim()))return item;
+  empty??=item
+ }
+ return empty
+}
+function resumeAt(i,pos){
  const p=drafts()[i];if(!p)return;
+ if(pos!==undefined)p.pos=pos;
  quiz=p;remember(quiz);persist();showTask()
+}
+function resumePractice(){
+ const next=practiceToResume();
+ if(next)resumeAt(next.index,next.pos);
+ else if(state.practice)resumeAt(0);
+ else studyPlan.open()
 }
 function listDrafts(){
  modal('Мои тренировки',`<div class="list">${drafts().map((p,i)=>`<div class="draft"><div><b>${esc(p.name)}</b><br><small>${new Date(p.start).toLocaleDateString('ru')} · Проверено ${completed(p)} из ${p.list.length}</small></div><div class="row">${btn('resume:'+i,'Продолжить','soft') }${btn('discard:'+i,'','round','x','Убрать черновик')}</div></div>`).join('')||'<p>Нет незаконченных тренировок.</p>'}</div>${btn('fresh','Новая тренировка','primary','play')}<small>Результаты проверенных заданий сохраняются, даже если убрать черновик.</small>`)
@@ -740,10 +768,8 @@ function advance(){
  const p=quiz;
  if(p.mode!=='practice')p.pos++;
  else{
-  for(let j=1;j<=p.list.length;j++){
-   const i=(p.pos+j)%p.list.length;
-   if(!(i in p.marks)){p.pos=i;break}
-  }
+  const next=uncheckedPosition(p,p.pos+1);
+  if(next!==-1)p.pos=next
  }
  persist();showTask()
 }
@@ -993,7 +1019,7 @@ function act(action){
  case 'theory':theory(n);break;
  case 'choose':choose(n);break;
  case 'train':{let g=$('#sub').value,key=[...new Set(byN[n].map(t=>t[2]))][g];begin(pick(byN[n].filter(t=>!key||t[2]===key),+$('#amount').value),key||titles[n]);break}
- case 'begin':if(state.practice){quiz=state.practice;showTask()}else begin(ns.slice(0,firstPart).flatMap(i=>range(i)),'Тренировка');break;
+ case 'begin':if(state.practice)resumePractice();else begin(ns.slice(0,firstPart).flatMap(i=>range(i)),'Тренировка');break;
  case 'daily':studyPlan.open();break;
  case 'due':begin(studyPlan.pending().slice(0,10).map(id=>ids.get(id)),'Плановое повторение');break;
  case 'review':begin(topicList,group==='live'?'Интерактивные задачи':'Подборка');break;
