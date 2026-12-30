@@ -662,3 +662,16 @@ body:has(#startNotice:not([hidden])) #studySkip{display:none}
 @media print{
  #axByTopic .axQuickStats,.axTopicHead label,#axColumnNav,#axTopicOrder{display:none}
 }
+
+@media screen{
+ #axNoteDrafts:empty,#noteSaveState:empty{display:none}
+ #axNoteDrafts h3{margin:0 0 6px}
+ #academy :is(#axNoteDrafts,#myNotes) .axItem{padding:14px;border:1px solid var(--edge);border-radius:14px;background:var(--paper);box-shadow:none}
+ #academy :is(#axNoteDrafts,#myNotes) .axItem+.axItem{margin-top:10px}
+ #academy #axNoteDrafts .axItem{background:var(--wash)}
+ #myNotes:empty{display:none}
+ #axNoteDrafts .axBtn,#noteForm button{min-height:44px}
+ #notePicture:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+ #notePicture img{max-height:180px;border-radius:10px;object-fit:contain}
+ #noteForm input[type=file]{overflow:hidden;text-overflow:ellipsis}
+}

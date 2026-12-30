@@ -52,7 +52,7 @@
   }
   close();return html
  }
- function editor(x){
+ function editor(x,changed){
   const area=$('#noteBody'),grid=$('#noteGrid'),preview=$('#notePreview'),status=$('#noteStatus');
   let old=area.value,marks=sortedMarks(x.highlights,old.length),data=[],bounds;
   const paint=()=>{preview.innerHTML=format(area.value,marks);preview.className='paperNote c'+Number($('#noteColor').value)};
@@ -75,7 +75,7 @@
    marks=split(a,b,0);
    if(+value)marks.push({start:a,end:b,color:+value});
    status.textContent=+value?'Выделение видно в предпросмотре.':'Выделение снято.';
-   paint();area.focus();area.setSelectionRange(a,b)
+   paint();area.focus();area.setSelectionRange(a,b);changed()
   };
   function draw(){
    const rowCount=data.length,colCount=data[0].length;
@@ -105,27 +105,70 @@
    if(mode==='col')data.forEach(row=>row.push(''));
    if(mode==='lessRow'&&data.length>1&&(!data.at(-1).some(Boolean)||confirm('Убрать последнюю строку с данными?')))data.pop();
    if(mode==='lessCol'&&data[0].length>2&&(!data.some(r=>r.at(-1))||confirm('Убрать последний столбец с данными?')))data.forEach(row=>row.pop());
-   draw()
+   draw();changed()
   };
-  H.closeGrid=()=>{grid.hidden=true;grid.innerHTML='';area.readOnly=false;area.focus()};
+  function closeGrid(){grid.hidden=true;grid.innerHTML='';area.readOnly=false;area.focus()}
+  H.closeGrid=()=>{closeGrid();changed()};
   H.insertGrid=()=>{
    let [a,b]=bounds;
    const pipe=v=>tokens(v).map((t,i)=>i%2?t:t.replaceAll('|','\\|')).join('');
    const s=(a&&area.value[a-1]!=='\n'?'\n':'')+data.map(r=>r.map(pipe).join('|')).join('\n')+(area.value[b]&&area.value[b]!=='\n'?'\n':'');
-   H.closeGrid();area.setRangeText(s,a,b,'end');area.oninput()
+   closeGrid();area.setRangeText(s,a,b,'end');area.oninput();changed()
   };
-  paint();return ()=>sortedMarks(marks,area.value.length)
+  const saved=x.grid;
+  if(saved&&Array.isArray(saved.rows)&&saved.rows.length&&saved.rows.every(row=>Array.isArray(row)&&
+   row.length>=2&&row.length===saved.rows[0].length&&row.every(v=>typeof v==='string'))&&
+   Array.isArray(saved.bounds)&&saved.bounds.length===2&&saved.bounds.every(Number.isInteger)&&
+   saved.bounds[0]>=0&&saved.bounds[0]<=saved.bounds[1]&&saved.bounds[1]<=area.value.length){
+   data=saved.rows.map(row=>row.slice());bounds=saved.bounds.slice();
+   grid.hidden=false;area.readOnly=true;draw()
+  }
+  paint();
+  return ()=>({highlights:sortedMarks(marks,area.value.length),
+   grid:grid.hidden?undefined:{bounds,rows:data.map(row=>row.slice())}})
  }
  A.tex=tex;A.text=text;
+ // Keep drafts separate from saved notes. A newer deletion record prevents
+ // restoring an older draft when two full progress backups are merged.
+ const pending=new Map(),failed=new Set();
+ function warnIfLost(ev){ev.preventDefault();ev.returnValue=true}
+ function forgetFailure(id){
+  failed.delete(id);
+  if(!failed.size)window.removeEventListener('beforeunload',warnIfLost)
+ }
+ const stamp=x=>Math.max(Date.now(),(x?.updated||0)+1);
+ const drafts=()=>[...new Map([...docs,...pending]).values()].filter(x=>x.type==='noteDraft'&&!x.deleted&&
+  Object.hasOwn(A.names,x.s)&&typeof x.text==='string'&&typeof x.name==='string').sort((a,b)=>b.updated-a.updated);
+ const removed=x=>({id:x.id,type:'noteDraft',deleted:true,updated:stamp(x)});
+ async function writeFiles(rows){
+  await A.importRows([],rows);
+  for(const row of rows)docs.set(row.id,row)
+ }
+ H.discardNote=async id=>{
+  const draft=drafts().find(d=>d.id===id);
+  if(!draft||!confirm('Удалить черновик? Сохранённая заметка останется без изменений.'))return;
+  try{
+   await writeFiles([removed(draft)]);pending.delete(id);forgetFailure(id);
+   if($('#myNotes'))A.rerun()
+  }catch{alert('Не удалось удалить черновик. Попробуй ещё раз.')}
+ };
+ function draftList(list){
+  if(!list.length)return '';
+  return '<h3>Черновики</h3>'+list.map(x=>'<article class="axItem"><b>'+e(x.name.trim()||'Без названия')+'</b>'+
+   note(A.names[x.s]+(x.n?' · № '+x.n:'')+' · '+(pending.has(x.id)?'В этой вкладке':new Date(x.updated).toLocaleString('ru',{dateStyle:'short',timeStyle:'short'})))+
+   wrap(btn('editNote:'+x.id,'Продолжить','solid')+btn('discardNote:'+x.id,'Удалить черновик','plain'))+'</article>').join('')
+ }
  const entries=()=>[...docs.values()].filter(x=>x.type==='note'&&!x.deleted).sort((a,b)=>Number(b.fav)-Number(a.fav)||b.updated-a.updated);
  pageFn('notes',(n,id)=>{
   show('Мои заметки',wrap(btn('editNote:new:'+(n||0)+':'+(id||0),'Создать','solid')+btn('exportNotes','Экспорт'))+
-   input('noteQuery','','search','aria-label="Поиск по заметкам" placeholder="Текст, тег или категория"')+wrap(btn('noteFilter:all','Все')+btn('noteFilter:fav','Избранное')+btn('noteFilter:Формула','Формулы')+btn('noteFilter:Правило','Правила')+btn('noteFilter:Исключение','Исключения'))+'<div id="myNotes"></div>');
+   input('noteQuery','','search','aria-label="Поиск по заметкам" placeholder="Текст, тег или категория"')+wrap(btn('noteFilter:all','Все')+btn('noteFilter:fav','Избранное')+btn('noteFilter:Формула','Формулы')+btn('noteFilter:Правило','Правила')+btn('noteFilter:Исключение','Исключения'))+'<section id="axNoteDrafts"></section><div id="myNotes"></div>');
   let filter='';
   const paint=()=>{
    const q=$('#noteQuery').value.toLowerCase();
-   const results=entries().filter(x=>(!n||+n===x.n&&x.s===sub)&&(!id||+id===x.task)&&(!filter||filter==='all'||(filter==='fav'?x.fav:x.category===filter))&&[x.name,x.text,x.tags,x.category].join(' ').toLowerCase().includes(q));
-   $('#myNotes').innerHTML=results.map(x=>'<article class="axItem"><b>'+e(x.name)+'</b>'+note(A.names[x.s]+(x.n?' · № '+x.n:'')+' · '+x.category+' · '+x.tags)+'<div class="paperNote c'+Number(x.color)+'">'+format(x.text,x.highlights)+'</div>'+(x.image&&/^data:image\/(png|jpeg|webp);base64,/.test(x.image)?'<img alt="Изображение заметки" src="'+e(x.image)+'">':'')+wrap(btn('editNote:'+x.id,'Изменить')+btn('starNote:'+x.id,x.fav?'★ В избранном':'☆ В избранное')+(x.s===sub&&x.task?btn('redo:'+x.task,'Задача'):'')+btn('removeNote:'+x.id,'Удалить','plain'))+'</article>').join('')||note('Подходящих заметок пока нет.')
+   const matches=x=>(!n||(+n===x.n||+n===x.origin)&&x.s===sub)&&(!id||+id===x.task)&&(!filter||filter==='all'||(filter==='fav'?x.fav:x.category===filter))&&[x.name,x.text,x.tags,x.category].join(' ').toLowerCase().includes(q);
+   const results=entries().filter(matches),waiting=drafts().filter(matches);
+   $('#axNoteDrafts').innerHTML=draftList(waiting);
+   $('#myNotes').innerHTML=results.map(x=>'<article class="axItem"><b>'+e(x.name)+'</b>'+note(A.names[x.s]+(x.n?' · № '+x.n:'')+' · '+x.category+' · '+x.tags)+'<div class="paperNote c'+Number(x.color)+'">'+format(x.text,x.highlights)+'</div>'+(x.image&&/^data:image\/(png|jpeg|webp);base64,/.test(x.image)?'<img alt="Изображение заметки" src="'+e(x.image)+'">':'')+wrap(btn('editNote:'+x.id,'Изменить')+btn('starNote:'+x.id,x.fav?'★ В избранном':'☆ В избранное')+(x.s===sub&&x.task?btn('redo:'+x.task,'Задача'):'')+btn('removeNote:'+x.id,'Удалить','plain'))+'</article>').join('')||(waiting.length?'':note('Подходящих заметок пока нет.'))
   };
   H.noteFilter=v=>{filter=v;paint()};$('#noteQuery').oninput=paint;paint()
  });
@@ -136,23 +179,93 @@
   if(!ru||dataFor(+id).hw?.why?.chunk)try{await A.ensure(A.topic(+id))}catch{return alert('Разбор не загрузился. Повтори при подключении к сети.')}
   const t=item(+id);file({type:'note',s:sub,n:t.n,task:+id,name:A.title(t.n),category:'Правило',text:text(t.why()),tags:'разбор',color:0});A.run('notes:'+t.n)
  };
- H.editNote=(key,n,id)=>{
-  const x=docs.get(key)||{s:sub,n:+n,task:+id,type:'note'};
+ pageFn('editNote',(key,n,id)=>{
+  let draft=key==='new'?null:drafts().find(d=>d.id===key||d.target===key);
+  const x=draft||(key!=='new'&&docs.get(key))||{s:sub,n:+n||0,task:+id||0,type:'note'};
+  const draftId=draft?.id||'draft-'+A.uid(),origin=draft?.origin??x.n;
+  const original=draft?draft.target:x.id,baseUpdated=draft?draft.baseUpdated:x.updated;
   show('Конспект','<form class="axStack" id="noteForm">'+field('Заголовок',input('noteName',x.name,'text','required maxlength="160"'))+wrap(field('Категория',select('noteType',['Заметка','Формула','Правило','Исключение'],x.category))+field('Фон заметки',select('noteColor',[[0,'Без цвета'],[1,'Синий'],[2,'Жёлтый'],[3,'Зелёный']],x.color)))+field('Тема',select('noteTopic',[[0,'Без темы'],...A.book[x.s].map((t,i)=>[i+1,t[0]])],x.n))+
    field('Метки',input('noteTags',x.tags))+
    wrap(btn('noteGrid','Таблица')+[1,2,3,0].map(c=>btn('noteMark:'+c,colors[c],c?'axMark'+c:'plain')).join(''))+
    '<textarea id="noteBody" required aria-label="Текст конспекта">'+e(x.text)+'</textarea><div class="axStack" id="noteGrid" hidden></div><span id="noteStatus" aria-live="polite"></span>'+
    note('Выдели текст и нажми на цвет. Для формулы используй $…$. Чтобы изменить таблицу, поставь в неё курсор и нажми «Таблица».')+
-   '<input type="file" id="noteImage" aria-label="Изображение для заметки" accept="image/png,image/jpeg,image/webp"><div id="notePreview"></div><button class="axBtn solid">Сохранить</button></form>');
-  const getMarks=editor(x);
-  $('#noteForm').onsubmit=async ev=>{
-   ev.preventDefault();if(!$('#noteGrid').hidden){$('#noteStatus').textContent='Сначала вставь таблицу в текст или отмени её редактирование.';return}const pic=$('#noteImage').files[0];
-   if(pic&&(pic.size>2000000||!/^image\/(png|jpeg|webp)$/.test(pic.type)))return alert('Выбери PNG, JPEG или WebP до 2 МБ.');
-   const updated={...x,n:+$('#noteTopic').value,name:$('#noteName').value,text:$('#noteBody').value,highlights:getMarks(),category:$('#noteType').value,tags:$('#noteTags').value,color:$('#noteColor').value};
-   if(pic)updated.image=await new Promise(ok=>{const reader=new FileReader();reader.onload=()=>ok(reader.result);reader.readAsDataURL(pic)});
-   await file(updated);A.run('notes')
+   '<input type="file" id="noteImage" aria-label="Изображение для заметки" accept="image/png,image/jpeg,image/webp"><div id="notePicture" hidden><img alt="Изображение заметки"><button type="button" class="axBtn plain">Убрать изображение</button></div><div id="notePreview"></div><span class="axNote" id="noteSaveState" role="status">'+(draft?'Черновик открыт':'')+'</span><button type="submit" class="axBtn solid">Сохранить</button></form>');
+  const form=$('#noteForm'),status=$('#noteSaveState'),pic=$('#noteImage'),photo=$('#notePicture');
+  const submit=form.querySelector('button.solid[type="submit"]');
+  const state=editor(x,changed);
+  let image=/^data:image\/(png|jpeg|webp);base64,/.test(x.image)?x.image:'',saving=false,loading=false;
+  const message=s=>{if(status.textContent!==s)status.textContent=s};
+  const fields=()=>{
+   const val=id=>form.querySelector('#'+id).value;
+   return {s:x.s,task:+x.task||0,n:+val('noteTopic'),name:val('noteName'),text:val('noteBody'),
+    category:val('noteType'),tags:val('noteTags'),color:val('noteColor'),image,...state()}
+  };
+  async function changed(){
+   if(saving)return;
+   const data=fields();
+   if(!draft&&!data.name&&!data.text&&!data.image&&!data.tags&&!data.grid)return;
+   const row=draft={...data,id:draftId,type:'noteDraft',target:original,baseUpdated,origin,updated:stamp(draft)};
+   pending.set(draftId,row);
+   try{
+    await writeFiles([row]);
+    if(pending.get(draftId)!==row)return;
+    pending.delete(draftId);forgetFailure(draftId);
+    message('Черновик сохранён на устройстве')
+   }catch{
+    if(pending.get(draftId)!==row)return;
+    failed.add(draftId);window.addEventListener('beforeunload',warnIfLost);
+    message('Черновик пока только в этой вкладке. Проверь свободное место и попробуй сохранить ещё раз.')
+   }
   }
- };
+  form.oninput=ev=>{if(ev.target!==pic)changed()};
+  function previewImage(){
+   photo.hidden=!image;
+   if(image)photo.querySelector('img').src=image;
+   else photo.querySelector('img').removeAttribute('src')
+  }
+  previewImage();
+  photo.querySelector('button').onclick=()=>{image='';pic.value='';previewImage();changed()};
+  pic.onchange=()=>{
+   const file=pic.files[0];if(!file)return;
+   if(file.size>2000000||!/^image\/(png|jpeg|webp)$/.test(file.type)){
+    pic.value='';message('Выбери PNG, JPEG или WebP до 2 МБ.');return
+   }
+   const reader=new FileReader();
+   loading=submit.disabled=pic.disabled=photo.querySelector('button').disabled=true;
+   reader.onloadend=()=>{
+    loading=submit.disabled=pic.disabled=photo.querySelector('button').disabled=false;
+    if(!reader.result){message('Не удалось прочитать изображение. Выбери файл ещё раз.');return}
+    image=reader.result;previewImage();changed()
+   };
+   reader.readAsDataURL(file)
+  };
+  form.onsubmit=async ev=>{
+   ev.preventDefault();
+   if(loading||saving)return;
+   const data=fields();
+   if(data.grid){$('#noteStatus').textContent='Сначала вставь таблицу в текст или отмени её редактирование.';return}
+   if(!data.name.trim()||!data.text.trim()){
+    message('Нужны заголовок и текст заметки.');form.querySelector(!data.name.trim()?'#noteName':'#noteBody').focus();return
+   }
+   saving=submit.disabled=true;form.inert=true;
+   try{
+    let saved=original?await A.access('files','get',original):null;
+    if(original&&(saved?.type!=='note'||saved.deleted||saved.updated!==baseUpdated)){
+     if(!confirm('Исходная заметка изменилась или была удалена. Сохранить эту версию отдельно?'))return;
+     saved=null
+    }
+    const record={...saved,...data,id:saved?.id||A.uid(),type:'note',updated:stamp(saved)};
+    const rows=[record];if(draft)rows.push(removed(draft));
+    await writeFiles(rows);pending.delete(draftId);forgetFailure(draftId);
+    if(!form.closest('dialog[open]'))return;
+    if($('#academy .axTop [data-ax="back"]'))H.back();
+    else{hide();A.run('notes')}
+   }catch{
+    message('Не удалось сохранить заметку. Проверь доступное место и повтори попытку.');
+    status.scrollIntoView({block:'nearest'})
+   }finally{saving=submit.disabled=false;form.inert=false}
+  }
+ });
  A.essay=()=>{
   const id=activeId(),area=$('#draft'),passage=$('#panel .passage');
   if(!area)return;
