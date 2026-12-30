@@ -694,3 +694,33 @@ body:has(#startNotice:not([hidden])) #studySkip{display:none}
   #noteFilters .axBtn{padding-inline:9px}
  }
 }
+
+/* A shared touch layout for the exercise dialog. */
+@media screen and (max-width:680px){
+ dialog.axSolving{max-width:none}
+ .axSolving .top :is(.close,.round,.tabs button),
+ .axSolving :is(#axWork,.axAssist,.axConfidence,.axAfter,.axDock) button{
+  min-width:44px;min-height:44px
+ }
+ .axSolving .axDock .shortEntry .field{min-height:44px}
+ .axSolving .top :is(.close,.round){flex-shrink:0}
+ .axSolving .tabs{margin-top:6px}
+ .axSolving :is(#axExtras,.axSource){padding-block:0}
+ .axSolving :is(#axExtras,.axSource)>summary{min-height:44px;line-height:1.4;padding-block:12px;box-sizing:border-box}
+ .axSolving #axWork{container:workbar / inline-size;gap:2px}
+ .axSolving #axWork>.axRow{display:grid;grid-template-columns:repeat(4,auto);width:100%;gap:4px}
+ .axSolving #axWork>.axRow button{padding-inline:4px;background:var(--wash);color:var(--ink)}
+ .axSolving #axWork>.axRow button:is(:hover,:focus-visible){background:var(--tint);color:var(--accent)}
+ .axSolving #axTime:empty{display:none}
+ .axSolving #axTime{grid-column:1/-1;text-align:right;color:var(--hint)}
+ .axSolving #axExtras{width:100%}
+ .axSolving #axExtras .axRow,.axSolving .axAssist .axRow,.axSolving .axConfidence{gap:4px}
+ .axSolving #axExtras button{flex:1 1 auto}
+ .axSolving .axAssist :is(.axRow,.axConfidence){flex:1 1 auto}
+ .axSolving .axAssist button{flex:1 0 auto}
+ .axSolving :is(#axWork,.axAssist,.axAfter,.axConfidence) button:focus-visible,
+ .axSolving :is(#axExtras,.axSource)>summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+ @container workbar (max-width:266px){
+  .axSolving #axWork>.axRow{grid-template-columns:repeat(2,minmax(0,1fr))}
+ }
+}
