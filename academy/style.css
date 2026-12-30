@@ -107,6 +107,8 @@ button.axBtn.plain{color:var(--hint);background:transparent}
  .axAfter .axRow{margin:9px 0}
  #axWork .axRow,.axAssist .axRow{gap:1px}
  #axTime{font-variant-numeric:tabular-nums}
+ #axTime:empty{display:none}
+ #academy .axBtn[data-ax^="view:"][aria-pressed=true]{color:var(--accent);background:var(--tint);box-shadow:inset 0 0 0 2px currentColor}
  .axSolving mark{background:#ffdc65;color:#15203c}
  @media(max-height:540px){.axDock{position:static}}
 }
@@ -711,7 +713,6 @@ body:has(#startNotice:not([hidden])) #studySkip{display:none}
  .axSolving #axWork>.axRow{display:grid;grid-template-columns:repeat(4,auto);width:100%;gap:4px}
  .axSolving #axWork>.axRow button{padding-inline:4px;background:var(--wash);color:var(--ink)}
  .axSolving #axWork>.axRow button:is(:hover,:focus-visible){background:var(--tint);color:var(--accent)}
- .axSolving #axTime:empty{display:none}
  .axSolving #axTime{grid-column:1/-1;text-align:right;color:var(--hint)}
  .axSolving #axExtras{width:100%}
  .axSolving #axExtras .axRow,.axSolving .axAssist .axRow,.axSolving .axConfidence{gap:4px}

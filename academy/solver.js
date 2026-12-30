@@ -6,6 +6,12 @@
  let touched=Date.now(),markListeners;
  A.learningSeconds=0;
  for(const type of ['input','pointerdown','keydown','scroll'])window.addEventListener(type,()=>touched=Date.now(),{capture:true,passive:true});
+ function showTime(ctx){
+  const timer=tools()?.querySelector('#axTime');
+  if(!timer||!ctx||ctx!==A.task)return;
+  const s=ctx.answered?ctx.resultSeconds:ctx.seconds;
+  timer.textContent=pref().timer&&Number.isFinite(s)?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):''
+ }
  function mode(){
   const p=pref(),r=root();
   r.classList.toggle('axWide',p.mode==='wide');r.classList.toggle('axFocus',p.mode==='focus');
@@ -35,9 +41,12 @@
   const primary=ru?zone.id==='practice':true;
   r.classList.add('axSolving');mode();touched=Date.now();
   const bar=document.createElement('div');bar.id='axWork';
-  bar.innerHTML='<div class="axRow">'+btn('mode','Вид','plain')+btn('scratch','Черновик','plain')+btn('notes:'+t.n+':'+id,'Заметка','plain')+btn('tutor:'+id,'Репетитор','plain')+'<small id="axTime"></small></div>'+
+  bar.innerHTML='<div class="axRow">'+btn('mode','Вид','plain')+btn('scratch','Черновик','plain')+btn('notes:'+t.n+':'+id,'Заметка','plain')+btn('tutor:'+id,'Репетитор','plain')+'<small id="axTime" role="timer" aria-label="Время решения" title="Время работы над заданием"></small></div>'+
    '<details id="axExtras"><summary>Инструменты</summary>'+wrap(btn('mark','Выделить текст')+btn('clearMarker','Снять выделения')+(sub==='math'?btn('algebra','Проверить преобразование'):'')+btn('reportIssue','Сообщить об ошибке')+btn('similar:'+t.n+':'+id,'Решить похожее')+btn('go:'+t.n+':theory','Теория'))+'</details>';
-  area.prepend(bar);marker(area,id);
+  bar.setAttribute('role','group');bar.setAttribute('aria-label','Инструменты задания');bar.setAttribute('aria-keyshortcuts','Alt+F');
+  bar.querySelector('[data-ax^="notes:"]').setAttribute('aria-keyshortcuts','Alt+N');
+  bar.querySelector('[data-ax="mark"]').setAttribute('aria-keyshortcuts','Alt+M');
+  area.prepend(bar);marker(area,id);showTime(ctx);
   if(primary&&ru){
    const src=area.querySelector('.variants');
    if(src){const d=document.createElement('details');d.className='axSource';d.innerHTML='<summary>Источник и выбор упражнения</summary>';src.before(d);d.append(src)}
@@ -45,6 +54,7 @@
   if(!answered&&!t.manual){
    const acts=document.createElement('div');acts.className='axAssist';
    acts.innerHTML=wrap(btn('hint:1','Подсказка')+(primary?btn('skip','Пропустить','plain')+(ru?btn('unknown','Не знаю','plain'):''):''))+confidence();
+   acts.querySelector('[data-ax="hint:1"]').setAttribute('aria-keyshortcuts','Alt+H');
    zone.before(acts);
    zone.classList.add('axDock')
   }
@@ -57,7 +67,8 @@
   const detail=r.querySelector('.hint');if(detail)detail.addEventListener('toggle',()=>{if(detail.open)ctx.help=true});
  };
  function after(ctx,a){
-  if(!a||!tools())return;
+  if(!a||!tools()||ctx!==A.task)return;
+  ctx.resultSeconds=a.seconds;showTime(ctx);
   root().querySelector('.axAssist')?.remove();
   root().querySelector('.axDock')?.classList.remove('axDock');
   const target=root().querySelector(ru?'#result':'#answerZone');if(!target)return;
@@ -69,11 +80,13 @@
  A.onRecord=a=>{const ctx=A.task;if(ctx?.id===a.id&&ru)queueMicrotask(()=>after(ctx,a))};
  pageFn('mode',()=>{
   const p=pref();
-  show('Вид задания',wrap(btn('view:normal','Обычный')+btn('view:wide','На весь экран')+btn('view:focus','Концентрация'))+wrap(btn('font:-1','А−')+e((p.font||17)+' пт')+btn('font:1','А+'))+btn('toggleTime',p.timer?'Скрыть таймер':'Показать таймер')+note('Alt + H — подсказка, Alt + N — заметки, Alt + F — на весь экран. Экзамен доступен через «Пробники».'))
+  show('Вид задания',wrap(btn('view:normal','Обычный')+btn('view:wide','На весь экран')+btn('view:focus','Концентрация'))+wrap(btn('font:-1','А−')+e((p.font||17)+' пт')+btn('font:1','А+'))+btn('toggleTime',p.timer?'Скрыть таймер':'Показать таймер')+note('Alt + H — подсказка, Alt + N — заметка, Alt + M — выделить текст, Alt + F — переключить полный экран.')+note('Таймер считает время работы над заданием. Скрыть его можно без потери статистики. Экзамен доступен через «Пробники».'));
+  const box=A.box();
+  for(const b of box.querySelectorAll('[data-ax^="view:"]'))b.setAttribute('aria-pressed',String(b.dataset.ax==='view:'+(p.mode||'normal')))
  });
  H.view=modeName=>{put('solver',{...pref(),mode:modeName});mode();hide()};
  H.font=k=>{put('solver',{...pref(),font:Math.min(26,Math.max(14,(pref().font||17)+Number(k)))});mode();H.mode()};
- H.toggleTime=()=>{put('solver',{...pref(),timer:!pref().timer});hide()};
+ H.toggleTime=()=>{put('solver',{...pref(),timer:!pref().timer});showTime(A.task);hide()};
  H.skip=()=>{
   const {n,id}=A.task;
   if(ru){const l=pool(n);return openTask(n,'practice',versionOf(l[(l.indexOf(id)+1)%l.length]))}
@@ -187,7 +200,10 @@
   H.downloadIssue=()=>A.download('slovo-report-'+sub+'-'+id+'.txt',report.value,'text/plain')
  });
  document.addEventListener('keydown',ev=>{
-  if(!ev.altKey||!A.task||!root().open||A.box()?.open)return;
+  if(!ev.altKey||ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.getModifierState('AltGraph')||
+    ev.defaultPrevented||ev.repeat||ev.isComposing||ev.keyCode===229)return;
+  if(!A.task||!tools()||!root().open||A.box()?.open)return;
+  const dialog=ev.target.closest?.('dialog');if(dialog&&dialog!==root())return;
   const k=({KeyH:'hint:1',KeyN:'notes:'+A.task.n+':'+A.task.id,KeyF:'view:'+(pref().mode==='wide'?'normal':'wide'),KeyM:'mark'})[ev.code];
   if(k){ev.preventDefault();A.run(k)}
  });
@@ -205,8 +221,7 @@
   if(!root().open)return;
   A.examTick?.(active);if(!active)return;
   if(A.task&&tools()&&!A.task.answered){
-   const s=++A.task.seconds;
-   $('#axTime').textContent=pref().timer?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):''
+   A.task.seconds++;showTime(A.task)
   }
  },1000);
 })(School);
