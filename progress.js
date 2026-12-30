@@ -13,8 +13,6 @@ function initDays(){
   state.studyDays=[...new Set(times.filter(Number.isFinite).map(dayNumber))];persist();
  }
  $('streak').onclick=()=>$('stats').click();
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)showStreak()});
- setInterval(showStreak,60000);
 }
 function streakInfo(today=dayNumber()){
  const days=new Set(state.studyDays.filter(n=>n<=today));

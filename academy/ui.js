@@ -339,6 +339,27 @@
   if(prev&&last.max===prev.max)short+=' · раньше '+prev.score+' из '+prev.max;
   return '<div class="axLatest"><strong>'+e(title)+'</strong>'+note(short)+'</div>'
  }
+ // Local midnight can be less or more than 24 hours away. Refresh only date-dependent UI.
+ function watchStudyDay(){
+  let shown=day(),timer;
+  function sync(){
+   clearTimeout(timer);
+   if(document.hidden)return;
+   const now=new Date(),next=new Date(now);
+   next.setHours(24,0,0,50);
+   timer=setTimeout(sync,next-now);
+   const today=day(now);
+   if(today===shown)return;
+   shown=today;
+   showStreak();
+   if(ru)refreshShortcuts();else studyPlan.updateHome();
+   paint()
+  }
+  document.addEventListener('visibilitychange',sync);
+  window.addEventListener('pageshow',sync);
+  window.addEventListener('focus',sync);
+  sync()
+ }
  function dashboard(snapshot){
   const home=$('#axHome');if(!home)return;
   home.hidden=(ru?page:tab)!=='all'||$('#study').hidden;
@@ -547,7 +568,7 @@
   new MutationObserver(scheduleMark).observe(rail,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
   window.addEventListener('scroll',scheduleMark,{passive:true});
   window.addEventListener('resize',scheduleMark);
-  menu();A.loaded=true;paint();A.setup?.();
+  menu();A.loaded=true;paint();A.setup?.();watchStudyDay();
   const route=JSON.parse(sessionStorage.getItem('ax-route')||'null');
   if(route?.s===sub){sessionStorage.removeItem('ax-route');run(route.path)}
   else if(!box.open&&history.state?.slovoCourses)restoreView()

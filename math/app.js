@@ -60,18 +60,22 @@ function toggleFavorite(n,item){
 }
 const source=t=>(t[8]?link(t[8],'Видеоразбор','rutube')+' ':'')+link(examUrl+'task-'+t[0]+'/','№ '+t[0]+' · 100балльный репетитор');
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function update(){
- document.documentElement.classList.toggle('dark',state.dark);
- $('#theme').innerHTML=ic(state.dark?'sun':'moon');$('#theme').title=state.dark?'Светлая тема':'Тёмная тема';$('#theme').setAttribute('aria-label',$('#theme').title);
- let n=state.done.length;
- $('#progress').innerHTML=`<span class="ring" style="--p:${100*n/(db.length||1)}%"></span><span>Прогресс<b>${n.toLocaleString('ru')} / ${db.length.toLocaleString('ru')}</b></span>`;
+function showStreak(){
  showStudyWeek(d=>state.days.includes(d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()));
- $('#hint-timer').textContent=state.draft?'Продолжить · '+(state.draft.pos+1)+' из '+state.draft.list.length:plural(examSets.length,['вариант','варианта','вариантов']);
  const series=streak(),label=plural(series,['день','дня','дней'])+' подряд';
  $('#days').dataset.streak=series;
  $('#days').innerHTML=ic('fire')+'<span>'+label+'</span>';
  $('#days').setAttribute('aria-label',label+'. Открыть прогресс');
  $('#days').title='Дни занятий подряд';
+}
+function update(){
+ document.documentElement.classList.toggle('dark',state.dark);
+ $('#theme').innerHTML=ic(state.dark?'sun':'moon');$('#theme').title=state.dark?'Светлая тема':'Тёмная тема';$('#theme').setAttribute('aria-label',$('#theme').title);
+ let n=state.done.length;
+ $('#progress').innerHTML=`<span class="ring" style="--p:${100*n/(db.length||1)}%"></span><span>Прогресс<b>${n.toLocaleString('ru')} / ${db.length.toLocaleString('ru')}</b></span>`;
+ showStreak();
+ $('#hint-timer').textContent=state.draft?'Продолжить · '+(state.draft.pos+1)+' из '+state.draft.list.length:plural(examSets.length,['вариант','варианта','вариантов']);
+
  $('#year').innerHTML=ic('cap')+'ЕГЭ 2027';$('#meta').textContent=(physics?physThemes.length:ns.length)+' тем · '+plural(db.length,['задание','задания','заданий']).replace(/^\d+/,db.length.toLocaleString('ru'));
  const next=state.practice&&practiceToResume();
  $('#begin').innerHTML=ic('play')+(next?'Продолжить':state.practice?'К разбору':'Начать тренировку');
