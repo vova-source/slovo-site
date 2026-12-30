@@ -156,7 +156,7 @@ function formulaPlay(){
  };
  fit();
  if(document.fonts?.status==='loading')document.fonts.ready.then(fit);
- if(answered)dlg.querySelector('.continue button').focus({preventScroll:true})
+ if(answered)focusGameResult()
 }
 function formulaPick(i){
  const {pos,marks,choices,inputs,list}=quiz;

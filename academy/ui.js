@@ -126,7 +126,7 @@
  function show(name,content,wide=false){
   box.className='ax'+(wide?' wide':'');
   box.innerHTML='<header class="axTop">'+(back.length?btn('back','Назад'):'')+'<h2 id="axDialogTitle" tabindex="-1">'+e(name)+'</h2><button type="button" class="axExit" aria-label="Закрыть" data-ax="exit">×</button></header><section class="axBody">'+content+'</section>';
-  if(!box.open)box.showModal();
+  if(!box.open)showStudyDialog(box,trigger||document.activeElement);
   box.scrollTop=0;box.querySelector('#axDialogTitle').focus({preventScroll:true});
  }
  function leaveLesson(){if(A.task?.course)A.task=A.task.previousTask}
@@ -320,6 +320,25 @@
   sessionStorage.setItem('ax-route',JSON.stringify({s,path}));location.href=url
  };
  H.material=(n)=>{hide();if(ru)openTask(+n,'video');else act('sheet:'+n)};
+ function examCountdown(days){
+  if(!Number.isInteger(days))return '';
+  if(days<0)return 'Экзамен прошёл';
+  if(days===0)return 'ЕГЭ сегодня';
+  if(days===1)return 'ЕГЭ завтра';
+  const forms={one:'день',few:'дня',many:'дней'};
+  return days+' '+forms[new Intl.PluralRules('ru').select(days)]+' до ЕГЭ'
+ }
+ function mockSummary(last,prev){
+  if(!last)return note('Завершённых пробников пока нет');
+  const verified=m=>m?.full&&Number.isInteger(m.test);
+  const change=(a,b)=>a===b?'без изменений':(a>b?'+':'−')+Math.abs(a-b)+' к прошлому результату';
+  let title='Последний пробник · '+A.date(last.day);
+  if(verified(last))title+=' · '+last.test+' из 100';
+  if(verified(last)&&verified(prev))title+=' · '+change(last.test,prev.test);
+  let short=last.result;
+  if(prev&&last.max===prev.max)short+=' · раньше '+prev.score+' из '+prev.max;
+  return '<div class="axLatest"><strong>'+e(title)+'</strong>'+note(short)+'</div>'
+ }
  function dashboard(snapshot){
   const home=$('#axHome');if(!home)return;
   home.hidden=(ru?page:tab)!=='all'||$('#study').hidden;
@@ -331,7 +350,7 @@
   const days=exam?Date.parse(exam)/86400000-day():null;
   const made=rows.filter(x=>x.level>=4).length,plan=A.planToday?.()||[];
   const last=past.at(-1),prev=past.at(-2);
-  const txt=[target?'Цель '+target:'Указать цель',days!=null?(days<0?'Экзамен прошёл':days+' дн. до ЕГЭ'):'',plan.length?'План '+plan.filter(x=>x.done).length+' из '+plan.length:'',made?'Освоено '+made+' из '+rows.length:''].filter(Boolean);
+  const txt=[target?'Цель '+target:'Сводка',examCountdown(days),plan.length?'План '+plan.filter(x=>x.done).length+' из '+plan.length:''].filter(Boolean);
   const next=plan.find(x=>!x.done&&x.s===sub)||plan.find(x=>!x.done);
   const resume=ru?unfinishedTask(exerciseIds):drafts()[0];
   const course=A.resumeUnit?.(),actions=[];
@@ -339,7 +358,8 @@
   if(resume)actions.push({path:'resume',label:'Задание № '+(ru?topicOf(resume):A.topic(resume.list[resume.pos])),details:'Сохранённый ответ'});
   if(next)actions.push({path:'startSlot:'+next.id,label:names[next.s]+' № '+next.n,details:'По плану на сегодня · '+next.min+' мин'});
   const waiting=sum(due,r=>r.now);
-  if(waiting)actions.push({path:'repeat',label:'Повторение · '+waiting,details:'На сегодня, включая просроченные'});
+  const review='Тем для повторения — '+due.length+' · Заданий — '+waiting;
+  if(waiting)actions.push({path:'repeat',label:'Повторить сегодня',details:review});
   if(weak)actions.push({path:'go:'+weak.n,label:'Закрепить № '+weak.n,details:title(weak.n)+' · Точность '+perc(weak.ok,weak.count)});
   if(course?.done)actions.push(course);
   if(!actions.length)actions.push({path:'courses',label:'Выбрать мини-курс',details:'Объяснение, практика и контрольная'});
@@ -349,18 +369,18 @@
   const action=main.path==='courses'?'Открыть':main.path==='resume'||main.path.startsWith('studyUnit:')?'Продолжить':'Начать';
   const panel=(cls,open,kind,label,body)=>'<details class="'+cls+'" '+(open?'open':'')+'><summary>'+symbol(kind)+'<span>'+label+'</span>'+symbol('down')+'</summary><div class="axPane">'+body+'</div></details>';
   const remaining=plan.filter(x=>!x.done).length;
-  home.innerHTML=(p.continue===false?'':'<button type="button" class="axPrimary" data-ax="'+e(main.path)+'"><span>'+e(main.label)+'<small>'+e(main.details||'Перейти к урокам')+'</small></span><b>'+action+'</b></button>')+
+  const html=(p.continue===false?'':'<button type="button" class="axPrimary" data-ax="'+e(main.path)+'"><span>'+e(main.label)+'<small>'+e(main.details||'Перейти к урокам')+'</small></span><b>'+action+'</b></button>')+
    (p.metrics===false?'':panel('axSummary',visible,'target',e(txt[0]),
     (txt.length>1?note(txt.slice(1).join(' · ')):'')+
     note('За 7 дней · '+weekly+' активной работы · Верно '+recent.ok+' из '+recent.count+' · Ошибок '+recent.errors)+
-    note('Освоено тем — '+made+' · К повторению — '+waiting)+
-    note(last?'Последний пробник — '+last.result+(prev?' · До этого — '+prev.result:''):'Завершённых пробников пока нет')+
-    wrap(btn('settings','Цели и даты')+btn('analysis','Аналитика'))))+
+    note('Освоено тем — '+made+' из '+rows.length)+
+    (main.path==='repeat'&&p.continue!==false?'':note(waiting?review:'На сегодня повторений нет'))+
+    mockSummary(last,prev)+
+    wrap((last?btn('examReview:'+last.stamp,'Разобрать пробник'):'')+btn('settings',target?'Цели и даты':'Указать цель')+btn('analysis','Аналитика'))))+
    (p.continue===false?'':panel('axMore',keep,'plan','План<span class="axWideLabel"> и рекомендации</span>'+(remaining?' · '+remaining:''),
-    (waiting?note('К повторению — '+waiting):'')+
     other.map(x=>'<button type="button" data-ax="'+e(x.path)+'"><strong>'+e(x.label)+'</strong> '+e(x.details||'')+'</button>').join('')+
     wrap(btn('plan','План на сегодня')+btn('settings','Настроить','plain'))));
-  home.hidden=!home.innerHTML;
+  updateStudyHome(home,html);
  }
  let f=doc('filters.'+sub);
  if(!A.sources.includes(f.source))f.source='Все';
@@ -485,7 +505,7 @@
    const el=ev.target;
    if(el.closest('.axBody')&&el.matches(':focus-visible'))uncover(el)
   });
-  box.onclose=()=>{if(A.refreshSkills){A.refreshSkills=false;paint()}};
+  box.onclose=()=>redrawStudyCatalog(box,()=>{if(A.refreshSkills){A.refreshSkills=false;paint()}});
   box.oncancel=ev=>{ev.preventDefault();hide()};
   $('#study').insertAdjacentHTML('afterend','<div id="axHome" class="ax"></div>');
 

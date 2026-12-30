@@ -240,6 +240,33 @@ function shortEntry(t,value,expressions=false){
  const row=number?'<div class="numeric">'+input+btn('symbol:minus','−','outline','','Сменить знак')+btn('symbol:frac','/','outline','','Ввести дробь')+'</div>':input;
  return '<div class="shortEntry"><small id="responseFormat">'+format+'</small>'+row+example+'</div>'
 }
+// The next button is sticky. Its position cannot tell us whether the result itself is visible.
+function revealGameResult(target){
+ if(!dlg.open||!target?.isConnected||!dlg.contains(target))return;
+ const top=dlg.querySelector('.top').getBoundingClientRect().bottom+8;
+ const shift=target.getBoundingClientRect().top-top;
+ dlg.scrollBy({top:shift,behavior:'instant'})
+}
+window.addEventListener('resize',()=>{
+ if(!dlg.open||!dlg.matches('.gamePanel')||dlg.querySelector('.g-solution[open]'))return;
+ if(document.activeElement===dlg.querySelector('.continue button'))revealGameResult(dlg.querySelector('#gameFeedback'))
+});
+function focusGameResult(){
+ const result=dlg.querySelector('#answerZone > [role="status"]'),next=dlg.querySelector('.continue button');
+ const solution=dlg.querySelector('.g-solution');
+ if(!result||!next)return;
+ result.id='gameFeedback';
+ next.setAttribute('aria-describedby',result.id);
+ next.focus({preventScroll:true});
+ revealGameResult(result);
+ if(solution)solution.addEventListener('toggle',()=>revealGameResult(solution.open?solution:result));
+ if(document.fonts.status==='loading'){
+  const top=dlg.scrollTop;
+  document.fonts.ready.then(()=>{
+   if(!solution?.open&&document.activeElement===next&&dlg.scrollTop===top)revealGameResult(result)
+  })
+ }
+}
 function playTask(){
  if(quiz.mode==='formula')return formulaPlay();
  const {pos,mode,marks,inputs,list}=quiz,t=current(),[id,n,title,q,a]=t,answered=pos in marks,choice=mode==='choice',right=marks[pos],stop=pos+1>=list.length||(mode==='survive'&&answered&&!right);
@@ -256,10 +283,8 @@ function playTask(){
  input.oninput=()=>{quiz.inputs[pos]=input.value;$('#warn').hidden=true};
  input.onkeydown=e=>{if(e.key==='Enter'&&!e.repeat){e.preventDefault();act('check')}};
  if(innerWidth>700)input.focus({preventScroll:true})
- }else if(answered){
-  const next=dlg.querySelector('.continue button');next.focus({preventScroll:true});
-  if(next.getBoundingClientRect().bottom>dlg.getBoundingClientRect().bottom)dlg.querySelector('.g-feedback').scrollIntoView({block:'center'})
- }else dlg.querySelector('.g-choices button')?.focus({preventScroll:true});
+ }else if(answered)focusGameResult();
+ else dlg.querySelector('.g-choices button')?.focus({preventScroll:true});
  runClock()
 }
 function gameEnd(){
@@ -281,18 +306,24 @@ function gameEnd(){
  }
  const missed=list.filter((id,i)=>marks[i]===false);
  const heading=quiz.newBest?'Новый рекорд!':!n?'Раунд завершён':mode==='speed'&&Date.now()>=end?'Время вышло':score===n?'Без ошибок!':'Итоги игры';
- gamePanel(heading,`<div class="g-result"><div class="g-resultpic">${gameArt(mode)}</div><h3>${heading}</h3>${mode==='formula'?'<small>'+esc(formulaLabel(quiz.section,quiz.topic))+'</small>':''}
- <p>${n?`Верных ответов — <b>${score} из ${n}</b>`:'В этом раунде нет ответов.'}</p></div>
+ gamePanel(heading,`<div class="g-result"><div class="g-resultpic">${gameArt(mode)}</div><h3 tabindex="-1" aria-describedby="roundScore">${heading}</h3>${mode==='formula'?'<small>'+esc(formulaLabel(quiz.section,quiz.topic))+'</small>':''}
+ <p id="roundScore">${n?`Верных ответов — <b>${score} из ${n}</b>`:'В этом раунде нет ответов.'}</p></div>
  <div class="g-metrics">${[['cup',mode==='formula'&&quiz.section>=0?formulaScore(quiz.topic||quiz.section)+' / '+quiz.list.length:gameCount(bestGame(mode),mode),'Рекорд'],['zap',longest,'Лучшая серия'],['clock',clockText(quiz.elapsed),'Время']].map(([icon,value,text])=>`<div>${ic(icon)}<strong>${value}</strong><small>${text}</small></div>`).join('')}</div>
- <div class="g-actions">${btn(mode==='formula'&&quiz.section>=0?topicAction(quiz.section,quiz.topic):'game:'+mode,'Сыграть ещё','g-play','replay')}${missed.length?btn(mode==='formula'?'formulaRetry':'repeat','Повторить ошибки · '+missed.length,'outline','again'):''}</div>${mode==='formula'&&quiz.section>=0?btn(quiz.topic?'formulaBook:'+quiz.section:'formulaMenu:0',quiz.topic?'Сменить тему':'Сменить раздел','soft'):''}${btn('close',tab==='games'?'К выбору игры':'К темам','link g-exit')}`)
+ <div class="g-actions">${btn(mode==='formula'&&quiz.section>=0?topicAction(quiz.section,quiz.topic):'game:'+mode,'Сыграть ещё','g-play','replay')}${missed.length?btn(mode==='formula'?'formulaRetry':'repeat','Повторить ошибки · '+missed.length,'outline','again'):''}</div>${mode==='formula'&&quiz.section>=0?btn(quiz.topic?'formulaBook:'+quiz.section:'formulaMenu:0',quiz.topic?'Сменить тему':'Сменить раздел','soft'):''}${btn('close',tab==='games'?'К выбору игры':'К темам','link g-exit')}`);
+ dlg.querySelector('.g-result h3').focus({preventScroll:true})
 }
 function confirmGameEnd(){
  if(!isGame()||quiz.finished||!completed(quiz))return close();
  gamePanel('Завершить игру?',`<h3>Завершить игру?</h3><p>Учтём все проверенные ответы в этом раунде.</p>${quiz.end?'<b id="time"></b>':''}<div class="g-actions">${btn('resumeGame','Продолжить','g-play','play')}${btn('finish','Завершить','outline')}</div>`);
  runClock()
 }
+function acceptsDialogKey(e){
+ if(!dlg.open||e.defaultPrevented||e.isComposing||e.keyCode===229||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return false;
+ if(e.target.closest?.('input,textarea,select,[contenteditable],[role="textbox"]'))return false;
+ return !Array.from(document.querySelectorAll('dialog[open]')).some(other=>other!==dlg)
+}
 document.addEventListener('keydown',e=>{
- if(!dlg.open||!isGame()||!['choice','formula'].includes(quiz.mode)||quiz.finished||e.ctrlKey||e.metaKey||e.altKey||e.repeat||$('#zoom').open)return;
+ if(!isGame()||!['choice','formula'].includes(quiz.mode)||quiz.finished||!acceptsDialogKey(e))return;
  if(/^[1-4]$/.test(e.key)&&dlg.querySelector('.g-choices button:enabled')){e.preventDefault();act((quiz.mode==='formula'?'formulaPick:':'option:')+(+e.key-1))}
 });
 
@@ -739,8 +770,7 @@ document.addEventListener('click',e=>{
 });
 $('#zoom').onclick=()=>$('#zoom').close();
 document.addEventListener('keydown',e=>{
- if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing||$('#zoom').open)return;
- if(dlg.open&&e.key==='Enter'&&!e.repeat&&!e.target.closest('button,a,summary,input,textarea,select')){
+ if(e.key==='Enter'&&acceptsDialogKey(e)&&!e.target.closest?.('button,a,summary')){
   const b=dlg.querySelector('.continue button');if(b){e.preventDefault();b.click()}
  }
 });

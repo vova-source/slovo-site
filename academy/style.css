@@ -181,7 +181,7 @@ button.axBtn.plain{color:var(--hint);background:transparent}
 
 @media screen{
 #axHome{display:flex;flex-wrap:wrap;align-items:stretch;margin:-5px 0 22px;border-radius:16px;background:var(--paper);border:1px solid var(--edge);box-shadow:0 2px 6px #10224803}
-#axHome .axPrimary{flex:1 1 300px;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:13px 16px;line-height:1.35;background:none;color:var(--ink);border-radius:15px;font-weight:750;font-size:15px}
+#axHome .axPrimary{flex:1 1 300px;transition-property:color,background-color,box-shadow;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:13px 16px;line-height:1.35;background:none;color:var(--ink);border-radius:15px;font-weight:750;font-size:15px}
 #axHome .axPrimary span{min-width:0;overflow-wrap:anywhere}
 #axHome .axPrimary small{display:block;font-size:13px;font-weight:500;color:var(--hint);margin-top:4px}
 #axHome .axPrimary b{background:#305ef1;color:#fff;padding:10px 14px;font-size:14px;border-radius:11px}
@@ -738,4 +738,40 @@ body:has(#startNotice:not([hidden])) #studySkip{display:none}
  dialog.gamePanel{max-width:96vw}
  .gamePanel .round,.gamePanel .g-under .link,.gamePanel .shortEntry .field,.gamePanel .g-play,.gameCard .g-play,.gamePanel .g-solution summary{min-width:44px;min-height:44px}
  .gamePanel .g-solution summary{padding-block:12px;box-sizing:border-box}
+}
+
+#games .board h1[tabindex]{width:fit-content;max-width:100%;margin-inline:auto}
+#games .board h1[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+#games .finalBoard .gameOther{display:inline-flex;min-height:44px;align-items:center}
+@media screen and (orientation:landscape) and (max-height:480px){
+ #games .board:not(.finalBoard) h1{font-size:1.2rem;line-height:1.22;margin-block:6px}
+ #games .spellPrompt{margin-block:12px;line-height:1.4}
+ #games .board .wordLine{min-height:48px;font-size:min(36px,var(--size),var(--fluid));margin-block:10px}
+ #games .letterKeys button{min-height:44px;height:auto}
+ #games .spellKeys{gap:8px}
+}
+@media screen and (orientation:landscape) and (max-height:480px) and (min-width:701px) and (pointer:fine){
+ #games .stress .wordLine{margin-top:28px}
+ #games .letterKeys{margin-top:30px}
+}
+
+#axHome .axLatest{border-top:1px solid var(--edge);padding-top:10px;margin-top:4px;line-height:1.5}
+#axHome .axLatest strong{color:var(--ink)}
+#axHome .axLatest .axNote{margin-top:4px}
+@media screen and (max-width:680px){
+ #axHome .axPane .axRow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:4px}
+ #axHome .axPane .axBtn{min-height:44px}
+ #axHome .axBtn[data-ax^="examReview:"]{grid-column:1/-1}
+}
+
+.gamePanel .g-result h3:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:5px}
+.gamePanel .g-exit,.gamePanel .g-actions button{min-height:44px}
+.gamePanel :is(.g-actions .outline,.g-actions~.soft):is(:focus-visible,:hover){color:var(--ink);background:var(--hover)}
+@media screen and (orientation:landscape) and (max-height:480px){
+ .gamePanel .body:has(.g-result){padding-block:10px;gap:8px}
+ .gamePanel .g-result{display:grid;grid-template-columns:100px minmax(0,1fr);align-items:center;gap:3px 12px}
+ .gamePanel .g-result .g-resultpic{grid-row:1 / span 3;height:72px;margin:0}
+ .gamePanel .g-result h3{font-size:1.3rem}
+ .gamePanel .g-result p{margin:0}
+ .gamePanel .g-result~.g-metrics>div{padding-block:6px;gap:2px}
 }

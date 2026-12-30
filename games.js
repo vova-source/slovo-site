@@ -243,6 +243,17 @@ function startGame(id,retry=false){
  const selected=spellingModes[id]?separateRound(id,deck,retry&&!!missed.length,missed):deck;
  round={id,review:retry&&!!missed.length,deck:selected.slice(0,sessionSize),answers:[],streak:0,longest:0,index:0};
  showQuestion();
+ focusGameTitle();
+}
+function focusGameTitle(){
+ const board=$('games').querySelector('.board'),heading=board?.querySelector('h1');
+ if(!heading||document.querySelector('dialog[open]'))return;
+ const parts=board.querySelectorAll('.gameMeta span:first-child,.spellPrompt,.wordLine,.medal');
+ const ids=Array.from(parts,(el,i)=>el.id='gameContext'+i);
+ heading.tabIndex=-1;
+ if(ids.length)heading.setAttribute('aria-describedby',ids.join(' '));
+ window.scrollTo({top:0,behavior:'instant'});
+ heading.focus({preventScroll:true});
 }
 const vowel=/[аеёиоуыэюя]/i;
 function questionFor(id,word){
@@ -354,7 +365,7 @@ function showGameFeedback(r,choice,key,ok,last){
 }
 function advanceGame(){
  const r=round;if(!r||r.answers.length!==r.index+1)return;
- if(++r.index<r.deck.length)return showQuestion();
+ if(++r.index<r.deck.length){showQuestion();focusGameTitle();return}
  const {id,answers,deck,longest,review}=r,stats=gameStats(id);
  const wrong=deck.filter((w,i)=>!answers[i]),score=answers.length-wrong.length;
  $('games').innerHTML=`<section class="arena ${spellingModes[id]?(id==='doubleN'?id:'spelling'):id==='stress'?id:'words'}">${gameTop()}<div class="board finalBoard">
@@ -366,6 +377,7 @@ function advanceGame(){
  ${missedFor(id).length?`<button class="outline" data-retry="${id}">Повторить ошибки · ${missedFor(id).length}</button>`:''}</div>
  <a class="gameOther" href="#${id==='stress'?'letters':'stress'}">Другая игра →</a></div></section>`;
  round=null;
+ focusGameTitle();
 }
 function gameRoute(){
  const route=location.hash.slice(1),id=route.replace('-retry','');
@@ -383,7 +395,7 @@ function gameRoute(){
  else if(route==='spelling-modes')$('games').innerHTML=spellingMenu();
  else if(id==='letters')$('games').innerHTML=letterMenu();
  else startGame(id,route.endsWith('-retry'));
-   window.scrollTo(0,0);
+   if(!round)window.scrollTo(0,0);
  }else{
    if(panel.open)panel.close();
    showCatalog(['hw','saved','wrong','all'].includes(route)?route:'all');
@@ -404,11 +416,17 @@ $('games').onclick=e=>{
  }
 };
 document.addEventListener('keydown',e=>{
- if(!round||e.defaultPrevented||e.isComposing||e.repeat||e.altKey||e.metaKey||e.ctrlKey)return;
- if(document.querySelector('dialog[open]')||e.target.closest?.('input,textarea,select,[contenteditable]'))return;
+ if(!round||e.defaultPrevented||e.isComposing||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey)return;
+ if(document.querySelector('dialog[open]')||e.target.closest?.('a,nav,input,textarea,select,[contenteditable],summary,[role="button"]'))return;
+ const button=e.target.closest?.('button');
+ if(button&&!button.matches('#games [data-answer],#games [data-advance]'))return;
+ if(e.repeat){
+  if(button&&['Enter',' '].includes(e.key))e.preventDefault();
+  return
+ }
  const {id,q,answers,index}=round;
  if(answers.length>index){
- if(['Enter',' '].includes(e.key)&&!e.target?.closest?.('a, input, nav, #stats')){e.preventDefault();advanceGame()}
+ if(['Enter',' '].includes(e.key)){e.preventDefault();advanceGame()}
  return;
  }
  const num=Number(e.code?.match(/^(?:Digit|Numpad)([1-9])$/)?.[1]||e.key);

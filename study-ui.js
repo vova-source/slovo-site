@@ -203,20 +203,35 @@
     const r=el.getBoundingClientRect();
     top+=7;end-=7;
     if(r.height>end-top)return;
-    const delta=r.top<top?r.top-top:r.bottom>end?r.bottom-end:0;
+    let bottom=r.bottom;
+    if(el.matches('#games .board h1')){
+      // On short screens keep the question and, when they fit, its choices in view.
+      const board=el.closest('.board');
+      const last=board.querySelector('.letterKeys')||board.querySelector('.wordLine');
+      if(last)bottom=Math.min(last.getBoundingClientRect().bottom,r.top+end-top)
+    }
+    const delta=r.top<top?r.top-top:bottom>end?bottom-end:0;
     if(delta)(dialog||window).scrollBy({top:delta,behavior:'instant'})
   }
   document.addEventListener('focusin',e=>{
-    if(e.target.matches(':focus-visible'))revealControl(e.target)
+    if(e.target.matches(':focus-visible,#games [data-advance],#games .board h1'))revealControl(e.target)
   });
 
   // A task can redraw its catalog even before the dialog closes. Keep an action, not a detached DOM node.
   const origins=new WeakMap();
-  window.showStudyDialog=dialog=>{
-    const el=document.activeElement;
+  function homeOrigin(el){
+    if(!el?.matches('#axHome summary,#axHome [data-ax]'))return;
+    const section=el.closest('.axSummary')?'.axSummary':el.closest('.axMore')?'.axMore':'';
+    const scope='#axHome '+section;
+    const selector=section?scope+(el.matches('summary')?' > summary':' [data-ax="'+CSS.escape(el.dataset.ax)+'"]'):'#axHome .axPrimary';
+    return {selector,offset:el.getBoundingClientRect().top,hash:location.hash,home:true,section}
+  }
+  window.showStudyDialog=(dialog,el=document.activeElement)=>{
     origins.delete(dialog);
     let selector;
-    if(el?.matches('#query,#search'))selector='#'+el.id;
+    const home=homeOrigin(el);
+    if(home)origins.set(dialog,home);
+    else if(el?.matches('#query,#search'))selector='#'+el.id;
     else if(el?.closest('#grid,#extra')){
       const attr=['data-do','data-theory','data-solve','data-watch','data-ax'].find(key=>el.hasAttribute(key));
       if(attr){
@@ -234,18 +249,31 @@
     const active=document.activeElement;
     const restore=origin&&origin.hash===location.hash&&(active===document.body||dialog.contains(active)||active?.matches(origin.selector));
     draw();
-    if(!restore||document.querySelector('dialog[open]'))return;
+    if(restore)restoreOrigin(origin)
+  };
+  window.updateStudyHome=(home,html)=>{
+    const origin=homeOrigin(document.activeElement);
+    home.innerHTML=html;
+    home.hidden=!html;
+    if(origin)restoreOrigin(origin)
+  };
+  function restoreOrigin(origin){
+    if(document.querySelector('dialog[open]'))return;
     const target=document.querySelector(origin.selector);
-    if(available(target)){
+    if(available(target)&&(target.matches('summary')||!target.closest('details:not([open])'))){
       const shift=target.getBoundingClientRect().top-origin.offset;
       if(Math.abs(shift)>1)window.scrollBy({top:shift,behavior:'instant'});
       target.focus({preventScroll:true});
       revealControl(target)
+    }else if(origin.home){
+      const fallback=[origin.section&&'#axHome '+origin.section+' > summary','#axHome .axSummary > summary','#axHome .axMore > summary','#axHome .axPrimary','#axFilterToggle']
+        .filter(Boolean).map(key=>document.querySelector(key)).find(available);
+      if(fallback){fallback.focus({preventScroll:true});revealControl(fallback)}
     }else{
       const fallback=document.querySelector('#grid .empty button')||activeSearch();
       if(available(fallback))fallback.focus()
     }
-  };
+  }
 
   // Catalog filters and saved lists can replace the focused control during a redraw.
   window.updateStudyList=(button,update)=>{

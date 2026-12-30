@@ -55,8 +55,8 @@ nav{gap:4px}nav button{padding:11px 13px}
 .medal{display:inline-block;padding:12px 25px;font-size:2.6rem;line-height:1.1;font-weight:800;border-radius:18px;color:var(--tone);background:var(--wash);margin:10px 0}
 .finalBoard h3,.finalBoard .row{margin:28px auto 12px;justify-content:center}
 .missedWords{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.missedWords span{background:#f5f7fb;border-radius:9px;padding:8px 12px;font-size:1.05rem}
-.missedWords strong{color:var(--tone)}
+.missedWords>span{background:var(--wash);color:var(--ink);border-radius:9px;padding:8px 12px;font-size:1.05rem;max-width:100%;overflow-wrap:anywhere;line-height:1.45}
+.missedWords strong{color:var(--tone);font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.15em}
 .gameOther{margin:15px 0}
 @media(pointer:coarse){.gameHint{display:none}}
 @media(max-width:700px){.gameCards{grid-template-columns:1fr;gap:15px}.gameIntro{margin:24px 0 18px}.poster{height:126px}.gameInfo{padding:18px}.gameInfo .row{margin-top:15px}.gameInfo h2{font-size:1.45rem}.gameMeta,.gameTitle{font-size:.85rem}.arena{margin:18px auto}.board{padding:20px 12px}.meter{margin-bottom:30px}.wordLine{min-height:66px;margin:28px auto}.judged{text-align:center}#judgement{margin-top:24px;gap:10px}#judgement .primary{width:100%}.gameInfo p,.gameIntro p,.board p{font-size:.94rem}.gameInfo .row>*{padding-inline:13px}}
