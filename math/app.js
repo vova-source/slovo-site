@@ -682,12 +682,13 @@ function answerOK(t,value,expressions=false){
 }
 function record(id,yes,batch=false,meta={}){
  const i=quiz?.list.indexOf(id);
- School.record(id,yes,meta.raw??quiz?.inputs?.[i],meta.source||quiz?.mode||'practice',ids.get(id)[1],meta);
+ const attempt=School.record(id,yes,meta.raw??quiz?.inputs?.[i],meta.source||quiz?.mode||'practice',ids.get(id)[1],meta);
  studyPlan.recordResult(id,yes);
  state.attempts++;if(yes){state.correct++;if(!state.done.includes(id))state.done.push(id);state.wrong=state.wrong.filter(x=>x!==id)}
  else if(!state.wrong.includes(id))state.wrong.push(id);
  if(!state.days.includes(date()))state.days.push(date());
  if(!batch){save();update()}
+ return attempt
 }
 function solutionBody(t){
  const extra=!physics&&mathLab.special[t[0]];
@@ -757,7 +758,8 @@ function showTask(){
  let controls=exam?`<div class="tags answerBtns">${pos?btn('jump:'+(pos-1),'Назад'):''}${!last?btn('jump:'+(pos+1),'Дальше','primary'):''}${btn('confirm','Завершить вариант',last?'primary':'outline')}</div>`:`<div class="tags answerBtns">${btn(long?'reveal':'check',long?'Сверить решение':'Проверить','primary')}${practice&&left>1?btn('skip','Пропустить','outline'):''}${practice?btn('giveup','Не знаю','ghost'):''}</div>`;
  const final=practice?left===0:last;
  const canAdd=practice&&final&&byN[n].some(u=>u[2]===title&&!list.includes(u[0]));
- let feedback=`<div class="row flex"><b class="${marks[pos]?'ok':'bad'}">${marks[pos]?'Верно!':'Нужно повторить'}</b>${inputs[pos]?'<small class="userAnswer">Твой ответ — '+esc(inputs[pos])+'</small>':''}</div>${solution(t,!marks[pos])}${practice&&long?School.rubricLink?.(quiz,pos)||'':''}<div class="continue">${btn(final?'finish':'next',final?'Итоги':'Дальше','primary')}${canAdd?btn('another','Похожая задача','soft','again'):''}</div>`;
+ const comparison=practice&&answered&&School.answerCard?School.answerCard(School.item(id),{},inputs[pos]||'без ответа'):'';
+ let feedback=`<div class="row flex"><b class="${marks[pos]?'ok':'bad'}">${marks[pos]?'Верно!':'Нужно повторить'}</b>${!comparison&&inputs[pos]?'<small class="userAnswer">Твой ответ — '+esc(inputs[pos])+'</small>':''}</div>${comparison}${solution(t,!marks[pos],!comparison)}${practice&&long?School.rubricLink?.(quiz,pos)||'':''}<div class="continue">${btn(final?'finish':'next',final?'Итоги':'Дальше','primary')}${canAdd?btn('another','Похожая задача','soft','again'):''}</div>`;
  const filled=exam?Object.values(inputs).filter(s=>s.trim()).length:completed(quiz);
  const info=`<div class="taskInfo"><div class="row">${badge(n)}<small>${pos+1} из ${list.length}</small><b id="time" class="right"></b>${favBtn(id,true)}</div><div class="barline" role="progressbar" aria-label="${exam?'Заполнено заданий':'Проверено заданий'}" aria-valuemin="0" aria-valuemax="${list.length}" aria-valuenow="${filled}" aria-valuetext="${filled} из ${list.length}"><div style="width:${100*filled/list.length}%"></div></div></div>`;
  const live=!physics&&practice?mathLab.entry(id):null;
@@ -820,7 +822,10 @@ window.addEventListener('scroll',()=>{$('#toTop').hidden=scrollY<690},{passive:t
 function mark(yes){
  if(isGame()&&quiz.end&&quiz.end<=Date.now())return gameEnd();
  let {pos,marks}=quiz;if(pos in marks)return;
- marks[pos]=yes;record(current()[0],yes);persist();showTask();if(isGame())return;dlg.querySelector('#answerZone').scrollIntoView({block:'nearest'})
+ marks[pos]=yes;
+ const attempt=record(current()[0],yes,false,{raw:quiz.inputs[pos]??''});
+ if(quiz.mode==='practice'&&attempt?.uid)(quiz.answerUids??={})[pos]=attempt.uid;
+ persist();showTask();if(isGame())return;dlg.querySelector('#answerZone').scrollIntoView({block:'nearest'})
 }
 function finish(){
  if(isGame())return gameEnd();

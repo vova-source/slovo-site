@@ -56,7 +56,13 @@
    zone.before(acts);
    zone.classList.add('axDock')
   }
-  if(answered)after(ctx,events.findLast(a=>a.s===sub&&a.id===id));
+  if(answered){
+   const pos=quiz.pos,uid=quiz.answerUids?.[pos],raw=String(quiz.inputs[pos]??'').slice(0,2048),ok=quiz.marks[pos];
+   // Older drafts have no event ID. Never attach another session's different answer.
+   const event=events.find(a=>a.s===sub&&a.id===id&&a.ok===ok&&
+    (uid?a.uid===uid:a.source==='practice'&&a.t>=quiz.start&&a.raw===raw));
+   after(ctx,event||{ok,raw})
+  }
   if(ru&&t.n===27)A.essay?.();
   if(!ru&&r.querySelector('.hint')&&!answered){
    const step=r.querySelector('.axAssist [data-ax="hint:1"]');
@@ -73,7 +79,7 @@
   target.querySelector('.axAfter')?.remove();
   const reason=doc('reasons')[sub+':'+ctx.id];
   const msg=a.ok?(a.guess?'Ответ угадан. Проверь себя на похожем задании.':a.conf==='doubt'||a.help?'Закрепи правило самостоятельно.':''):(a.conf==='sure'?'Возможное заблуждение. Сравни свой ход с разбором.':a.conf==='doubt'?'Начни с повторения правила.':'');
-  target.insertAdjacentHTML('beforeend','<div class="axAfter">'+(msg?note(msg):'')+(!a.ok&&reason&&reason!=='Не указана'?note('Причина ошибки · '+reason):'')+note('Твой ответ — '+(a.raw||'без ответа')+' · Верный ответ — '+(item(ctx.id).key||'по образцу'))+wrap(btn('hint:4','Объяснить решение')+btn('hint:2',ru?'Связанное правило':'Формулы по теме')+btn('similar:'+ctx.n+':'+ctx.id,'Похожее')+(!a.ok?btn('detail:'+a.uid,'Причина ошибки'):''))+'</div>');
+  target.insertAdjacentHTML('beforeend','<div class="axAfter">'+(msg?note(msg):'')+(!a.ok&&reason&&reason!=='Не указана'?note('Причина ошибки · '+reason):'')+(ru?note('Твой ответ — '+(a.raw||'без ответа')):'')+wrap(btn('hint:4','Объяснить решение')+btn('hint:2',ru?'Связанное правило':'Формулы по теме')+btn('similar:'+ctx.n+':'+ctx.id,'Похожее')+(!a.ok&&a.uid?btn('detail:'+a.uid,'Причина ошибки'):''))+'</div>');
  }
  A.onRecord=a=>{const ctx=A.task;if(ctx?.id===a.id&&ru)queueMicrotask(()=>after(ctx,a))};
  pageFn('mode',()=>{

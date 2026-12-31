@@ -182,6 +182,7 @@
   const correct=t?.key?ru?e(String(t.key).split('|').join(' / ')):'<div class="math">'+math(t.key)+'</div>':a.key?e(a.key):t?'Сверь решение с образцом ниже.':'В сохранённой попытке нет ключа.';
   return '<div class="axCompare">'+mine+'<div class="axAnswer"><strong>Верный ответ</strong><div>'+correct+'</div></div></div>'
  }
+ A.answerCard=answerCard;
  pageFn('detail',uid=>{
   const a=events.find(x=>x.uid===uid&&x.s===sub);if(!a)return;
   const t=item(a.id),q=!t&&(a.unit!=null?{prompt:a.prompt,key:a.key,why:a.explanation}:exercise(a)),h=events.filter(x=>x.s===sub&&x.id===a.id),c=cards.get(sub+':'+a.id),r=doc('reasons'),key=sub+':'+a.id;
