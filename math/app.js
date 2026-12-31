@@ -532,7 +532,7 @@ function results(){
  $('#grid').innerHTML=nums.map(n=>{
  const total=byN[n].length,k=byN[n].filter(t=>done.has(t[0])).length,wrong=state.wrong.filter(id=>ids.get(id)?.[1]===n).length;
  const clips=lessons.filter(l=>l.clip&&l.topics.includes(n)).length+(physics?byN[n].filter(t=>t[8]).length:0);
- return `<article data-topic="${n}"><div class="row">${badge(n)}<small class="${wrong?'bad':k===total?'ok':''}" ${k&&tab!=='wrong'?'style="--solved:'+100*k/total+'%"':''}>${tab==='wrong'?plural(wrong,['ошибка','ошибки','ошибок']):k+' / '+total}</small>${favBtn(n)}</div>
+ return `<article data-topic="${n}"><div class="row">${badge(n)}<small ${tab==='wrong'?'':studyProgressAttrs(n,k,total)} class="${wrong?'bad':k===total?'ok':''}" ${k&&tab!=='wrong'?'style="--solved:'+100*k/total+'%"':''}>${tab==='wrong'?plural(wrong,['ошибка','ошибки','ошибок']):k+' / '+total}</small>${favBtn(n)}</div>
  <h3>${btn('theory:'+n,titles[n],'')}</h3>
  <div class="actions">${btn('theory:'+n,'Теория','outline','book')}${btn((tab==='wrong'?'retry:':'choose:')+n,'Решать','soft','pen')}</div>
  <div class="cardlinks">${clips?btn('clips:'+n,'Видео · '+clips,'','video','Видеоуроки к заданию '+n):''}${btn('sheet:'+n,'PDF','','file','PDF к заданию '+n)}${wrong&&tab!=='wrong'?btn('mistakes:'+n,plural(wrong,['ошибка','ошибки','ошибок']),'bad right'):''}</div></article>`

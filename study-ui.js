@@ -163,6 +163,8 @@
     const en="qwertyuiop[]asdfghjkl;'zxcvbnm,.";
     return [...q].map(c=>"йцукенгшщзхъфывапролджэячсмитьбю"[en.indexOf(c)]||c).join('');
   };
+  window.studyProgressAttrs=(n,solved,total)=>total>0?
+    `role="progressbar" aria-label="Выполнено · задание ${n}" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${solved}" aria-valuetext="${solved} из ${total}"`:'';
   const week=document.getElementById('studyWeek');
   week.onclick=()=>document.querySelector('.bar #stats, .bar #progress').click();
   window.showStudyWeek=isStudied=>{

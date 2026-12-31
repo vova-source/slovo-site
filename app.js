@@ -75,7 +75,7 @@ function firstVariant(n,options=poolFor(n)){
 function cardProgress(n,seen){
  const options=poolFor(n),count=options.filter(j=>seen.has(j)).length;
  const bad=options.some(j=>state.wrong.includes(j)),completed=count===options.length;
- return '<small '+(count?'style="--solved:'+100*count/options.length+'%" ':'')+'class="'+(bad?'red':completed?'':'partial')+'" aria-label="Выполнено '+count+' из '+options.length+'">'+(bad?icon('again'):completed?icon('check'):'')+count+' / '+options.length+'</small>';
+ return '<small '+(count?'style="--solved:'+100*count/options.length+'%" ':'')+'class="'+(bad?'red':completed?'':'partial')+'" '+studyProgressAttrs(n,count,options.length)+'>'+(bad?icon('again'):completed?icon('check'):'')+count+' / '+options.length+'</small>';
 }
 function hasPracticeVariant(n,index){
  return allIds(n).includes(n+27*index)&&!isDictation(n+27*index);

@@ -82,6 +82,8 @@
  // Store only the position and destination, never form contents or student answers.
  function position(){
   const frame={path:current,top:box.scrollTop};
+  const review=box.querySelector('#axReview');
+  if(review)frame.review=review.selection();
   const el=trigger||document.activeElement;
   if(current==='analysis'){
    frame.folds=Array.from(box.querySelectorAll('details'),d=>d.open);
@@ -94,7 +96,7 @@
   if(el.dataset.ax){
    frame.action=el.dataset.ax;
    frame.index=sameAction(frame.action).indexOf(el)
-  }else if((current==='analysis'||isNotesView(current))&&el.matches('summary,select,input')){
+  }else if((current==='analysis'||review||isNotesView(current))&&el.matches('summary,select,input')){
    frame.control=Array.from(box.querySelectorAll('summary,select,input')).indexOf(el)
   }else return frame;
   frame.offset=el.getBoundingClientRect().top-box.getBoundingClientRect().top;
@@ -109,6 +111,7 @@
  }
  function restore(frame){
   if(!box.open||current!==frame.path)return;
+  if(frame.review)box.querySelector('#axReview')?.restoreSelection(frame.review);
   if(current==='analysis'&&frame.folds){
    box.querySelectorAll('details').forEach((d,i)=>{if(i<frame.folds.length)d.open=frame.folds[i]});
    if(frame.point>=0)H.point(frame.point);
@@ -143,8 +146,8 @@
   return !!match&&nums().includes(+match[1])&&(!match[2]||Number.isSafeInteger(+match[2]))
  }
  const isHistoryView=path=>{
-  if(['courses','map','analysis','badges'].includes(path)||isNotesView(path)||taskTool(path))return true;
-  const match=typeof path==='string'&&/^(?:course|map|topic):([1-9]\d*)$/.exec(path);
+  if(['courses','map','analysis','badges','repeat','errors'].includes(path)||isNotesView(path)||taskTool(path))return true;
+  const match=typeof path==='string'&&/^(?:course|map|topic|repeat|errors):([1-9]\d*)$/.exec(path);
   return !!match&&nums().includes(Number(match[1]))
  };
  // Task tools can be reopened only over the same live exercise.
