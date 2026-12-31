@@ -101,9 +101,12 @@ window.School=(()=>{
   files.forEach(x=>docs.set(x.id,x));
   return true
  })().catch(()=>false);
- function file(data){
+ function file(data,{silent=false}={}){
   data.id=data.id||uid();data.updated=Date.now();docs.set(data.id,data);
-  return access('files','put',data.id,data).catch(()=>alert('Запись не сохранена. Проверь доступное место.'))
+  return access('files','put',data.id,data).then(()=>true,()=>{
+   if(!silent)alert('Запись не сохранена. Проверь доступное место.');
+   return false
+  })
  }
  const saveError=()=>{if(!$('#saveWarning'))document.body.insertAdjacentHTML('beforeend','<div id="saveWarning" role="alert">Браузер не сохранил историю. Скачай копию данных.</div>')};
  const S={keys,names,sub,ru,start,prefix,safe,$,all,get,doc,put,uid,day,iso,date,snapshot,access,saveSnapshot,importRows,events,docs,cards,file,ready,handlers:{},pending:{},saveError};

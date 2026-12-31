@@ -803,3 +803,9 @@ img[data-enlarge]:focus-visible,#zoom :focus-visible{outline:3px solid var(--acc
 #zoom button[data-figure=close]{order:1;margin-left:auto}
 #zoom .figureViewport{min-height:0;min-width:0;background:var(--wash);overflow:auto;overscroll-behavior:contain;display:grid;align-items:safe center;justify-items:safe center;outline-offset:-3px}
 #zoom .figureViewport img{display:block;background:#fff;box-sizing:border-box;max-height:none;max-width:none;min-width:0;margin:0;padding:0;user-select:none;object-fit:contain;filter:none}
+
+#axWork [data-written]{position:relative}
+#axWork [data-written]::after{content:"";position:absolute;right:4px;top:4px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+#axWork .axUnsavedDraft{flex-basis:100%;font-size:14px;color:var(--ink)}
+#axDraftRetry[hidden]{display:none}
+#academy #axPaper,#academy #axReport{font-size:16px;line-height:1.5;min-height:100px;max-height:48dvh}

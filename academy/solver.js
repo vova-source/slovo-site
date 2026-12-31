@@ -46,7 +46,7 @@
   bar.setAttribute('role','group');bar.setAttribute('aria-label','Инструменты задания');bar.setAttribute('aria-keyshortcuts','Alt+F');
   bar.querySelector('[data-ax^="notes:"]').setAttribute('aria-keyshortcuts','Alt+N');
   bar.querySelector('[data-ax="mark"]').setAttribute('aria-keyshortcuts','Alt+M');
-  area.prepend(bar);marker(area,id);showTime(ctx);
+  area.prepend(bar);marker(area,id);showTime(ctx);draftFlag();
   // Math and physics already supply a skip control for unfinished practice sets.
   const canSkip=ru&&primary&&Number(area.querySelector('.axSource')?.dataset.size)>1;
   if(!answered&&!t.manual){
@@ -206,19 +206,85 @@
   };
   H.clearMarker=()=>{marks=[];saved=null;put(key,[]);repaint()}
  }
+ // Scratch work and issue reports share storage but remain separate for every task.
+ const pendingDrafts=new Map();
+ function warnDrafts(ev){ev.preventDefault();ev.returnValue=true}
+ function draftFlag(){
+  const bar=tools(),task=A.task;
+  if(!bar||!task)return;
+  const key='draft:'+sub+':'+task.id,report='report:'+sub+':'+task.id;
+  const scratch=bar.querySelector('[data-ax="scratch"]');
+  const written=!!String(A.docs.get(key)?.text??'').trim();
+  scratch.toggleAttribute('data-written',written);
+  scratch.title=written?'Открыть записи к заданию':'Открыть черновик';
+  const failed=pendingDrafts.get(key)?.failed?'Черновик':pendingDrafts.get(report)?.failed?'Сообщение об ошибке':'';
+  let warning=bar.querySelector('.axUnsavedDraft');
+  if(!failed){warning?.remove();return}
+  if(!warning){
+   warning=document.createElement('div');warning.className='axUnsavedDraft';warning.setAttribute('role','alert');bar.append(warning)
+  }
+  const path=pendingDrafts.get(key)?.failed?'scratch':'reportIssue';
+  warning.innerHTML=failed+' пока только в этой вкладке. '+btn(path,'Открыть и сохранить')
+ }
+ const draftStatus=()=>'<div class="axRow"><span class="axNote" role="status" id="axDraftStatus"></span><button type="button" class="axBtn" id="axDraftRetry" hidden>Сохранить ещё раз</button></div>';
+ function bindDraft(area,record){
+  const {id}=record,task=A.task;
+  const status=$('#axDraftStatus'),retry=$('#axDraftRetry');
+  const positions=task.draftPositions??={};
+  const savePosition=()=>{
+   if(!area.isConnected)return;
+   positions[id]={start:area.selectionStart,end:area.selectionEnd,top:area.scrollTop}
+  };
+  const previous=positions[id];
+  if(previous){
+   area.setSelectionRange(previous.start,previous.end);
+   area.scrollTop=previous.top
+  }
+  for(const key of ['select','blur','scroll','keyup','pointerup'])area.addEventListener(key,savePosition);
+  function refresh(){
+   const pending=pendingDrafts.get(id);
+   const text=pending?.failed?'Черновик пока только в этой вкладке. Проверь свободное место.':
+    pending?'Сохраняем…':A.docs.has(id)?'Черновик сохранён на устройстве':'Черновик сохранится на этом устройстве';
+   if(status.textContent!==text)status.textContent=text;
+   retry.hidden=!pending?.failed
+  }
+  async function save(){
+   const row={...record,text:area.value};
+   const job={refresh};
+   pendingDrafts.set(id,job);
+   window.addEventListener('beforeunload',warnDrafts);
+   if(!retry.hidden)refresh();
+   const timer=setTimeout(()=>{if(pendingDrafts.get(id)===job)job.refresh()},500);
+   const saved=await A.file(row,{silent:true});
+   clearTimeout(timer);
+   if(pendingDrafts.get(id)!==job)return;
+   if(saved)pendingDrafts.delete(id);else pendingDrafts.set(id,{failed:true});
+   if(!pendingDrafts.size)window.removeEventListener('beforeunload',warnDrafts);
+   job.refresh();draftFlag()
+  }
+  const pending=pendingDrafts.get(id);
+  if(pending&&!pending.failed)pending.refresh=refresh;
+  refresh();
+  area.oninput=()=>{savePosition();save();draftFlag()};
+  retry.onclick=()=>{area.focus({preventScroll:true});save()}
+ }
  pageFn('scratch',()=>{
   const id='draft:'+sub+':'+A.task.id;
-  show('Черновик','<textarea id="axPaper" aria-label="Промежуточные вычисления" rows="10" placeholder="Промежуточные вычисления…">'+e(A.docs.get(id)?.text)+'</textarea>'+wrap(btn('exit','К задаче','solid')+btn('tools','Справочник')));
-  $('#axPaper').oninput=ev=>A.file({id,text:ev.target.value,type:'scratch',s:sub});
+  show('Черновик',note(A.names[sub]+' · № '+A.task.n+' · '+A.title(A.task.n))+
+   '<textarea id="axPaper" aria-label="Промежуточные вычисления" rows="10" placeholder="Промежуточные вычисления…">'+e(A.docs.get(id)?.text)+'</textarea>'+draftStatus()+
+   wrap(btn('exit','К задаче','solid')+btn('tools','Справочник')+btn('savePaper','Скачать TXT')));
+  const area=$('#axPaper');
+  bindDraft(area,{id,type:'scratch',s:sub});
+  H.savePaper=()=>A.download('slovo-draft-'+sub+'-'+A.task.id+'.txt',area.value,'text/plain')
  });
  pageFn('reportIssue',()=>{
   const {id,n}=A.task,key='report:'+sub+':'+id;
   const heading=A.names[sub]+' · № '+n+' · ID '+id+'\n'+item(id).rule+'\n';
-  show('Сообщить об ошибке',note('Опиши проблему. Черновик сохранится на устройстве. Скопируй его или скачай для отправки автору сайта.')+
-   '<textarea id="axReport" aria-label="Описание ошибки">'+e(A.docs.get(key)?.text??heading)+'</textarea>'+
+  show('Сообщить об ошибке',note('Опиши проблему. Скопируй текст или скачай его для отправки автору сайта.')+
+   '<textarea id="axReport" aria-label="Описание ошибки">'+e(A.docs.get(key)?.text??heading)+'</textarea>'+draftStatus()+
    wrap(btn('copyIssue','Скопировать','solid')+btn('downloadIssue','Скачать TXT')+btn('exit','К заданию','plain'))+'<div id="axIssueStatus" role="status"></div>');
   const report=$('#axReport'),msg=$('#axIssueStatus');
-  report.oninput=()=>A.file({id:key,type:'issue',s:sub,n,task:id,text:report.value});
+  bindDraft(report,{id:key,type:'issue',s:sub,n,task:id});
   H.copyIssue=async()=>{
    try{await navigator.clipboard.writeText(report.value);msg.textContent='Скопировано'}
    catch{report.focus();report.select();msg.textContent='Текст выделен. Нажми «Копировать» или Ctrl + C.'}
