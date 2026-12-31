@@ -72,15 +72,27 @@
  };
  function after(ctx,a){
   if(!a||!tools()||ctx!==A.task)return;
+  ctx.attempt=a;
   ctx.resultSeconds=a.seconds;showTime(ctx);
   root().querySelector('.axAssist')?.remove();
   root().querySelector('.axDock')?.classList.remove('axDock');
   const target=root().querySelector(ru?'#result':'#answerZone');if(!target)return;
   target.querySelector('.axAfter')?.remove();
-  const reason=doc('reasons')[sub+':'+ctx.id];
+  const mistake=!a.ok&&!!a.uid;
   const msg=a.ok?(a.guess?'Ответ угадан. Проверь себя на похожем задании.':a.conf==='doubt'||a.help?'Закрепи правило самостоятельно.':''):(a.conf==='sure'?'Возможное заблуждение. Сравни свой ход с разбором.':a.conf==='doubt'?'Начни с повторения правила.':'');
-  target.insertAdjacentHTML('beforeend','<div class="axAfter">'+(msg?note(msg):'')+(!a.ok&&reason&&reason!=='Не указана'?note('Причина ошибки · '+reason):'')+(ru?note('Твой ответ — '+(a.raw||'без ответа')):'')+wrap(btn('hint:4','Объяснить решение')+btn('hint:2',ru?'Связанное правило':'Формулы по теме')+btn('similar:'+ctx.n+':'+ctx.id,'Похожее')+(!a.ok&&a.uid?btn('detail:'+a.uid,'Причина ошибки'):''))+'</div>');
+  const links=btn('hint:4','Объяснить решение')+btn('hint:2',(ru?'Правило':'Формулы')+' · № '+ctx.n)+
+   btn('similar:'+ctx.n+':'+ctx.id,'Похожее')+(mistake?btn('detail:'+a.uid,'Причина ошибки'):'');
+  target.insertAdjacentHTML('beforeend','<div class="axAfter">'+(msg?note(msg):'')+
+   (mistake?'<p class="axNote axReason" hidden></p>':'')+(ru?note('Твой ответ — '+(a.raw||'без ответа')):'')+wrap(links)+'</div>');
+  A.refreshReason()
  }
+ A.refreshReason=()=>{
+  const line=root().querySelector('.axAfter .axReason'),ctx=A.task;
+  if(!line||!ctx?.attempt||ctx.attempt.ok)return;
+  const reason=doc('reasons')[sub+':'+ctx.id]||(ctx.attempt.guess?'Угадал':'');
+  line.hidden=!reason||reason==='Не указана';
+  line.textContent=line.hidden?'':'Причина ошибки · '+reason
+ };
  A.onRecord=a=>{const ctx=A.task;if(ctx?.id===a.id&&ru)queueMicrotask(()=>after(ctx,a))};
  pageFn('mode',()=>{
   const p=pref();
@@ -104,21 +116,29 @@
   if(level===1)return note('Определи, что требуется найти. Тема — '+t.rule+'. Выдели в условии данные, которые относятся к ней.');
   if(level===2)return ru?note(lessons[t.n-1][1]):A.theoryOf(t.n);
   if(level===3)return ru?note(lessons[t.n-1][2]):note(A.steps?.[t.n]||'Составь выражение по формуле из подсказки. До подстановки чисел вырази искомую величину.')+A.theoryOf(t.n);
-  return note('Ответ — '+(t.key||'по образцу'))+t.why()+A.theoryOf(t.n)
+  const a=A.task.attempt;
+  const theory=ru?lessons[t.n-1].slice(1,4).filter(Boolean).map(x=>'<p>'+e(x)+'</p>').join(''):A.theoryOf(t.n);
+  return A.answerCard(t,a,String(a.raw??'').trim()||'без ответа')+t.why(false)+
+   '<details class="axTopicReference"><summary>Теория · № '+t.n+' · '+e(A.title(t.n))+'</summary>'+theory+'</details>'
  };
  H.hint=level=>{
   const ctx=A.task;if(!ctx)return;
   const k=+level;
-  if(![1,2,3,4].includes(k)||k===4&&!ctx.answered||!item(ctx.id))return;
+  if(![1,2,3,4].includes(k)||k===4&&(!ctx.answered||!ctx.attempt)||!item(ctx.id))return;
   if(!ctx.answered)ctx.help=true;
   ctx.hintLevel=k;
   A.run('taskHint')
  };
  // Returning to a previously viewed hint does not request help again.
  pageFn('taskHint',()=>{
-  const ctx=A.task,k=ctx?.hintLevel;if(!k||k===4&&!ctx.answered)return;
+  const ctx=A.task,k=ctx?.hintLevel;if(!k||k===4&&(!ctx.answered||!ctx.attempt))return;
   const t=item(ctx.id);if(!t)return;
-  show(['','Направление','Правило','Первый шаг','Разбор'][k],hintText(t,k)+wrap((k<3?btn('hint:'+(k+1),'Дальше'):k===3&&!ctx.answered?note('Полный разбор откроется после попытки.'):'')+btn('exit','Вернуться к задаче','solid')+(k===4?btn('saveWhy:'+t.id,'В конспект'):'')))
+  const titles=['','Направление',ru?'Правило':'Формулы по теме','Первый шаг','Разбор'];
+  const previous=k>1&&k<4?btn('hint:'+(k-1),titles[k-1]):'';
+  const next=k<3||k===3&&ctx.answered?btn('hint:'+(k+1),titles[k+1]):'';
+  show(titles[k],note('№ '+t.n+' · '+A.title(t.n))+hintText(t,k)+
+   (k===3&&!ctx.answered?note('Полный разбор откроется после попытки.'):'')+
+   wrap(previous+next+btn('exit','Вернуться к задаче','solid')+(k===4?btn('saveWhy:'+t.id,'В конспект'):'')))
  });
  // Keep ranges in the source text, never in the rendered formula or answer controls.
  function marker(area,id){

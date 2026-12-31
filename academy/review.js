@@ -191,7 +191,14 @@
     (q?'<div>Твой ответ · '+draw(q,raw)+'</div><div>Верный ответ · '+draw(q,q.key)+'</div>'+explanation(q)+(c?btn('reviewSingle:'+a.uid,'Повторить упражнение','solid'):''):answerCard(t,a,raw))+field('Причина ошибки',select('axReason',reasons,r[key]||(a.guess?'Угадал':'')))+
     (t?'<details open><summary>Разбор</summary>'+t.why(false)+'</details>'+wrap(btn('redo:'+a.id,'Решить снова','solid')+btn('go:'+a.n+':theory','Теория')+btn('similar:'+a.n+':'+a.id,'Аналог')+btn('saveWhy:'+a.id,'В конспект')):'')+
     '<h3>Попытки</h3>'+h.slice().reverse().map(x=>note((x.day?date(x.day):'Ранее')+' · '+(x.ok?'Верно':'Ошибка')+' · '+(x.raw||'—')+(x.help?' · с подсказкой':''))).join(''));
-  $('#axReason').onchange=ev=>put('reasons',{...doc('reasons'),[key]:ev.target.value})
+  const reason=$('#axReason');
+  reason.onchange=()=>{
+   put('reasons',{...doc('reasons'),[key]:reason.value});
+   A.refreshReason?.()
+  };
+  if(A.task?.attempt?.uid===a.uid&&document.querySelector('dialog.axSolving[open]')){
+   reason.focus({preventScroll:true});reason.scrollIntoView({block:'center'})
+  }
  });
  H.reviewSingle=uid=>{const a=events.find(v=>v.s===sub&&v.uid===uid),c=a&&cards.get(sub+':'+a.id);if(c)retry([c])};
  H.redo=id=>A.launch([+id]);

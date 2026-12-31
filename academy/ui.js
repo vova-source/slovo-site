@@ -155,6 +155,8 @@
  function taskTool(path){
   return A.task&&(history.state?.overlay||history.state?.slovoTask)&&
    (path==='notes:'+A.task.n+':'+A.task.id||path==='scratch'||path==='reportIssue'||path==='mode'||
+    path==='similar:'+A.task.n+':'+A.task.id||
+    (A.task.attempt?.uid&&path==='detail:'+A.task.attempt.uid&&/^[a-z0-9]+-[a-z0-9]+$/.test(A.task.attempt.uid))||
     (path==='taskHint'&&A.task.hintLevel))&&
    !!document.querySelector('dialog.axSolving[open]:not(#academy)')
  }
