@@ -84,6 +84,8 @@
   const frame={path:current,top:box.scrollTop};
   const review=box.querySelector('#axReview');
   if(review)frame.review=review.selection();
+  const schedule=box.querySelector('#axCalendar');
+  if(schedule)frame.schedule=schedule.selection();
   const el=trigger||document.activeElement;
   if(current==='analysis'){
    frame.folds=Array.from(box.querySelectorAll('details'),d=>d.open);
@@ -95,8 +97,9 @@
   if(!trigger&&(rect.bottom<=box.querySelector('.axTop').getBoundingClientRect().bottom||rect.top>=box.getBoundingClientRect().bottom))return frame;
   if(el.dataset.ax){
    frame.action=el.dataset.ax;
+   if(schedule)frame.slot=el.closest('[data-slot]')?.dataset.slot;
    frame.index=sameAction(frame.action).indexOf(el)
-  }else if((current==='analysis'||review||isNotesView(current))&&el.matches('summary,select,input')){
+  }else if((current==='analysis'||review||schedule||isNotesView(current))&&el.matches('summary,select,input')){
    frame.control=Array.from(box.querySelectorAll('summary,select,input')).indexOf(el)
   }else return frame;
   frame.offset=el.getBoundingClientRect().top-box.getBoundingClientRect().top;
@@ -112,13 +115,14 @@
  function restore(frame){
   if(!box.open||current!==frame.path)return;
   if(frame.review)box.querySelector('#axReview')?.restoreSelection(frame.review);
+  if(frame.schedule)box.querySelector('#axCalendar')?.restoreSelection(frame.schedule);
   if(current==='analysis'&&frame.folds){
    box.querySelectorAll('details').forEach((d,i)=>{if(i<frame.folds.length)d.open=frame.folds[i]});
    if(frame.point>=0)H.point(frame.point);
    const table=box.querySelector('#axByTopic');
    if(table)table.parentElement.scrollLeft=frame.left
   }
-  const el=frame.action?sameAction(frame.action)[frame.index]:
+  const el=frame.action?sameAction(frame.action)[frame.index]||(frame.slot&&sameAction('editSlot:'+frame.slot)[0]):
    frame.control>=0&&box.querySelectorAll('summary,select,input')[frame.control];
   if(el)for(let parent=el.closest('details');parent;parent=parent.parentElement.closest('details'))parent.open=true;
   box.scrollTop=frame.top;
@@ -145,7 +149,9 @@
   const match=typeof path==='string'&&/^notes:([1-9]\d*)(?::(\d+))?$/.exec(path);
   return !!match&&nums().includes(+match[1])&&(!match[2]||Number.isSafeInteger(+match[2]))
  }
+ const isPlanView=path=>/^(?:plan(?::(?:1|7|30))?|calendar(?::(?:0|1|7|30))?)$/.test(path);
  const isHistoryView=path=>{
+  if(isPlanView(path))return true;
   if(['courses','map','analysis','badges','repeat','errors'].includes(path)||isNotesView(path)||taskTool(path))return true;
   const match=typeof path==='string'&&/^(?:course|map|topic|repeat|errors):([1-9]\d*)$/.exec(path);
   return !!match&&nums().includes(Number(match[1]))
@@ -209,6 +215,15 @@
  function run(path){
   const [key,...args]=path.split(':');
   if(!H[key])return;
+  // Switching a date range changes the open calendar, not the stack of dialogs.
+  if(!returning&&box.open&&isPlanView(current)&&isPlanView(path)&&current.split(':')[0]===key){
+   current=path;H[key](...args);
+   if(viewDepth===back.length+1){
+    history.replaceState({...history.state,slovoCourses:[...back.map(frame=>frame.path),path]},'')
+   }
+   box.querySelector('#axPeriods [aria-pressed=true]')?.focus({preventScroll:true});
+   return
+  }
   const remember=!returning&&A.pages.has(key)&&isHistoryView(path)&&(
    box.open?viewDepth>0&&viewDepth<24&&current!==path&&back.length+1===viewDepth:
    (history.state?.overlay||history.state?.slovoTask)?taskTool(path):!document.querySelector('dialog[open]')
@@ -225,7 +240,7 @@
  function pageFn(key,fn){A.pages.add(key);H[key]=fn}
  function rerun(){
   if(!current)return;
-  if(isNotesView(current)&&box.open)return returnTo(position());
+  if((isNotesView(current)||isPlanView(current))&&box.open)return returnTo(position());
   run(current)
  }
  function returnTo(frame){
@@ -537,7 +552,10 @@
    if(el.closest('.axBody')&&el.matches(':focus-visible'))uncover(el)
   });
   box.onclose=()=>redrawStudyCatalog(box,()=>{if(A.refreshSkills){A.refreshSkills=false;paint()}});
-  box.oncancel=ev=>{ev.preventDefault();hide()};
+  box.oncancel=ev=>{
+   ev.preventDefault();
+   if(back.length&&box.querySelector('#editSlot,#axMove,#axSkipForm'))H.back();else hide()
+  };
   $('#study').insertAdjacentHTML('afterend','<div id="axHome" class="ax"></div>');
 
   $('.rail nav').insertAdjacentHTML('beforebegin','<div id="axNav" role="navigation" aria-label="Меню разделов"></div>');

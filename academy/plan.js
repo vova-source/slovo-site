@@ -189,7 +189,7 @@
    return '<section><h3>'+e(label)+'</h3>'+note(period+' · '+slotCount(slots.length)+' · '+loadTime(slots))+
     months.map(key=>{
      const items=slots.filter(x=>iso(x.day).startsWith(key));
-     return '<details><summary>'+monthTitle(key)+' · '+loadTime(items)+'</summary>'+
+     return '<details data-month="'+s+'-'+key+'"><summary>'+monthTitle(key)+' · '+loadTime(items)+'</summary>'+
       items.map(x=>note(date(x.day)+' · '+name(x)+' · '+duration(x.min)+(x.done?' · Выполнено':''))).join('')+'</details>'
     }).join('')+'</section>'
   }).join('')+'</details>'
@@ -235,47 +235,104 @@
     update()
    }
   }
-  update()
+  update();
+  const grid=$('#axCalendar'),term=$('#axExamPlan');
+  const foldKey=el=>el.dataset.day||el.dataset.month||el.closest('[data-slot]')?.dataset.slot;
+  const folds=()=>[...grid.querySelectorAll('details'),...term.querySelectorAll('details')];
+  grid.selection=()=>({s:calSubject,k:calStatus,term:term.open,folds:folds().filter(el=>el.open).map(foldKey)});
+  grid.restoreSelection=state=>{
+   if(calendar&&(state.s!==calSubject||state.k!==calStatus)){
+    calSubject=$('#axCalS').value=state.s;calStatus=$('#axCalF').selectedIndex=state.k;update()
+   }
+   term.open=state.term;
+   const opened=new Set(state.folds);
+   for(const el of folds())el.open=opened.has(foldKey(el))
+  }
  }
  pageFn('plan',n=>view(+n||1));
  pageFn('calendar',n=>view(n===undefined?null:+n,true));
- H.replan=()=>{document.body.classList.toggle("axNoGames",prefs().badges===false);if(!build(true))return false;A.paint();A.run('plan');return true};
+ H.replan=()=>{
+  document.body.classList.toggle("axNoGames",prefs().badges===false);
+  if(!build(true))return false;
+  A.paint();if($('#axCalendar'))A.rerun();else A.run('plan');
+  return true
+ };
+ function revealSlot(id){
+  const row=all('#axCalendar [data-slot]').find(el=>el.dataset.slot===id);
+  if(!row)return false;
+  const day=row.closest('details');if(day)day.open=true;
+  const target=row.querySelector('[data-ax^="editSlot:"]');
+  target?.focus({preventScroll:true});target?.scrollIntoView({block:'center'});
+  return true
+ }
+ H.findSlot=id=>{calSubject='';calStatus=0;A.run('calendar:0');revealSlot(id)};
+ function finishEdit(slot){
+  A.dashboard();H.back();
+  const grid=$('#axCalendar');
+  if(!grid||revealSlot(slot.id))return;
+  const message=document.createElement('div');
+  message.className='axRow';message.setAttribute('role','status');
+  message.innerHTML=note('Сохранено на '+fullDate(slot.day)+'. Занятие вне текущей выборки.')+
+   btn('findSlot:'+slot.id,'Показать в календаре');
+  grid.before(message);message.querySelector('button').focus()
+ }
  function change(id,patch,reason){
   const list=entries(),x=list.find(a=>a.id===id);if(!x)return;
-  const active=doc('active.'+x.s);
-  if(active.id===id)put('active.'+x.s,{});
-  put('plan',list.map(a=>a.id===id?revise(a,patch,reason):a));A.dashboard();A.rerun()
+  const updated=revise(x,patch,reason);
+  if(!put('plan',list.map(a=>a.id===id?updated:a)))return;
+  if(doc('active.'+x.s).id===id)put('active.'+x.s,{});
+  return updated
  }
- H.slotDone=id=>change(id,{done:Date.now()},'Выполнено вручную');
- H.returnSlot=id=>change(id,{done:0,skip:''},'Возвращено в работу');
- H.skipSlot=id=>{
-  const text=prompt('Почему пропускаешь? Можно оставить пустым.');
-  if(text!==null)change(id,{skip:text||'Пропуск'},text?'Пропуск · '+text:'Пропуск')
- };
- H.moveSlot=id=>{
-  const x=entries().find(a=>a.id===id);if(!x)return;
+ function toggleSlot(id,patch,reason){
+  const rows=()=>all('#axCalendar [data-slot]');
+  const index=rows().findIndex(row=>row.dataset.slot===id);
+  if(!change(id,patch,reason))return;
+  A.dashboard();A.rerun();
+  const status=$('#axCalF'),remaining=rows();
+  if(status&&index>=0&&!remaining.some(row=>row.dataset.slot===id)){
+   const next=remaining[Math.min(index,remaining.length-1)];
+   (next?.querySelector('[data-ax^="editSlot:"]')||status).focus()
+  }
+ }
+ H.slotDone=id=>toggleSlot(id,{done:Date.now()},'Выполнено вручную');
+ H.returnSlot=id=>toggleSlot(id,{done:0,skip:''},'Возвращено в работу');
+ H.slotCancel=()=>H.back();
+ pageFn('skipSlot',id=>{
+  const x=entries().find(a=>a.id===id);if(!x||!open(x))return H.back();
+  show('Пропустить занятие',note(names[x.s]+' · '+name(x)+' · '+fullDate(x.day))+
+   '<form class="axStack" id="axSkipForm">'+field('Причина пропуска (необязательно)',input('axSkipReason','','text','maxlength="300"'))+
+   wrap('<button type="submit" class="axBtn solid">Пропустить</button>'+btn('slotCancel','Отмена'))+'</form>');
+  $('#axSkipForm').onsubmit=ev=>{
+   ev.preventDefault();const text=$('#axSkipReason').value.trim();
+   const saved=change(id,{skip:text||'Пропуск'},text?'Пропуск · '+text:'Пропуск');
+   if(saved)finishEdit(saved)
+  }
+ });
+ pageFn('moveSlot',id=>{
+  const x=entries().find(a=>a.id===id);if(!x||!open(x))return H.back();
   const base=Math.max(day(),x.day);
   show('Перенести занятие',note(names[x.s]+' · '+name(x)+' · '+fullDate(x.day))+
    wrap(btn('moveBy:1','На день позже')+btn('moveBy:7','На неделю позже'))+
    '<form id="axMove" class="axStack">'+field('Новая дата',input('slotMove',iso(base+1),'date','required min="'+iso(day())+'"'))+'<button class="axBtn solid">Сохранить срок</button></form>'+btn('moveCancel','Отмена'));
   H.moveBy=k=>$('#slotMove').value=iso(base+Number(k));
-  H.moveCancel=A.rerun;
+  H.moveCancel=H.slotCancel;
   $('#axMove').onsubmit=ev=>{
    ev.preventDefault();
    const d=Date.parse($('#slotMove').value)/86400000;
    if(!Number.isFinite(d)||d<day())return;
-   if(d===x.day)return A.rerun();
-   put('plan',entries().map(a=>a.id===id?revise(a,{day:d},scheduleText(a.day,d)):a));
-   build(true);A.dashboard();A.rerun()
+   if(d===x.day)return H.back();
+   const moved=revise(x,{day:d},scheduleText(x.day,d));
+   if(!put('plan',entries().map(a=>a.id===id?moved:a)))return;
+   build(true);finishEdit(moved)
   }
- };
- H.editSlot=id=>{
+ });
+ pageFn('editSlot',id=>{
   const x=entries().find(x=>x.id===id)||{s:sub,n:1,day:day(),min:15,homework:true,id:A.uid()};
-  show('Параметры занятия','<form id="editSlot" class="axStack">'+field('Название',input('slotTitle',x.label))+field('Предмет',select('slotS',subjects,x.s))+field('Тема',select('slotN',topicList(x.s),x.n))+wrap(field('Дата',input('slotD',iso(x.day),'date','required'))+field('Минуты',num('slotM',x.min,1,720)))+field('Приоритет',select('slotP',['Обычный','Высокий','Низкий'],x.priority))+field('Материал по выбранной теме',select('slotResource',kinds,x.resource||''))+field('Дополнительная ссылка',input('slotLink',x.link,'url','pattern="https?://.+" placeholder="https://…"'))+check('slotCheck',x.done,'Выполнено')+'<button class="axBtn solid">Сохранить</button></form>');
+  show('Параметры занятия','<form id="editSlot" class="axStack">'+field('Название',input('slotTitle',x.label))+field('Предмет',select('slotS',subjects,x.s))+field('Тема',select('slotN',topicList(x.s),x.n))+wrap(field('Дата',input('slotD',iso(x.day),'date','required'))+field('Минуты',num('slotM',x.min,1,720)))+field('Приоритет',select('slotP',['Обычный','Высокий','Низкий'],x.priority))+field('Материал по выбранной теме',select('slotResource',kinds,x.resource||''))+field('Дополнительная ссылка',input('slotLink',x.link,'url','pattern="https?://.+" placeholder="https://…"'))+check('slotCheck',x.done,'Выполнено')+wrap('<button class="axBtn solid" type="submit">Сохранить</button>'+btn('slotCancel','Отмена'))+'</form>');
   $('#slotS').onchange=ev=>$('#slotN').innerHTML=A.opt(topicList(ev.target.value));
   $('#editSlot').onsubmit=ev=>{
    ev.preventDefault();
-   const updated={...x,s:$('#slotS').value,n:+$('#slotN').value,label:$('#slotTitle').value,link:$('#slotLink').value.trim(),resource:$('#slotResource').value,day:Date.parse($('#slotD').value)/86400000,min:+$('#slotM').value,priority:$('#slotP').value,auto:false,done:$('#slotCheck').checked?x.done||Date.now():0,skip:''};
+   const updated={...x,s:$('#slotS').value,n:+$('#slotN').value,label:$('#slotTitle').value,link:$('#slotLink').value.trim(),resource:$('#slotResource').value,day:Date.parse($('#slotD').value)/86400000,min:+$('#slotM').value,priority:$('#slotP').value,auto:false,done:$('#slotCheck').checked?x.done||Date.now():0,skip:$('#slotCheck').checked?'':x.skip||''};
    const actions=[];
    if(id==='new')actions.push('Создано задание');
    else if(x.day!==updated.day)actions.push(scheduleText(x.day,updated.day));
@@ -284,12 +341,14 @@
    }
    if((x.resource||'')!==updated.resource||(x.link||'')!==updated.link)actions.push('Изменены материалы');
    if(!!updated.done!==!!x.done)actions.push(updated.done?'Выполнено вручную':'Возвращено в работу');
-   if(doc('active.'+x.s).id===id)put('active.'+x.s,{});
+   if(id!=='new'&&x.min!==updated.min)actions.push('Длительность · '+x.min+' → '+updated.min+' мин');
    const slot=revise(x,updated,actions.join(' · ')||'Изменены параметры');
    if(x.s!==updated.s||x.n!==updated.n){delete slot.cost;delete slot.difficulty;delete slot.potential}
-   put('plan',[...entries().filter(v=>v.id!==id),slot]);build(true);A.dashboard();A.rerun()
+   if(!put('plan',[...entries().filter(v=>v.id!==id),slot]))return;
+   if((x.s!==slot.s||x.n!==slot.n||slot.done||slot.skip)&&doc('active.'+x.s).id===id)put('active.'+x.s,{});
+   build(true);finishEdit(slot)
   }
- };
+ });
  H.startSlot=id=>{
   const x=entries().find(x=>x.id===id);if(!x||!open(x))return;
   if(x.s!==sub)return A.jump(x.s,'startSlot:'+id);
