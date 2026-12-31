@@ -806,12 +806,7 @@ function refreshLesson(id){
 document.addEventListener('click',e=>{
  const clip=e.target.closest('a[data-clip]');
  if(clip){state.recent=Number(clip.dataset.clip);save()}
- const pic=e.target.closest('dialog .math img');
- if(pic){
-  const zoom=$('#zoom');zoom.querySelector('img').src=pic.src;zoom.showModal()
- }
 });
-$('#zoom').onclick=()=>$('#zoom').close();
 document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&acceptsDialogKey(e)&&!e.target.closest?.('button,a,summary')){
   const b=dlg.querySelector('.continue button');if(b){e.preventDefault();b.click()}

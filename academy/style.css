@@ -790,3 +790,16 @@ dialog.axSolving[open] :is(details.axSource,details.practiceNav){background:tran
  .axSolving .axSource .numbergrid{grid-template-columns:repeat(auto-fit,minmax(48px,1fr))}
  .axSolving :is(.practiceNav,.axSource .pick)>summary{min-height:44px;line-height:1.4;padding:12px 0;box-sizing:border-box}
 }
+
+/* Diagram viewer shared by lessons, practice and review. */
+img[data-enlarge]{cursor:zoom-in}
+img[data-enlarge]:focus-visible,#zoom :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#zoom{padding:0;background:var(--paper);border:1px solid var(--edge);border-radius:16px;width:min(1080px,96vw);height:min(900px,94dvh,calc(62px + max(160px,var(--figureHeight,94dvh))));max-height:96dvh;max-width:96vw;overflow:hidden;box-sizing:border-box;color:var(--ink)}
+#zoom[open]{display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+#zoom .figureControls{display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--paper)}
+#zoom button{position:static;display:inline-flex;align-items:center;justify-content:center;background:var(--wash);border:1px solid var(--edge);color:var(--ink);font-size:24px;border-radius:12px;min-width:44px;height:44px;padding:0 8px;line-height:1}
+#zoom button[aria-disabled=true]{opacity:.45}
+#zoom button[data-figure=fit]{font-variant-numeric:tabular-nums;font-size:15px;min-width:72px}
+#zoom button[data-figure=close]{order:1;margin-left:auto}
+#zoom .figureViewport{min-height:0;min-width:0;background:var(--wash);overflow:auto;overscroll-behavior:contain;display:grid;align-items:safe center;justify-items:safe center;outline-offset:-3px}
+#zoom .figureViewport img{display:block;background:#fff;box-sizing:border-box;max-height:none;max-width:none;min-width:0;margin:0;padding:0;user-select:none;object-fit:contain;filter:none}

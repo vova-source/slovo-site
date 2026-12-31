@@ -406,3 +406,124 @@ window.enableSectionSwipe=(inGame=()=>false)=>{
   changeSection(next,dx,g);
  },{passive:true});
 };
+
+/* Keep the exercise underneath the enlarged diagram, including its draft and timer. */
+(()=>{
+ const viewer=document.createElement('dialog');
+ viewer.id='zoom';viewer.setAttribute('aria-label','Увеличенный рисунок');
+ viewer.innerHTML=`<div class="figureControls">
+  <button type="button" data-figure="close" aria-label="Закрыть рисунок" autofocus>×</button>
+  <button type="button" data-figure="out" aria-label="Уменьшить">−</button>
+  <button type="button" data-figure="fit" aria-label="Вписать в окно" title="Вписать в окно"><span role="status"></span></button>
+  <button type="button" data-figure="in" aria-label="Увеличить">+</button>
+ </div>
+ <div class="figureViewport" tabindex="0" role="region" aria-label="Область рисунка"><img alt=""></div>`;
+ document.body.append(viewer);
+ const area=viewer.querySelector('.figureViewport'),image=area.querySelector('img');
+ const controls=key=>viewer.querySelector('[data-figure="'+key+'"]');
+ const levels=[1,1.5,2,3,4];
+ let original,level=0,leaving=false;
+ function layout(next=level,point){
+  if(!viewer.open||!image.naturalWidth)return;
+  const w=area.clientWidth,h=area.clientHeight;
+  const x=point?.x??w/2,y=point?.y??h/2;
+  const fx=area.scrollWidth>w?(area.scrollLeft+x)/area.scrollWidth:.5;
+  const fy=area.scrollHeight>h?(area.scrollTop+y)/area.scrollHeight:.5;
+  level=Math.min(levels.length-1,Math.max(0,next));
+  const ratio=image.naturalHeight/image.naturalWidth;
+  viewer.style.setProperty('--figureHeight',Math.ceil(w*ratio*levels[level])+'px');
+  const scale=Math.min(w/image.naturalWidth,h/image.naturalHeight)*levels[level];
+  image.style.width=Math.floor(image.naturalWidth*scale)+'px';
+  image.style.height=Math.floor(image.naturalHeight*scale)+'px';
+  area.scrollLeft=area.scrollWidth*fx-x;
+  area.scrollTop=area.scrollHeight*fy-y;
+  image.style.cursor=level?'zoom-out':'zoom-in';
+  controls('out').setAttribute('aria-disabled',String(level===0));
+  controls('in').setAttribute('aria-disabled',String(level===levels.length-1));
+  viewer.querySelector('[role=status]').textContent=100*levels[level]+'%';
+ }
+ function open(el,push){
+  if(!el.closest('dialog[open]')||viewer.open||leaving)return;
+  original=el;level=0;
+  image.alt=el.alt||'Рисунок к заданию';
+  image.src=el.currentSrc||el.src;
+  if(push)history.pushState({...history.state,slovoFigure:true},'');
+  viewer.showModal();layout()
+ }
+ function dismiss(){
+  if(!viewer.open)return;
+  viewer.close();
+  if(original?.isConnected)original.focus({preventScroll:true})
+ }
+ function close(){
+  leaving=!!history.state?.slovoFigure;
+  dismiss();
+  if(leaving)history.back()
+ }
+ // Only reopen a live picture. History holds no URL, exercise text or answers.
+ window.addEventListener('popstate',ev=>{
+  if(ev.state?.slovoFigure&&original?.closest('dialog[open]')){
+   ev.stopImmediatePropagation();open(original,false)
+  }else if(viewer.open||leaving){
+   ev.stopImmediatePropagation();leaving=false;dismiss()
+  }
+ },true);
+ viewer.oncancel=e=>{e.preventDefault();close()};
+ let drag,panned=false;
+ image.draggable=false;
+ image.onpointerdown=e=>{
+  panned=false;
+  if(!level||e.pointerType!=='mouse'||e.button!==0)return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:area.scrollLeft,top:area.scrollTop};
+  image.setPointerCapture(e.pointerId)
+ };
+ image.onpointermove=e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!panned&&Math.hypot(dx,dy)<4)return;
+  panned=true;area.scrollLeft=drag.left-dx;area.scrollTop=drag.top-dy
+ };
+ image.onlostpointercapture=()=>{drag=null};
+ viewer.onclick=e=>{
+  const action=e.target.closest('button')?.dataset.figure;
+  if(action==='close'||e.target===viewer)return close();
+  if(action==='in')layout(level+1);
+  if(action==='out')layout(level-1);
+  if(action==='fit')layout(0);
+  if(e.target===image&&!panned){
+   const r=area.getBoundingClientRect();
+   layout(level?0:2,{x:e.clientX-r.left,y:e.clientY-r.top})
+  }
+ };
+ viewer.onkeydown=e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowDown:[0,1],ArrowUp:[0,-1]}[e.key];
+  if(dir){e.preventDefault();area.scrollBy(dir[0]*60,dir[1]*60);return}
+  const step={'+':1,'=':1,'-':-1,'0':0}[e.key];
+  if(step==null)return;
+  e.preventDefault();layout(step?level+step:0)
+ };
+ image.onload=()=>layout();
+ new ResizeObserver(()=>{if(viewer.open)requestAnimationFrame(()=>layout())}).observe(area);
+ const selector='#panel img,dialog .math img';
+ function enable(el){
+  if(!el.matches(selector)||el.closest('a,button,#paper,#zoom'))return;
+  el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-haspopup','dialog');
+  const alt=el.alt?.trim();
+  el.setAttribute('aria-label','Увеличить рисунок'+(alt&&!/^рисунок к (задаче|заданию)$/i.test(alt)?' · '+alt:''));
+  el.dataset.enlarge=''
+ }
+ // Illustrations can arrive after the exercise, including after a retry.
+ new MutationObserver(records=>{
+  for(const r of records)for(const el of r.addedNodes){
+   if(el.nodeType!==1)continue;
+   if(el.tagName==='IMG')enable(el);
+   else if(el.closest('dialog'))el.querySelectorAll('img').forEach(enable)
+  }
+ }).observe(document.body,{childList:true,subtree:true});
+ for(const type of ['click','keydown'])document.addEventListener(type,e=>{
+  if(!e.target.matches?.('img[data-enlarge]')||e.defaultPrevented)return;
+  if(type==='keydown'&&(e.repeat||!['Enter',' '].includes(e.key)))return;
+  e.preventDefault();e.stopPropagation();open(e.target,true)
+ },true)
+})();

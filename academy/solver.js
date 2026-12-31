@@ -233,11 +233,6 @@
   const k=({KeyH:'hint:1',KeyN:'notes:'+A.task.n+':'+A.task.id,KeyF:'view:'+(pref().mode==='wide'?'normal':'wide'),KeyM:'mark'})[ev.code];
   if(k){ev.preventDefault();A.run(k)}
  });
- document.addEventListener('click',ev=>{
-  if(!ru||!ev.target.closest('#panel img'))return;
-  show('Иллюстрация','<div class="axScroll"><img id="axZoom" src="'+e(ev.target.src)+'"></div>',true);
-  $('#axZoom').onclick=ev=>ev.target.style.maxWidth=ev.target.style.maxWidth?'':'none'
- },true);
  setInterval(()=>{
   const active=!document.hidden&&Date.now()-touched<120000;
   if(A.box?.()?.open){
