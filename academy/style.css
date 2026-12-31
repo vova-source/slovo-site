@@ -809,3 +809,13 @@ img[data-enlarge]:focus-visible,#zoom :focus-visible{outline:3px solid var(--acc
 #axWork .axUnsavedDraft{flex-basis:100%;font-size:14px;color:var(--ink)}
 #axDraftRetry[hidden]{display:none}
 #academy #axPaper,#academy #axReport{font-size:16px;line-height:1.5;min-height:100px;max-height:48dvh}
+
+#axTimes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@media(max-width:380px){#axTimes button.axBtn{font-size:13px;padding-inline:1px}}
+#axTimes button{min-height:44px;padding:8px 4px;border:1px solid transparent}
+#axTimes button[aria-pressed=true]{color:#fff;background:#2455d5;border-color:#2455d5}
+#axSettings [aria-labelledby=restDays] .axRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(61px,1fr));gap:6px}
+#axSettings [aria-labelledby=restDays] label{min-height:44px;display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--edge);background:var(--wash);border-radius:10px;cursor:pointer}
+#axSettings [aria-labelledby=restDays] label:has(:checked){background:var(--tint);border-color:var(--accent)}
+#axSettings [aria-labelledby=restDays] input{margin:0}
+#axSettings :is(#axRestStatus,#axSettingsStatus)[hidden]{display:none}

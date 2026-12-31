@@ -11,20 +11,43 @@
  pageFn('settings',()=>{
   const p=prefs();
   show('Настройки подготовки','<form class="axStack" id="axSettings">'+subjects.map(([s,name])=>'<div class="axStack" role="group" aria-labelledby="subject-'+s+'"><h3 id="subject-'+s+'">'+e(name)+'</h3>'+wrap(field('Цель из 100',input('goal'+s,p[s]?.target||'','number','min="1" max="100"'))+field('Дата экзамена',input('exam'+s,p[s]?.exam,'date'))+field('Уровень',select('start'+s,['Начальный','Средний','Высокий'],p[s]?.level||'Средний')))+check('prior'+s,p[s]?.priority,'Приоритетный предмет')+'</div>').join('')+
-  '<h3>Распорядок</h3>'+wrap(prefTime.map(k=>btn('minutes:'+k,k+' мин')).join(''))+
-  wrap(field('Минут в день',num('minutes',p.minutes||45,5,720))+field('Одно занятие, мин',num('session',p.session||15,5,240))+field('Дней в неделю',num('week',p.week||5,1,7))+field('Занятий за неделю',num('sessions',p.sessions||7,1,150)))+
+  '<h3>Распорядок</h3><div class="axRow" id="axTimes" role="group" aria-label="Время подготовки в день">'+prefTime.map(k=>btn('minutes:'+k,k+' мин')).join('')+btn('customMinutes','Своё')+'</div>'+
+  wrap(field('Минут в день',num('minutes',p.minutes||45,5,720))+field('Одно занятие, мин',num('session',p.session||15,5,240)))+
+  '<h3>Цели на неделю</h3>'+wrap(field('Учебных дней',num('week',p.week||5,1,7))+field('Занятий',num('sessions',p.sessions||7,1,150)))+
   '<div class="axStack" role="group" aria-labelledby="restDays"><span id="restDays">Дни отдыха</span>'+wrap(labels.map((l,i)=>check('off'+i,p.off?.includes(i),l,weekdays[i])).join(''))+'</div>'+
-  '<h3>Главная и мотивация</h3>'+check('metrics',p.metrics!==false,'Сводка')+check('continue',p.continue!==false,'Рекомендуем продолжить')+check('badges',p.badges!==false,'Достижения и серия')+
-  '<button type="submit" class="axBtn solid">Сохранить и обновить план</button></form>');
+  '<p class="axNote" id="axRestStatus" role="status"></p><h3>Главная и мотивация</h3>'+check('metrics',p.metrics!==false,'Сводка')+check('continue',p.continue!==false,'Рекомендуем продолжить')+check('badges',p.badges!==false,'Достижения и серия')+
+  '<button type="submit" class="axBtn solid">Сохранить и обновить план</button><div id="axSettingsStatus" role="status" class="axNote" hidden></div></form>');
+  const schedule=()=>{
+   const available=7-labels.filter((_,i)=>$('#off'+i).checked).length,goal=+$('#week').value;
+   const note=$('#axRestStatus');
+   note.hidden=available>=goal&&available>0;
+   note.textContent=!available?'Все дни отмечены для отдыха. План не добавит новых занятий.':available<goal?'Для учёбы доступно '+available+' дн. из '+goal+'. Измени цель или дни отдыха.':''
+  };
+  const selectMinute=()=>{
+   const value=+$('#minutes').value;
+   const action=prefTime.includes(value)?'minutes:'+value:'customMinutes';
+   for(const button of all('#axTimes button'))button.setAttribute('aria-pressed',String(button.dataset.ax===action))
+  };
+  $('#minutes').oninput=selectMinute;
+  $('#week').oninput=schedule;
+  labels.forEach((_,i)=>$('#off'+i).onchange=schedule);
+  selectMinute();schedule();
   $('#axSettings').onsubmit=ev=>{
    ev.preventDefault();const settings={off:labels.map((l,i)=>i).filter(i=>$('#off'+i).checked)};
    for(const s of Object.keys(names))settings[s]={target:+$('#goal'+s).value,exam:$('#exam'+s).value,level:$('#start'+s).value,priority:$('#prior'+s).checked};
    for(const k of ['minutes','session','week','sessions'])settings[k]=+$('#'+k).value;
    for(const k of ['metrics','continue','badges'])settings[k]=$('#'+k).checked;
-   put('prefs',settings);H.replan()
+   const status=$('#axSettingsStatus');
+   if(!put('prefs',settings)){
+    status.hidden=false;status.textContent='Настройки не сохранились. Освободи место и повтори сохранение.';return
+   }
+   if(!H.replan()){
+    status.hidden=false;status.textContent='Настройки сохранены. Для обновления плана освободи место и повтори сохранение.'
+   }
   }
  });
- H.minutes=v=>$('#minutes').value=v;
+ H.customMinutes=()=>{const input=$('#minutes');input.focus();input.select()};
+ H.minutes=v=>{const input=$('#minutes');input.value=v;input.dispatchEvent(new Event('input',{bubbles:true}))};
  const daysOff=(d,p)=>p.off?.includes((d+3)%7);
  function recentTests(s){
   const data=A.get(A.keys[s]),count=A.book[s].length,byId=new Map(events.filter(a=>a.s===s).map(a=>[a.id,a.n]));
@@ -90,10 +113,11 @@
     used.add(k);seen.set(k,(seen.get(k)||0)+1);loads[s]=(loads[s]||0)+1;all.push(slot);existing.push(slot);free-=min
    }
   }
-  put('plan',all);put('generated',start);return all
+  if(!put('plan',all)||!put('generated',start))return null;
+  return all
  }
  function getPlan(){
-  return doc('generated',0)!==day()?build(true):entries()
+  return doc('generated',0)!==day()?(build(true)??entries()):entries()
  }
  const today=()=>entries().filter(x=>x.day===day()&&!x.skip);
  A.planToday=today;
@@ -179,7 +203,7 @@
   }
  }
  pageFn('plan',n=>view(+n||1));pageFn('calendar',n=>view(+n||7,true));
- H.replan=()=>{document.body.classList.toggle("axNoGames",prefs().badges===false);build(true);A.paint();A.run('plan')};
+ H.replan=()=>{document.body.classList.toggle("axNoGames",prefs().badges===false);if(!build(true))return false;A.paint();A.run('plan');return true};
  function change(id,patch,reason){
   const list=entries(),x=list.find(a=>a.id===id);if(!x)return;
   const active=doc('active.'+x.s);
