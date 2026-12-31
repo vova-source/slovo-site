@@ -80,11 +80,12 @@ function cardProgress(n,seen){
 function hasPracticeVariant(n,index){
  return allIds(n).includes(n+27*index)&&!isDictation(n+27*index);
 }
-function chooser(n){
+function chooser(n,browse=activeId()){
  const hw=homeworkTask(n),home=!!hw;
  const groups=practiceGroups(n),group=groups.find(g=>g.ids.includes(activeId())),list=group.ids;
- const tabs=groups.length>1?'<div class="sources">'+groups.map(g=>`<button aria-pressed="${g===group}" data-variant="${firstVariant(n,g.ids)}">${g.name} · ${g.ids.length}</button>`).join('')+'</div>':'';
- const pos=list.indexOf(activeId()),offset=50*Math.floor(pos/50);
+ const tabs=groups.length>1?'<div class="sources">'+groups.map(g=>`<button aria-pressed="${g===group}" data-variant="${g===group?variant:firstVariant(n,g.ids)}">${g.name} · ${g.ids.length}</button>`).join('')+'</div>':'';
+ const pos=list.indexOf(activeId()),offset=50*Math.floor(Math.max(0,list.indexOf(browse))/50);
+ const seen=covered(),checked=list.filter(id=>seen.has(id)).length;
  const choices=list.slice(offset,offset+50).map((j,i)=>{
  i+=offset;const ok=state.done.includes(j),bad=state.wrong.includes(j);
  return '<button class="'+(ok?'solved':bad?'missed':'')+'" aria-pressed="'+(j===activeId())+'" aria-label="'+(home?'Упражнение ':'Вариант ')+(i+1)+(bad?', повторить':ok?', выполнено':'')+'" data-variant="'+versionOf(j)+'">'+(i+1)+(home?'':ok?icon('check'):bad?icon('again'):'')+'</button>';
@@ -92,7 +93,21 @@ function chooser(n){
 
  const heading=home?`<div class="hwbar"><button data-variant="${pos?versionOf(list[pos-1]):variant}" ${pos===0?'disabled':''}>Назад</button><b>Упражнение ${pos+1} из ${list.length}</b><button data-variant="${pos<list.length-1?versionOf(list[pos+1]):variant}" ${pos===list.length-1?'disabled':''}>Далее</button></div>
  <details class="pick"><summary>Выбрать упражнение</summary>${list.length>50?'<div class="ranges">'+list.filter((_,i)=>i%50===0).map((j,k)=>`<button data-range="${versionOf(j)}" aria-pressed="${offset===k*50}">${k*50+1}–${Math.min(list.length,k*50+50)}</button>`).join('')+'</div>':''}<div class="numbergrid">${choices}</div></details>`:'<div class="standard"><b>Вариант</b>'+choices+'</div>';
- return '<div class="variants" role="group" aria-label="Практика по теме">'+tabs+heading+'</div>';
+ const label=group.name+' · '+(pos+1)+' из '+list.length;
+ return `<details class="axSource" data-size="${list.length}">
+ <summary aria-label="${label}. Источник и выбор упражнения" style="--checked:${100*checked/list.length}%">${label}</summary>
+ <div class="variants" role="group" aria-label="Практика по теме">
+ <small ${studyProgressAttrs(n,checked,list.length)}>Выполнено в разделе · ${checked} из ${list.length}</small>
+ ${tabs}${heading}</div></details>`;
+}
+function refreshChooser(range){
+ const old=panel.querySelector('.axSource');if(!old)return;
+ const expand=range!=null,open=expand||old.open,pick=expand||old.querySelector('.pick')?.open;
+ const start=range??old.querySelector('[data-range][aria-pressed=true]')?.dataset.range;
+ old.outerHTML=chooser(current,start==null?activeId():current+27*Number(start));
+ const source=panel.querySelector('.axSource'),grid=source.querySelector('.pick');
+ source.open=open;if(grid)grid.open=!!pick;
+ if(expand)source.querySelector('[data-range][aria-pressed=true]')?.focus({preventScroll:true})
 }
 function start(id){
  openTask(topicOf(id),'practice',versionOf(id));
@@ -347,7 +362,7 @@ function score(ok){
   state.done=toggle(state.done,id,ok);
   state.wrong=toggle(state.wrong,id,!ok);
   delete state.answers[id];persist();draw();
-  panel.querySelector('.variants').outerHTML=chooser(n);
+  refreshChooser();
   const list=allIds(n).filter(j=>foundationIds.has(j)),next=list[list.indexOf(id)+1];
   $('result').innerHTML=feedbackFor(dataFor(id),{ok},true)+(next?
    '<button class="primary" data-variant="'+versionOf(next)+'">Следующее упражнение</button>':
@@ -356,8 +371,7 @@ function score(ok){
   return;
  }
  logResult(id,ok,false,"practice",n===27?"":$("answer").value.trim());delete state.answers[id];persist();draw();
- const row=panel.querySelector('.variants');
- if(row)row.outerHTML=chooser(n);
+ refreshChooser();
  const todo=j=>j!==id&&(!state.done.includes(j)||state.guesses?.includes(j));
  const home=isHW(id);
  const local=practiceGroups(n).find(g=>g.ids.includes(id)).ids;
@@ -383,7 +397,7 @@ panel.oninput=e=>{
  if(e.target.hasAttribute('data-idx'))paper().checks=toggle(paper().checks,+e.target.dataset.idx,e.target.checked);
  if(e.target.id==='draft'||e.target.hasAttribute('data-idx')){
  if(wordCount(paper().draft)<150||paper().checks.length<5){state.done=toggle(state.done,activeId(),false);$('result').innerHTML='';draw();
- const row=panel.querySelector('.variants');if(row)row.outerHTML=chooser(current)}}
+ refreshChooser()}}
  persist()
 };
 panel.onsubmit=e=>{

@@ -111,7 +111,7 @@ function bankMenu(){
    if(dataFor(local).hw?.bankId!==source){
      const note=document.createElement('p');note.className='muted';
      note.textContent='Задание 100Б с ID '+source+' уже есть в этой карточке. Прогресс общий.';
-     panel.querySelector('.variants').after(note);
+     panel.querySelector('.axSource').after(note);
    }
  }
 }

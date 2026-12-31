@@ -775,3 +775,18 @@ body:has(#startNotice:not([hidden])) #studySkip{display:none}
  .gamePanel .g-result p{margin:0}
  .gamePanel .g-result~.g-metrics>div{padding-block:6px;gap:2px}
 }
+
+/* Keep the current source and progress visible when the number grid is folded. */
+dialog.axSolving[open] :is(details.axSource,details.practiceNav){background:transparent}
+.axSolving .axSource>summary{color:var(--accent);font-weight:650}
+.axSolving .axSource>summary::after{content:"";display:block;height:4px;border-radius:4px;margin-top:7px;background:linear-gradient(to right,var(--accent) var(--checked),var(--edge) var(--checked))}
+.axSolving .axSource .variants>small{display:block;color:var(--hint);margin:6px 0 10px}
+.axSolving :is(.practiceNav,.axSource) summary:focus-visible,.axSolving .variants button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+@media(max-width:959px),(pointer:coarse){
+ .axSolving :is(.axSource .variants,.practiceNav) button{min-height:44px}
+ .axSolving .axSource .pick{padding:0 8px 10px;margin:6px 0}
+ .axSolving .axSource .pick:not([open]){padding-bottom:0}
+ .axSolving .axSource .sources button{height:auto;padding:5px 9px}
+ .axSolving .axSource .numbergrid{grid-template-columns:repeat(auto-fit,minmax(48px,1fr))}
+ .axSolving :is(.practiceNav,.axSource .pick)>summary{min-height:44px;line-height:1.4;padding:12px 0;box-sizing:border-box}
+}

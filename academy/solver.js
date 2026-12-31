@@ -1,6 +1,6 @@
 'use strict';
 ((A)=>{
- const {$,all,ru,sub,doc,put,events,safe:e,btn,wrap,note,handlers:H,pageFn,show,hide,topic,item,pool,day}=A;
+ const {$,all,ru,sub,doc,put,events,safe:e,btn,wrap,note,handlers:H,pageFn,show,hide,topic,item,day}=A;
  const pref=()=>doc('solver'),root=()=>ru?panel:dlg;
  const tools=()=>$('#axWork');
  let touched=Date.now(),markListeners;
@@ -47,13 +47,11 @@
   bar.querySelector('[data-ax^="notes:"]').setAttribute('aria-keyshortcuts','Alt+N');
   bar.querySelector('[data-ax="mark"]').setAttribute('aria-keyshortcuts','Alt+M');
   area.prepend(bar);marker(area,id);showTime(ctx);
-  if(primary&&ru){
-   const src=area.querySelector('.variants');
-   if(src){const d=document.createElement('details');d.className='axSource';d.innerHTML='<summary>Источник и выбор упражнения</summary>';src.before(d);d.append(src)}
-  }
+  // Math and physics already supply a skip control for unfinished practice sets.
+  const canSkip=ru&&primary&&Number(area.querySelector('.axSource')?.dataset.size)>1;
   if(!answered&&!t.manual){
    const acts=document.createElement('div');acts.className='axAssist';
-   acts.innerHTML=wrap(btn('hint:1','Подсказка')+(primary?btn('skip','Пропустить','plain')+(ru?btn('unknown','Не знаю','plain'):''):''))+confidence();
+   acts.innerHTML=wrap(btn('hint:1','Подсказка')+(canSkip?btn('skip','Пропустить','plain'):'')+(primary&&ru?btn('unknown','Не знаю','plain'):''))+confidence();
    acts.querySelector('[data-ax="hint:1"]').setAttribute('aria-keyshortcuts','Alt+H');
    zone.before(acts);
    zone.classList.add('axDock')
@@ -88,10 +86,12 @@
  H.font=k=>{put('solver',{...pref(),font:Math.min(26,Math.max(14,(pref().font||17)+Number(k)))});mode();H.mode()};
  H.toggleTime=()=>{put('solver',{...pref(),timer:!pref().timer});showTime(A.task);hide()};
  H.skip=()=>{
-  const {n,id}=A.task;
-  if(ru){const l=pool(n);return openTask(n,'practice',versionOf(l[(l.indexOf(id)+1)%l.length]))}
-  if(quiz.list.length>1){quiz.pos=(quiz.pos+1)%quiz.list.length;persist();showTask()}
-  else A.launch([pool(n).find(x=>x!==id)],'Другая задача')
+  if(!ru||!A.task||A.task.answered)return;
+  const {n,id}=A.task,list=practiceGroups(n).find(g=>g.ids.includes(id))?.ids;
+  if(!list||list.length<2)return;
+  const index=list.indexOf(id),others=list.slice(index+1).concat(list.slice(0,index));
+  const seen=covered(),next=others.find(j=>!seen.has(j))??others[0];
+  openTask(n,'practice',versionOf(next))
  };
  H.unknown=()=>{if(!ru)return act('giveup');$('#answer').value='';score(false)};
  const hintText=(t,level)=>{

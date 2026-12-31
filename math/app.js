@@ -759,13 +759,24 @@ function showTask(){
  const canAdd=practice&&final&&byN[n].some(u=>u[2]===title&&!list.includes(u[0]));
  let feedback=`<div class="row flex"><b class="${marks[pos]?'ok':'bad'}">${marks[pos]?'Верно!':'Нужно повторить'}</b>${inputs[pos]?'<small class="userAnswer">Твой ответ — '+esc(inputs[pos])+'</small>':''}</div>${solution(t,!marks[pos])}${practice&&long?School.rubricLink?.(quiz,pos)||'':''}<div class="continue">${btn(final?'finish':'next',final?'Итоги':'Дальше','primary')}${canAdd?btn('another','Похожая задача','soft','again'):''}</div>`;
  const filled=exam?Object.values(inputs).filter(s=>s.trim()).length:completed(quiz);
- const info=`<div class="taskInfo"><div class="row">${badge(n)}<small>${pos+1} из ${list.length}</small><b id="time" class="right"></b>${favBtn(id,true)}</div><div class="barline"><div style="width:${100*filled/list.length}%"></div></div></div>`;
+ const info=`<div class="taskInfo"><div class="row">${badge(n)}<small>${pos+1} из ${list.length}</small><b id="time" class="right"></b>${favBtn(id,true)}</div><div class="barline" role="progressbar" aria-label="${exam?'Заполнено заданий':'Проверено заданий'}" aria-valuemin="0" aria-valuemax="${list.length}" aria-valuenow="${filled}" aria-valuetext="${filled} из ${list.length}"><div style="width:${100*filled/list.length}%"></div></div></div>`;
  const live=!physics&&practice?mathLab.entry(id):null;
  const tip=practice&&!answered?`<details class="hint"><summary>${live?'Подсказка к задаче':'Подсказка по теме'}</summary><div class="math">${live?live[8]:math(guides[n])}</div></details>`:'';
  modal(esc(name),`${info}${nav}${practice&&quiz.reasons?.[pos]?'<small class="dayReason">'+esc(quiz.reasons[pos])+'</small>':''}<div class="row flex"><h3>${esc(title)}</h3><small class="right">ID ${id}</small></div><div class="math">${math(q)}</div>${live?mathLab.markup(id):''}${tip}${!physics&&(practice||exam)?scratchpad.markup():''}<div class="stack" id="answerZone">${answered?feedback:entry+'<small class="bad" role="alert" id="warn" hidden></small>'+controls}</div>${exam||practice?'<small class="saveHint">'+ic('check')+'Черновик сохраняется на этом устройстве'+(exam?' · Время идёт после закрытия':'')+'</small>':''}`);
  if(live)mathLab.mount(id);
  if(!physics&&(practice||exam))scratchpad.mount();
- const input=$('#response');if(input){input.oninput=()=>{quiz.inputs[pos]=input.value;persist();if($('#warn'))$('#warn').hidden=true};input.onkeydown=e=>{if(e.key==='Enter'&&!long){e.preventDefault();if(exam)act(last?'confirm':'jump:'+(pos+1));else act('check')}};if(innerWidth>700)input.focus({preventScroll:true})}
+ dlg.querySelector('.practiceNav .current,.examNav .current')?.setAttribute('aria-current','step');
+ const input=$('#response');if(input){
+  input.oninput=()=>{
+   quiz.inputs[pos]=input.value;persist();if($('#warn'))$('#warn').hidden=true;
+   if(exam){
+    const bar=dlg.querySelector('.taskInfo .barline'),count=Object.values(inputs).filter(s=>s.trim()).length;
+    bar.setAttribute('aria-valuenow',count);
+    bar.setAttribute('aria-valuetext',count+' из '+list.length);
+    bar.firstElementChild.style.width=100*count/list.length+'%'
+   }
+  };
+  input.onkeydown=e=>{if(e.key==='Enter'&&!long){e.preventDefault();if(exam)act(last?'confirm':'jump:'+(pos+1));else act('check')}};if(innerWidth>700)input.focus({preventScroll:true})}
  runClock()
 }
 function advance(){

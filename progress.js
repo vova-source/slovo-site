@@ -165,7 +165,7 @@ function extraAction(d,b){
  else if('focus' in d)focusStart(d.focus);
  else if('redo' in d)focusStart(focusRun.k,[...new Set(focusRun.plan.filter(x=>!x.ok||x.guess).map(x=>x.id))].filter(id=>reviewIds(focusRun.k==='dict').includes(id)),focusRun.title);
  else if('focusnext' in d){focusRun.pos++;focusQuestion()}
- else if('range' in d){openTask(current,'practice',+d.range);panel.querySelector('.pick').open=true}
+ else if('range' in d)refreshChooser(+d.range)
  else if('fill' in d){
  const field=b.form.querySelector('.field');field.value=d.fill;field.dispatchEvent(new Event('input',{bubbles:true}));b.form.requestSubmit()
  }
