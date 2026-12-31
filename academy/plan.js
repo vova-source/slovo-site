@@ -164,45 +164,81 @@
  };
  let calSubject='',calStatus=0;
  const name=x=>x.label||A.book[x.s]?.[x.n-1]?.[0]||'Занятие';
- const line=x=>'<div class="axItem"><strong>'+e(names[x.s]+' · № '+x.n+' · '+name(x))+'</strong>'+
+ const slotTitle=x=>e(names[x.s]+' · № '+x.n+' · '+name(x));
+ const line=x=>'<div class="axItem" role="group" data-slot="'+e(x.id)+'" aria-label="'+slotTitle(x)+'"><strong>'+slotTitle(x)+'</strong>'+
   note((x.done?'Выполнено':x.skip?'Пропущено · '+x.skip:x.day<day()?'Просрочено':x.priority||x.reason)+' · '+x.min+' мин')+
   (x.difficulty&&open(x)?note(x.difficulty+' · около '+x.cost+' мин на задание'):'')+
   wrap((open(x)?btn('startSlot:'+x.id,'Начать','solid')+btn('slotDone:'+x.id,'Готово'):'')+
    (attachment(x)?btn('slotOpen:'+x.id,attachment(x)):'')+
    (x.link&&/^https?:\/\//i.test(x.link)?'<a target="_blank" rel="noopener noreferrer" href="'+e(x.link)+'">Ссылка</a>':'')+
    btn('editSlot:'+x.id,'Изменить')+(open(x)?btn('moveSlot:'+x.id,'Перенести')+btn('skipSlot:'+x.id,'Пропустить','plain'):btn('returnSlot:'+x.id,'Вернуть в работу')))+history(x)+'</div>';
- function view(span=1,calendar=false){
-  const all=getPlan(),d=day();
-  const range=all.filter(x=>x.day>=d&&x.day<d+span||calendar&&x.homework).sort((a,b)=>a.day-b.day||Number(!!b.homework)-Number(!!a.homework));
+ const duration=min=>[min>=60?Math.floor(min/60)+' ч':'',min%60||!min?min%60+' мин':''].filter(Boolean).join(' ');
+ const monthTitle=key=>{
+  const month=new Date(key+'-01T00:00:00Z').toLocaleDateString('ru',{timeZone:'UTC',month:'long'});
+  return month[0].toUpperCase()+month.slice(1)+' '+key.slice(0,4)
+ };
+ const loadTime=slots=>duration(A.sum(slots,x=>x.min));
+ const pluralSlots=new Intl.PluralRules('ru');
+ const slotCount=n=>n+' '+({one:'занятие',few:'занятия'}[pluralSlots.select(n)]||'занятий');
+ function examPlan(list,today){
+  return '<details id="axExamPlan"><summary>Общий план до экзамена</summary>'+subjects.map(([s,label])=>{
+   const end=deadline(s),limit=Number.isFinite(end)?end:today+29;
+   const slots=list.filter(x=>x.s===s&&x.day>=today&&x.day<=limit&&!x.skip).sort((a,b)=>a.day-b.day);
+   const months=[...new Set(slots.map(x=>iso(x.day).slice(0,7)))];
+   const period=Number.isFinite(end)?'До '+fullDate(end):'Ближайшие 30 дней';
+   return '<section><h3>'+e(label)+'</h3>'+note(period+' · '+slotCount(slots.length)+' · '+loadTime(slots))+
+    months.map(key=>{
+     const items=slots.filter(x=>iso(x.day).startsWith(key));
+     return '<details><summary>'+monthTitle(key)+' · '+loadTime(items)+'</summary>'+
+      items.map(x=>note(date(x.day)+' · '+name(x)+' · '+duration(x.min)+(x.done?' · Выполнено':''))).join('')+'</details>'
+    }).join('')+'</section>'
+  }).join('')+'</details>'
+ }
+ function planDays(range,today){
   const days=[...new Set(range.map(x=>x.day))];
-  const windows=wrap([[1,'Сегодня'],[7,'Неделя'],[30,'Месяц']].map(([k,l])=>btn((calendar?'calendar:':'plan:')+k,l,span===k?'solid':'')).join('')+btn('settings','Настройки'));
-  const contents=days.map(k=>{
-   const jobs=range.filter(x=>x.day===k);
-   return '<details '+(k===d?'open':'')+'><summary>'+[labels[(k+3)%7],date(k),jobs.filter(x=>x.done).length+' из '+jobs.length,jobs.reduce((s,x)=>s+(!x.skip?x.min:0),0)+' мин'].join(' · ')+'</summary>'+jobs.map(line).join('')+'</details>'
-  }).join('');
-  show(calendar?'Календарь и домашние задания':'План подготовки',windows+
-   wrap(btn('editSlot:new','Добавить домашнее задание')+btn('replan','Пересчитать'))+
+  return days.map(k=>{
+   const jobs=range.filter(x=>x.day===k),scheduled=jobs.filter(x=>!x.skip);
+   const count=scheduled.filter(x=>x.done).length+' из '+scheduled.length;
+   const summary=[labels[(k+3)%7],date(k),scheduled.length?count:'Пропущено',loadTime(scheduled)];
+   return '<details data-day="'+k+'" '+(k===today?'open':'')+'><summary>'+summary.join(' · ')+'</summary>'+jobs.map(line).join('')+'</details>'
+  }).join('')
+ }
+ function view(span,calendar=false){
+  const list=getPlan(),d=day(),periods=[[1,'Сегодня'],[7,'Неделя'],[30,'Месяц']];
+  if(calendar)periods.push([0,'Все даты']);
+  const key=calendar?'calendar:':'plan:';
+  const windows='<div id="axPeriods" role="group" aria-label="Период">'+periods.map(([k,l])=>btn(key+k,l)).join('')+'</div>';
+  const actions='<div id="axPlanActions">'+btn('editSlot:new','Добавить домашнее задание')+btn('replan','Пересчитать')+btn('settings','Настройки')+'</div>';
+  show(calendar?'Календарь и домашние задания':'План подготовки',windows+actions+
    (calendar?wrap(field('Предмет',select('axCalS',[['','Все'],...subjects],calSubject))+field('Статус',select('axCalF',['Все','Только домашние','Просрочено','Выполнено','Осталось']))):'')+
-   '<div class="axStack" id="axCalendar">'+(contents||note('На эти дни нет занятий.'))+'</div>'+
-   '<details><summary>Общий план до экзамена</summary>'+subjects.map(([s,label])=>{
-    const slots=all.filter(x=>x.s===s&&x.day>=d&&!x.skip);
-    return '<h3>'+label+'</h3>'+note((deadline(s)?'До '+date(deadline(s)):'Без даты · на 30 дней')+' · '+slots.length+' занятий · '+Math.round(A.sum(slots,x=>x.min)/60)+' ч')+
-     [...new Set(slots.map(x=>iso(x.day).slice(0,7)))].sort().map(k=>'<details><summary>'+k+'</summary>'+slots.filter(x=>iso(x.day).startsWith(k)).map(x=>note(date(x.day)+' · '+name(x)+' · '+x.min+' мин')).join('')+'</details>').join('')
-   }).join('')+'</details>');
+   '<p class="axNote" role="status" id="axPlanSummary"></p><div class="axStack" id="axCalendar"></div>'+examPlan(list,d));
+  function update(){
+   const s=calendar?calSubject:'',k=calendar?calStatus:0;
+   const days=span??([1,2,3].includes(k)?0:7);
+   for(const b of all('#axPeriods button'))b.setAttribute('aria-pressed',String(b.dataset.ax===key+days));
+   const matches=x=>(!s||x.s===s)&&[true,x.homework,x.day<d&&open(x),x.done,open(x)][k];
+   const range=list.filter(x=>(!days||x.day>=d&&x.day<d+days)&&matches(x))
+    .sort((a,b)=>k===3?b.done-a.done:a.day-b.day||Number(!!b.homework)-Number(!!a.homework));
+   const left=range.filter(open);
+   const period=!days?'Все даты':days===1?'Сегодня':date(d)+' – '+date(d+days-1);
+   $('#axPlanSummary').textContent=range.length?period+' · '+slotCount(range.length)+' · '+
+    (k===3?loadTime(range):'осталось '+loadTime(left)):period;
+   const rows=s||k?range.map(x=>note(fullDate(x.day))+line(x)).join(''):planDays(range,d);
+   $('#axCalendar').innerHTML=rows||note('Нет занятий за выбранный период.')
+  }
   if(calendar){
    $('#axCalF').selectedIndex=calStatus;
-   const update=()=>{
-    const s=calSubject=$('#axCalS').value,k=calStatus=$('#axCalF').selectedIndex;
-    if(!s&&!k){$('#axCalendar').innerHTML=contents||note('Нет занятий.');return}
-    const source=k===2||k===3?all:range;
-    const filtered=source.filter(x=>(!s||x.s===s)&&[true,x.homework,x.day<day()&&open(x),x.done,open(x)][k]).sort((a,b)=>k===3?b.done-a.done:a.day-b.day);
-    $('#axCalendar').innerHTML=filtered.map(x=>note(fullDate(x.day))+line(x)).join('')||note('Нет подходящих занятий.')
-   };
-   $('#axCalS').onchange=$('#axCalF').onchange=update;
-   if(calSubject||calStatus)update()
+   $('#axCalS').onchange=ev=>{calSubject=ev.target.value;update()};
+   $('#axCalF').onchange=ev=>{
+    calStatus=ev.target.selectedIndex;
+    if(calStatus===2&&span){A.run('calendar:0');$('#axCalF').focus();return}
+    update()
+   }
   }
+  update()
  }
- pageFn('plan',n=>view(+n||1));pageFn('calendar',n=>view(+n||7,true));
+ pageFn('plan',n=>view(+n||1));
+ pageFn('calendar',n=>view(n===undefined?null:+n,true));
  H.replan=()=>{document.body.classList.toggle("axNoGames",prefs().badges===false);if(!build(true))return false;A.paint();A.run('plan');return true};
  function change(id,patch,reason){
   const list=entries(),x=list.find(a=>a.id===id);if(!x)return;
