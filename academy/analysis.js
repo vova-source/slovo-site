@@ -1,6 +1,39 @@
 'use strict';
 ((A)=>{
  const {sub,$,names,safe:e,stats,sum,perc,day,iso,date,events,nums,title,statuses,handlers:H,pageFn,show,btn,wrap,field,input,select,note}=A;
+ const concernTypes=[['sure','Ошибки при уверенном ответе'],['doubt','Сомнения'],['guess','Угадывания'],['help','С подсказкой']];
+ function concerns(list){
+  const items=[];
+  for(const a of list){
+   const flags=[];
+   if(!a.ok&&a.conf==='sure')flags.push('sure');
+   if(a.conf==='doubt')flags.push('doubt');
+   if(a.guess||a.conf==='guess')flags.push('guess');
+   if(a.help)flags.push('help');
+   if(!flags.length)continue;
+   const tags=flags.map(k=>({sure:'Уверен',doubt:'Сомневаюсь',guess:'Угадал',help:'С подсказкой'})[k]);
+   items.push('<div class="axItem" data-issues="'+flags.join(' ')+'">'+
+    '<strong>'+e((a.n?'№ '+a.n:'Игра')+' · '+(a.ok?'Верно':'Ошибка')+' · '+tags.join(' · '))+'</strong>'+
+    note(stamp(a.day)+(a.n&&title(a.n)?' · '+title(a.n):''))+btn('detail:'+a.uid,'Разбор')+'</div>')
+  }
+  return '<details id="axUncertain"><summary>Ложные знания и неуверенные ответы · '+items.length+'</summary>'+
+   (items.length?field('Что разобрать',select('axConfidenceFilter',[['all','Все случаи'],...concernTypes]))+
+    '<p id="axConfidenceCount" class="axNote" role="status"></p>'+items.reverse().join(''):
+    note('За этот период нет ответов с сомнениями, подсказками, угадыванием или ошибками при уверенном ответе.'))+'</details>'
+ }
+ function enableConcerns(){
+  const filter=$('#axConfidenceFilter');if(!filter)return;
+  const rows=Array.from($('#axUncertain').querySelectorAll('[data-issues]'));
+  filter.onchange=()=>{
+   let count=0;
+   for(const el of rows){
+    el.hidden=filter.value!=='all'&&!el.dataset.issues.split(' ').includes(filter.value);
+    if(!el.hidden)count++
+   }
+   $('#axConfidenceCount').textContent='Показано '+count+' из '+rows.length
+  };
+  filter.onchange()
+ }
  const daily=(rows,d)=>rows.filter(a=>a.day===d);
  const format=s=>!s?'—':s<60?s+' с':(s>=3600?Math.floor(s/3600)+' ч ':'')+Math.floor(s%3600/60)+' мин'+(s%60?' '+s%60+' с':'');
  const stamp=d=>Number.isFinite(d)?new Date(d*86400000).toLocaleDateString('ru',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'—';
@@ -136,7 +169,6 @@
   const times=Object.entries(names).map(([k,v])=>[v,stats(0,k,from,end).seconds]);
   const seconds=sum(times,x=>x[1]);
   const breakdown=times.map(([name,time])=>'<div class="axShare"><strong>'+e(name)+'</strong><span>'+format(time)+(time?' · '+perc(time,seconds):'')+'</span><progress aria-label="'+e(name)+'" class="axLearnBar" value="'+time+'" max="'+(seconds||1)+'"></progress></div>').join('');
-  const falseList=current.filter(a=>!a.ok&&a.conf==='sure'||a.ok&&(a.guess||a.help||a.conf==='doubt'));
   const cols=(line,heading=false)=>'<tr>'+line.map(v=>heading?'<th>'+e(v)+'</th>':'<td>'+e(v)+'</td>').join('')+'</tr>';
   const summary=x=>[x.total,perc(x.correct,x.total),x.errors,perc(x.firstOk,x.newIds),format(x.average),format(x.seconds)];
   const now=summary(r),prev=summary(prior);
@@ -150,7 +182,7 @@
    (r.total?'':note('Нет записей за этот период. История до подключения общего журнала может быть неполной.'))+
    '<div class="axChart" role="group" aria-label="'+e(metrics[metric])+'"></div><div id="axDay" aria-live="polite"></div>'+comparison+
    '<details id="axActivity"><summary>Активность по дням и время по предметам</summary><div id="axHeatRange"></div><div class="axHeat"></div>'+breakdown+note('Время указано для ответов с активным таймером. Прочерк означает, что замеров нет.')+'</details>'+
-   '<details><summary>Ложные знания и неуверенные ответы · '+falseList.length+'</summary>'+falseList.slice().reverse().map(a=>'<div class="axItem">'+note(stamp(a.day)+' · '+(a.n?'№ '+a.n:'Игра')+' · '+(!a.ok?'Ошибка при уверенном ответе':a.guess?'Угадано':a.help?'С подсказкой':'Сомнение'))+btn('detail:'+a.uid,'Разбор')+'</div>').join('')+'</details>'+
+   concerns(current)+
    '<details id="axTrends"><summary>Карта тем</summary>'+changes('Слабые',rows.filter(x=>x.total>=3&&x.level===1))+changes('Освоены',rows.filter(x=>x.level>=4))+
    (span===0?note('Выбери неделю, месяц или даты для сравнения динамики тем.'):note('Изменение точности относительно прошлого периода в процентных пунктах. В каждом периоде нужно хотя бы три попытки.')+
     changes('Растут быстрее всего',rows.filter(x=>x.change>0).sort((a,b)=>b.change-a.change),true)+changes('Есть спад',rows.filter(x=>x.change<0).sort((a,b)=>a.change-b.change),true))+
@@ -158,6 +190,7 @@
    wrap(btn('forecast','Пробники и прогноз','solid')+btn('map','Связи тем')+btn('xlsx','В Excel'))+
    topicReport()+
    note('Первая попытка учитывается в день первого записанного ответа на задание. Подсказка или угадывание исключают успех с первой попытки. Уровень, последнее занятие и повтор показаны на конец выбранного периода.'),true);
+  enableConcerns();
   const grid=$('#axByTopic'),region=grid.parentElement,nav=$('#axColumnNav');
   const moveColumns=direction=>{
    const pinned=grid.rows[0].cells[0].offsetWidth;

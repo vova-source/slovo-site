@@ -89,6 +89,7 @@
   const el=trigger||document.activeElement;
   if(current==='analysis'){
    frame.folds=Array.from(box.querySelectorAll('details'),d=>d.open);
+   frame.concern=box.querySelector('#axConfidenceFilter')?.value;
    frame.point=Array.from(box.querySelectorAll('.axChart button')).findIndex(b=>b.getAttribute('aria-pressed')==='true');
    frame.left=box.querySelector('#axByTopic')?.parentElement.scrollLeft||0
   }
@@ -119,6 +120,8 @@
   if(frame.schedule)box.querySelector('#axCalendar')?.restoreSelection(frame.schedule);
   if(current==='analysis'&&frame.folds){
    box.querySelectorAll('details').forEach((d,i)=>{if(i<frame.folds.length)d.open=frame.folds[i]});
+   const concern=box.querySelector('#axConfidenceFilter');
+   if(concern&&frame.concern){concern.value=frame.concern;concern.onchange()}
    if(frame.point>=0)H.point(frame.point);
    const table=box.querySelector('#axByTopic');
    if(table)table.parentElement.scrollLeft=frame.left

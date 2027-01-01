@@ -18,7 +18,9 @@
   r.style.setProperty('--read',(p.font||17)+'px')
  }
  function confidence(){
-  return '<div class="axConfidence" role="group" aria-label="Уверенность перед ответом">'+['Уверен','Сомневаюсь','Угадал'].map((v,i)=>btn('conf:'+['sure','doubt','guess'][i],v,'plain')).join('')+'</div>'
+  return '<div class="axConfidence" role="group" aria-label="Уверенность перед ответом">'+
+   Object.entries({sure:'Уверен',doubt:'Сомневаюсь',guess:'Угадал'}).map(([k,label])=>
+    '<button type="button" class="axBtn plain" data-ax="conf:'+k+'" aria-pressed="false">'+label+'</button>').join('')+'</div>'
  }
  H.conf=key=>{
   const ctx=A.task;if(!ctx)return;
@@ -80,8 +82,11 @@
   target.querySelector('.axAfter')?.remove();
   const mistake=!a.ok&&!!a.uid;
   const msg=a.ok?(a.guess?'Ответ угадан. Проверь себя на похожем задании.':a.conf==='doubt'||a.help?'Закрепи правило самостоятельно.':''):(a.conf==='sure'?'Возможное заблуждение. Сравни свой ход с разбором.':a.conf==='doubt'?'Начни с повторения правила.':'');
-  const links=btn('hint:4','Объяснить решение')+btn('hint:2',(ru?'Правило':'Формулы')+' · № '+ctx.n)+
-   btn('similar:'+ctx.n+':'+ctx.id,'Похожее')+(mistake?btn('detail:'+a.uid,'Причина ошибки'):'');
+  const explanation=btn('hint:4','Объяснить решение'),rule=btn('hint:2',(ru?'Правило':'Формулы')+' · № '+ctx.n);
+  const similar=btn('similar:'+ctx.n+':'+ctx.id,'Похожее');
+  const recommended=a.ok&&(a.guess||a.conf==='doubt'||a.help)?similar+explanation+rule:
+   !a.ok&&a.conf==='doubt'?rule+explanation+similar:explanation+rule+similar;
+  const links=recommended+(mistake?btn('detail:'+a.uid,'Причина ошибки'):'');
   target.insertAdjacentHTML('beforeend','<div class="axAfter">'+(msg?note(msg):'')+
    (mistake?'<p class="axNote axReason" hidden></p>':'')+(ru?note('Твой ответ — '+(a.raw||'без ответа')):'')+wrap(links)+'</div>');
   A.refreshReason()

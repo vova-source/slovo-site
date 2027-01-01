@@ -870,3 +870,8 @@ img[data-enlarge]:focus-visible,#zoom :focus-visible{outline:3px solid var(--acc
 #batchFeedback:focus{outline:none}
 #academy .axBody:has(#axBatchConflict)>[data-ax="reviewBatch"]{display:none}
 #axBatchConflict h3{scroll-margin-top:80px}
+#axUncertain [hidden]{display:none}
+#axUncertain .axField{margin-bottom:8px}
+#axUncertain .axItem>button{min-height:44px}
+#axUncertain .axItem{overflow-wrap:anywhere}
+.axConfidence button[aria-pressed=true]{box-shadow:inset 0 0 0 2px currentColor}
