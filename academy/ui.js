@@ -98,6 +98,7 @@
   if(el.dataset.ax){
    frame.action=el.dataset.ax;
    if(schedule)frame.slot=el.closest('[data-slot]')?.dataset.slot;
+   if(review&&el.dataset.ax.startsWith('detail:'))frame.reviewIndex=Array.from(review.querySelectorAll('[data-ax^="detail:"]')).indexOf(el);
    frame.index=sameAction(frame.action).indexOf(el)
   }else if((current==='analysis'||review||schedule||isNotesView(current))&&el.matches('summary,select,input')){
    frame.control=Array.from(box.querySelectorAll('summary,select,input')).indexOf(el)
@@ -122,8 +123,12 @@
    const table=box.querySelector('#axByTopic');
    if(table)table.parentElement.scrollLeft=frame.left
   }
-  const el=frame.action?sameAction(frame.action)[frame.index]||(frame.slot&&sameAction('editSlot:'+frame.slot)[0]):
+  let el=frame.action?sameAction(frame.action)[frame.index]||(frame.slot&&sameAction('editSlot:'+frame.slot)[0]):
    frame.control>=0&&box.querySelectorAll('summary,select,input')[frame.control];
+  if(!el&&frame.reviewIndex>=0){
+   const next=box.querySelectorAll('#axReview [data-ax^="detail:"]');
+   el=next[Math.min(frame.reviewIndex,next.length-1)]||box.querySelector('#axCause')||box.querySelector('#axScope')
+  }
   if(el)for(let parent=el.closest('details');parent;parent=parent.parentElement.closest('details'))parent.open=true;
   box.scrollTop=frame.top;
   if(!el||el.disabled||!el.getClientRects().length)return;

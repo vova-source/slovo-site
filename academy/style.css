@@ -832,3 +832,19 @@ img[data-enlarge]:focus-visible,#zoom :focus-visible{outline:3px solid var(--acc
 #axExamPlan summary,#axCalendar summary{overflow-wrap:anywhere}
 #axCalendar .axItem>strong,#axCalendar .axNote,#axExamPlan .axNote{overflow-wrap:anywhere}
 @media(min-width:640px){#axPlanActions{grid-template-columns:2fr 1fr 1fr}#axPlanActions button:first-child{grid-column:auto}}
+
+#axReviewFilters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+#axReviewFilters select{width:100%}
+#axReviewCount{flex:1 1 auto}
+#axResetReview[hidden],#axReasonStatus:empty{display:none}
+#axReview .axItem>strong,#axReview .axNote{overflow-wrap:anywhere}
+@media(max-width:440px){
+ #axReviewFilters{gap:8px}
+ #axReviewFilters select{padding-inline:6px}
+ #axReviewFilters .axField{gap:3px}
+}
+#axReview .axItem .axBtn{min-height:44px}
+@media(max-width:420px){
+ #axReview .axItem .axRow{gap:5px}
+ #axReview .axItem .axBtn{flex:1 1 auto;padding-inline:6px;font-size:13px}
+}

@@ -6,44 +6,84 @@
  const forMe=()=>[...cards.values()].filter(c=>c.s===sub);
  const label=c=>c.mastered?'Освоено':c.due<day()?'Просрочено':c.due===day()?'Сегодня':date(c.due);
  const batchKey='reviewBatch.'+sub;
- const isGame=a=>a.source==='game'||a.source==='letters'||a.mode||a.drill||a.source==='choice'||a.source==='survive'||a.source==='speed';
+ const origins=[['practice','Практика'],['homework','Домашняя работа'],['game','Игры'],['mock','Пробники'],['course','Мини-курсы'],['custom','Свои варианты'],['review','Повторение'],['history','Старая история']];
+ const originNames=new Map(origins);
+ function origin(a){
+  if(a.source==='review')return 'review';
+  if(a.source==='exam')return 'mock';
+  if(['letters','choice','survive','speed','dict'].includes(a.source))return 'game';
+  if(originNames.has(a.source))return a.source;
+  if(a.mode||a.drill)return 'game';
+  return !a.source&&a.legacy?'history':'practice'
+ }
+ const cause=(record,saved)=>saved[sub+':'+record.id]||(record.guess?'Угадал':reasons[0]);
  const risk=c=>!c.mastered&&c.due<=day()+(c.last.hard||c.bad>=3||c.last.conf==='doubt'?3:1);
  const name=c=>c.last.mode&&ru?c.last.prompt.toLowerCase():c.last.prompt||('№ '+c.n+' · '+title(c.n)+' · ID '+c.id);
- const row=(c,i)=>'<div class="axItem"><strong>'+e(name(c))+'</strong>'+note('Ошибок '+c.bad+' · '+label(c))+wrap(btn('detail:'+(c.detail||c.last.uid),'Разбор')+btn('one:'+i,'Повторить','solid')+(typeof c.id==='number'?btn('similar:'+c.n+':'+c.id,'Похожее'):''))+'</div>';
+ const row=(c,i)=>{
+  const info=c.mistake?[originNames.get(origin(c.mistake)),c.cause===reasons[0]?'':c.cause].filter(Boolean):[];
+  return '<div class="axItem"><strong>'+e(name(c))+'</strong>'+
+   '<div class="axNote">'+(info.length?e(info.join(' · '))+'<br>':'')+
+   e('Ошибок '+c.bad+' · '+(c.due>day()?'Повторить '+label(c):label(c)))+'</div>'+
+   wrap(btn('detail:'+(c.mistake||c.last).uid,'Разбор')+btn('one:'+i,'Повторить','solid')+(typeof c.id==='number'?btn('similar:'+c.n+':'+c.id,'Похожее'):''))+'</div>'
+ };
  function paint(kind,n){
   const errors=kind==='errors';
-  const me=forMe(),pending=doc(batchKey),games=new Set(events.filter(a=>a.s===sub&&isGame(a)).map(a=>a.id));
-  const lastMistake=new Map();
-  for(const a of events)if(a.s===sub&&!a.ok)lastMistake.set(a.id,a.uid);
-  const opts=errors?[['any','Все ошибки'],['0','Сегодня'],['6','7 дней'],['29','30 дней'],['again','Повторяющиеся'],['critical','Критические'],['game','Игры'],['random','Случайные 10']]:[['now','На сегодня, включая просроченные'],['late','Просрочено'],['soon','Ближайшие'],['risk','Риск забывания'],['done','Освоено'],['any','Все карточки']];
+  const me=forMe(),pending=doc(batchKey),mistakes=[],saved=doc('reasons');
+  if(errors)for(const a of events)if(a.s===sub&&!a.ok)mistakes.push(a);
+  const opts=errors?[['any','Все ошибки'],['0','Сегодня'],['6','7 дней'],['29','30 дней'],['again','Повторяющиеся'],['critical','Критические'],['random','Случайные 10']]:[['now','На сегодня, включая просроченные'],['late','Просрочено'],['soon','Ближайшие'],['risk','Риск забывания'],['done','Освоено'],['any','Все карточки']];
   const scheduled=n&&!errors?me.filter(c=>c.n===+n&&!c.mastered):[];
   const initial=scheduled.length&&scheduled.every(c=>c.due>day())?'soon':opts[0][0];
-  show(errors?'Ошибки':'Повторение',wrap(field('Период и тип',select('axScope',opts,initial))+field('Тема',select('axNumber',[['','Все номера'],...nums().map(i=>[i,'№ '+i+' · '+title(i)])],n)))+
-   '<p id="axReviewCount" class="axNote" aria-live="polite"></p>'+
+  const sourceOptions=origins.filter(([k])=>mistakes.some(a=>origin(a)===k));
+  const filters=field('Период и тип',select('axScope',opts,initial))+field('Тема',select('axNumber',[['','Все номера'],...nums().map(i=>[i,'№ '+i+' · '+title(i)])],n))+
+   (errors?field('Раздел',select('axOrigin',[['','Все'],...sourceOptions]))+field('Причина',select('axCause',[['','Все'],...reasons])):'');
+  show(errors?'Ошибки':'Повторение','<div id="axReviewFilters">'+filters+'</div>'+
+   '<div class="axRow"><p id="axReviewCount" class="axNote" role="status"></p><button type="button" id="axResetReview" class="axBtn plain" hidden>Сбросить фильтры</button></div>'+
    (pending.queue?.length?btn('reviewBatch','Продолжить повторение · осталось '+pending.queue.length,'solid'):'')+
    (!errors?note('В зоне риска карточки со сроком до завтра. Для сложных тем и частых ошибок смотрим на три дня вперёд.'):'')+
    wrap(btn('nativeErrors','Ошибки в исходном разделе')+'<button type="button" id="axReviewSwitch" class="axBtn">'+(errors?'Расписание':'История ошибок')+'</button>')+'<div id="axReview"></div>');
-  const list=$('#axReview'),scope=$('#axScope'),number=$('#axNumber');
-  // The selection belongs to this view. Keep it only while navigating within the dialog.
-  list.selection=()=>({scope:scope.value,number:number.value,shown:list.querySelectorAll('.axItem').length,
+  const list=$('#axReview'),scope=$('#axScope'),number=$('#axNumber'),section=$('#axOrigin'),why=$('#axCause'),reset=$('#axResetReview');
+  // Only keep filter settings while navigating within the dialog.
+  list.selection=()=>({scope:scope.value,number:number.value,origin:section?.value,cause:why?.value,shown:list.querySelectorAll('.axItem').length,
    random:scope.value==='random'?rows.map(c=>c.id):null});
   list.restoreSelection=state=>{
-   scope.value=state.scope;number.value=state.number;render(state)
+   scope.value=state.scope;number.value=state.number;
+   if(errors){section.value=state.origin||'';if(section.selectedIndex<0)section.selectedIndex=0;why.value=state.cause||''}
+   render(state)
   };
   const render=state=>{
    const code=scope.value,num=+number.value,today=day();
    const topicCards=me.filter(c=>(!errors||c.bad)&&(!num||c.n===num));
    const active=topicCards.filter(c=>!c.mastered);
    $('#axReviewSwitch').dataset.ax=(errors?'repeat':'errors')+(num?':'+num:'');
-   rows=topicCards.filter(c=>({
-    any:true,random:true,game:games.has(c.id),again:c.bad>1,critical:c.bad>=3||c.last.conf==='sure'&&!c.last.ok,
-    now:!c.mastered&&c.due<=today,late:!c.mastered&&c.due<today,soon:!c.mastered&&c.due>today,risk:risk(c),done:c.mastered
-   }[code]??(day()-day(c.lastBad)<=+code))).sort((a,b)=>(a.due??Infinity)-(b.due??Infinity));
+   reset.hidden=!(num||code!==opts[0][0]||section?.value||why?.value);
+   if(errors){
+    // Select the last wrong attempt in this section and period, even after a successful retry.
+    const matches=new Map(),days=Number(code);
+    for(const a of mistakes){
+     if(section.value&&origin(a)!==section.value)continue;
+     if(Number.isFinite(days)&&(a.day<today-days||a.day>today))continue;
+     if(code==='critical'&&a.conf!=='sure'&&cards.get(sub+':'+a.id)?.bad<3)continue;
+     matches.set(a.id,a)
+    }
+    rows=[];
+    for(const c of topicCards){
+     const mistake=matches.get(c.id);
+     if(!mistake||code==='again'&&c.bad<2)continue;
+     const reason=cause(mistake,saved);
+     if(!why.value||why.value===reason)rows.push({...c,mistake,cause:reason})
+    }
+   }else{
+    rows=topicCards.filter(c=>({
+     any:true,now:!c.mastered&&c.due<=today,late:!c.mastered&&c.due<today,soon:!c.mastered&&c.due>today,risk:risk(c),done:c.mastered
+    })[code])
+   }
+   rows.sort((a,b)=>(a.due??Infinity)-(b.due??Infinity));
    if(code==='random')rows=state?.random?state.random.map(id=>rows.find(c=>c.id===id)).filter(Boolean):shuffle(rows).slice(0,10);
-   rows=rows.map(c=>({...c,detail:errors?lastMistake.get(c.id):null}));
-   $('#axReviewCount').textContent='Сегодня '+active.filter(c=>c.due===today).length+' · Просрочено '+active.filter(c=>c.due<today).length+
+   $('#axReviewCount').textContent=errors?'Выбрано '+rows.length+' из '+me.filter(c=>c.bad).length:
+    'Сегодня '+active.filter(c=>c.due===today).length+' · Просрочено '+active.filter(c=>c.due<today).length+
     ' · Позже '+active.filter(c=>c.due>today).length+' · Освоено '+(topicCards.length-active.length)+' · Выбрано '+rows.length;
-   list.innerHTML=rows.length?wrap(btn('reviewNow','Повторить выборку · '+rows.length,'solid')):note('Под этот фильтр нет заданий. Попробуй другой период.');
+   const empty=errors&&!mistakes.length?'Ошибок пока нет.':reset.hidden?'На сегодня нет повторений. Открой ближайшие даты.':'По этим фильтрам заданий нет. Попробуй изменить выбор.';
+   list.innerHTML=rows.length?wrap(btn('reviewNow','Повторить выборку · '+rows.length,'solid')):note(empty);
    let offset=0;
    function more(count,moveFocus=false){
     $('#axMore')?.remove();
@@ -58,7 +98,12 @@
    }
    more(Math.max(30,state?.shown||0))
   };
-  scope.onchange=number.onchange=()=>render();render()
+  $('#axReviewFilters').onchange=()=>render();
+  reset.onclick=()=>{
+   for(const control of all('#axReviewFilters select'))control.selectedIndex=0;
+   render();scope.focus()
+  };
+  render()
  }
  pageFn('errors',n=>paint('errors',n));pageFn('repeat',n=>paint('repeat',n));
  H.nativeErrors=()=>{hide();ru?switchPage('wrong'):navigate('wrong')};
@@ -187,13 +232,23 @@
   const a=events.find(x=>x.uid===uid&&x.s===sub);if(!a)return;
   const t=item(a.id),q=!t&&(a.unit!=null?{prompt:a.prompt,key:a.key,why:a.explanation}:exercise(a)),h=events.filter(x=>x.s===sub&&x.id===a.id),c=cards.get(sub+':'+a.id),r=doc('reasons'),key=sub+':'+a.id;
   const raw=String(a.raw??'').trim()?String(a.raw):'не записан';
-  show('История решения',note((t?'№ '+a.n+' · '+title(a.n):q?.prompt||a.prompt)+' · '+h.length+' попыток'+(c?' · '+label(c):''))+(t?t.q():'')+
-    (q?'<div>Твой ответ · '+draw(q,raw)+'</div><div>Верный ответ · '+draw(q,q.key)+'</div>'+explanation(q)+(c?btn('reviewSingle:'+a.uid,'Повторить упражнение','solid'):''):answerCard(t,a,raw))+field('Причина ошибки',select('axReason',reasons,r[key]||(a.guess?'Угадал':'')))+
+  const firstError=h.findIndex(x=>!x.ok);
+  const attempts=firstError<0?0:h.length-firstError-1;
+  const next=c?(c.mastered?'Освоено':c.due<day()?'Повторение просрочено с '+date(c.due):'Повторить '+(c.due===day()?'сегодня':date(c.due))):'';
+  const context=[originNames.get(origin(a)),a.day?date(a.day):'Ранее',firstError>=0?'Повторений после ошибки · '+attempts:'',next];
+  show('История решения',note(t?'№ '+a.n+' · '+title(a.n):q?.prompt||a.prompt)+note(context.filter(Boolean).join(' · '))+(t?t.q():'')+
+    (q?'<div>Твой ответ · '+draw(q,raw)+'</div><div>Верный ответ · '+draw(q,q.key)+'</div>'+explanation(q)+(c?btn('reviewSingle:'+a.uid,'Повторить упражнение','solid'):''):answerCard(t,a,raw))+field('Причина ошибки',select('axReason',reasons,cause(a,r)))+
+    '<p id="axReasonStatus" class="axNote" role="status"></p>'+
     (t?'<details open><summary>Разбор</summary>'+t.why(false)+'</details>'+wrap(btn('redo:'+a.id,'Решить снова','solid')+btn('go:'+a.n+':theory','Теория')+btn('similar:'+a.n+':'+a.id,'Аналог')+btn('saveWhy:'+a.id,'В конспект')):'')+
-    '<h3>Попытки</h3>'+h.slice().reverse().map(x=>note((x.day?date(x.day):'Ранее')+' · '+(x.ok?'Верно':'Ошибка')+' · '+(x.raw||'—')+(x.help?' · с подсказкой':''))).join(''));
+    '<h3>Попытки</h3>'+h.slice().reverse().map(x=>note((x.day?date(x.day):'Ранее')+' · '+originNames.get(origin(x))+' · '+(x.ok?'Верно':'Ошибка')+' · '+(x.raw||'—')+(x.help?' · с подсказкой':''))).join(''));
   const reason=$('#axReason');
   reason.onchange=()=>{
-   put('reasons',{...doc('reasons'),[key]:reason.value});
+   const status=$('#axReasonStatus');
+   if(!put('reasons',{...doc('reasons'),[key]:reason.value})){
+    reason.value=cause(a,doc('reasons'));
+    status.textContent='Причина не сохранилась. Освободи место и выбери её снова.';return
+   }
+   status.textContent=reason.value===reasons[0]?'Причина убрана.':'Причина сохранена.';
    A.refreshReason?.()
   };
   if(A.task?.attempt?.uid===a.uid&&document.querySelector('dialog.axSolving[open]')){
