@@ -4,7 +4,17 @@
  const reasons=['Не указана','Не знаю правило','Не понимаю тему','Невнимательность','Вычисление','Неверно прочитал условие','Забыл правило','Оформление','Угадал','Не хватило времени','Другая причина'];
  let rows=[];
  const forMe=()=>[...cards.values()].filter(c=>c.s===sub);
- const label=c=>c.mastered?'Освоено':c.due<day()?'Просрочено':c.due===day()?'Сегодня':date(c.due);
+ const when=d=>{
+  if(!Number.isFinite(d))return 'Дата не указана';
+  return A.iso(d).slice(0,4)===A.iso(day()).slice(0,4)?date(d):date(d)+' '+A.iso(d).slice(0,4)
+ };
+ const label=c=>c.mastered?'Освоено':c.due<day()?'Просрочено с '+when(c.due):c.due===day()?'Сегодня':'Повторить '+when(c.due);
+ const dueLabel=(d,today)=>d===today?'Сегодня':d===today+1?'Завтра, '+when(d):when(d);
+ function preview(el){
+  if(el.childElementCount>1)return;
+  const t=item(+el.dataset.question);
+  if(t)el.insertAdjacentHTML('beforeend','<div class="axPrompt">'+t.q()+'</div>')
+ }
  const batchKey='reviewBatch.'+sub;
  const origins=[['practice','Практика'],['homework','Домашняя работа'],['game','Игры'],['mock','Пробники'],['course','Мини-курсы'],['custom','Свои варианты'],['review','Повторение'],['history','Старая история']];
  const originNames=new Map(origins);
@@ -24,34 +34,42 @@
   const info=c.mistake?[originNames.get(origin(c.mistake)),c.cause===reasons[0]?'':c.cause].filter(Boolean):[];
   return '<div class="axItem"><strong>'+e(name(c))+'</strong>'+
    '<div class="axNote">'+(info.length?e(info.join(' · '))+'<br>':'')+
-   e('Ошибок '+c.bad+' · '+(c.due>day()?'Повторить '+label(c):label(c)))+'</div>'+
+   e('Ошибок '+c.bad+' · '+label(c))+'</div>'+
+   (typeof c.id==='number'&&topic(c.id)?'<details class="axPreview" data-question="'+c.id+'"><summary aria-label="Условие задания № '+e(c.n)+'">Условие</summary></details>':'')+
    wrap(btn('detail:'+(c.mistake||c.last).uid,'Разбор')+btn('one:'+i,'Повторить','solid')+(typeof c.id==='number'?btn('similar:'+c.n+':'+c.id,'Похожее'):''))+'</div>'
  };
  function paint(kind,n){
   const errors=kind==='errors';
   const me=forMe(),pending=doc(batchKey),mistakes=[],saved=doc('reasons');
   if(errors)for(const a of events)if(a.s===sub&&!a.ok)mistakes.push(a);
-  const opts=errors?[['any','Все ошибки'],['0','Сегодня'],['6','7 дней'],['29','30 дней'],['again','Повторяющиеся'],['critical','Критические'],['random','Случайные 10']]:[['now','На сегодня, включая просроченные'],['late','Просрочено'],['soon','Ближайшие'],['risk','Риск забывания'],['done','Освоено'],['any','Все карточки']];
+  const opts=errors?[['any','Все ошибки'],['0','Сегодня'],['6','7 дней'],['29','30 дней'],['again','Повторяющиеся'],['critical','Критические'],['random','Случайные 10']]:[['now','Сегодня и просроченные'],['today','Только сегодня'],['late','Просрочено'],['soon','Ближайшие'],['risk','Риск забывания'],['done','Освоено'],['any','Все карточки']];
   const scheduled=n&&!errors?me.filter(c=>c.n===+n&&!c.mastered):[];
   const initial=scheduled.length&&scheduled.every(c=>c.due>day())?'soon':opts[0][0];
   const sourceOptions=origins.filter(([k])=>mistakes.some(a=>origin(a)===k));
   const filters=field('Период и тип',select('axScope',opts,initial))+field('Тема',select('axNumber',[['','Все номера'],...nums().map(i=>[i,'№ '+i+' · '+title(i)])],n))+
-   (errors?field('Раздел',select('axOrigin',[['','Все'],...sourceOptions]))+field('Причина',select('axCause',[['','Все'],...reasons])):'');
+   (errors?field('Раздел',select('axOrigin',[['','Все'],...sourceOptions]))+field('Причина',select('axCause',[['','Все'],...reasons])):field('Дата повторения',select('axReviewDay',[])));
   show(errors?'Ошибки':'Повторение','<div id="axReviewFilters">'+filters+'</div>'+
-   '<div class="axRow"><p id="axReviewCount" class="axNote" role="status"></p><button type="button" id="axResetReview" class="axBtn plain" hidden>Сбросить фильтры</button></div>'+
+   '<p id="axReviewCount" class="axNote" role="status"></p>'+
    (pending.queue?.length?btn('reviewBatch','Продолжить повторение · осталось '+pending.queue.length,'solid'):'')+
-   (!errors?note('В зоне риска карточки со сроком до завтра. Для сложных тем и частых ошибок смотрим на три дня вперёд.'):'')+
-   wrap(btn('nativeErrors','Ошибки в исходном разделе')+'<button type="button" id="axReviewSwitch" class="axBtn">'+(errors?'Расписание':'История ошибок')+'</button>')+'<div id="axReview"></div>');
+   (!errors?'<p class="axNote" id="axReviewHint"></p>':'')+
+   wrap('<button type="button" id="axReviewSwitch" class="axBtn">'+(errors?'Расписание':'История ошибок')+'</button>'+
+    '<button type="button" id="axResetReview" class="axBtn plain" hidden>Сбросить фильтры</button>')+
+   '<div id="axReview"></div>'+btn('nativeErrors','Ошибки в исходном разделе','plain'));
   const list=$('#axReview'),scope=$('#axScope'),number=$('#axNumber'),section=$('#axOrigin'),why=$('#axCause'),reset=$('#axResetReview');
+  const dates=$('#axReviewDay');
+  list.addEventListener('toggle',ev=>{
+   if(ev.target.open&&ev.target.matches('details.axPreview'))preview(ev.target)
+  },true);
   // Only keep filter settings while navigating within the dialog.
   list.selection=()=>({scope:scope.value,number:number.value,origin:section?.value,cause:why?.value,shown:list.querySelectorAll('.axItem').length,
+   day:dates?.value,expanded:Array.from(list.querySelectorAll('.axPreview[open]'),el=>el.dataset.question),
    random:scope.value==='random'?rows.map(c=>c.id):null});
   list.restoreSelection=state=>{
    scope.value=state.scope;number.value=state.number;
    if(errors){section.value=state.origin||'';if(section.selectedIndex<0)section.selectedIndex=0;why.value=state.cause||''}
    render(state)
   };
-  const render=state=>{
+  const render=(state,selectedDay=state?.day)=>{
    const code=scope.value,num=+number.value,today=day();
    const topicCards=me.filter(c=>(!errors||c.bad)&&(!num||c.n===num));
    const active=topicCards.filter(c=>!c.mastered);
@@ -75,16 +93,46 @@
     }
    }else{
     rows=topicCards.filter(c=>({
-     any:true,now:!c.mastered&&c.due<=today,late:!c.mastered&&c.due<today,soon:!c.mastered&&c.due>today,risk:risk(c),done:c.mastered
+     any:true,now:!c.mastered&&c.due<=today,today:!c.mastered&&c.due===today,late:!c.mastered&&c.due<today,soon:!c.mastered&&c.due>today,risk:risk(c),done:c.mastered
     })[code])
    }
    rows.sort((a,b)=>(a.due??Infinity)-(b.due??Infinity));
+   if(dates){
+    const counts=new Map();
+    for(const c of rows)if(!c.mastered&&Number.isFinite(c.due))counts.set(c.due,(counts.get(c.due)||0)+1);
+    const options=Array.from(counts,([d,count])=>[d,dueLabel(d,today)+' · '+count]);
+    const hasChoice=options.length>1||options.length===1&&rows.some(c=>c.mastered);
+    dates.closest('label').hidden=!hasChoice;
+    dates.innerHTML=A.opt([['','Все даты'],...options],hasChoice?selectedDay:'');
+    if(dates.value){
+     rows=rows.filter(c=>!c.mastered&&c.due===+dates.value);
+     reset.hidden=false
+    }
+    const hint=$('#axReviewHint');
+    hint.textContent=code==='risk'?'Здесь карточки со сроком до завтра. Для сложных тем и частых ошибок учитываем ближайшие три дня.':''
+   }
    if(code==='random')rows=state?.random?state.random.map(id=>rows.find(c=>c.id===id)).filter(Boolean):shuffle(rows).slice(0,10);
    $('#axReviewCount').textContent=errors?'Выбрано '+rows.length+' из '+me.filter(c=>c.bad).length:
     'Сегодня '+active.filter(c=>c.due===today).length+' · Просрочено '+active.filter(c=>c.due<today).length+
     ' · Позже '+active.filter(c=>c.due>today).length+' · Освоено '+(topicCards.length-active.length)+' · Выбрано '+rows.length;
-   const empty=errors&&!mistakes.length?'Ошибок пока нет.':reset.hidden?'На сегодня нет повторений. Открой ближайшие даты.':'По этим фильтрам заданий нет. Попробуй изменить выбор.';
-   list.innerHTML=rows.length?wrap(btn('reviewNow','Повторить выборку · '+rows.length,'solid')):note(empty);
+   if(rows.length)list.innerHTML=wrap(btn('reviewNow','Повторить выборку · '+rows.length,'solid'));
+   else{
+    const future=active.filter(c=>c.due>today).sort((a,b)=>a.due-b.due);
+    const upcoming=!errors&&['now','today','late'].includes(code)&&future.length;
+    const empty=errors&&!mistakes.length?'Ошибок пока нет.':
+     !errors&&!me.length?'Карточек пока нет. Они появятся после практики.':
+     !errors&&!active.length&&topicCards.length?'Все карточки освоены.':
+     upcoming?'Следующее повторение — '+when(future[0].due)+'.':'По этим фильтрам заданий нет. Попробуй изменить выбор.';
+    list.innerHTML=note(empty);
+    if(!errors&&topicCards.length){
+     const dest=active.some(c=>c.due<=today)?'now':upcoming?'soon':active.length?'any':'done';
+     const action=document.createElement('button');
+     action.type='button';action.className='axBtn';action.id='axShowReview';
+     action.textContent=dest==='now'?'К повторению':dest==='soon'?'Показать ближайшие':dest==='done'?'Показать освоенные':'Все карточки';
+     action.onclick=()=>{scope.value=dest;render();scope.focus()};
+     list.append(action)
+    }
+   }
    let offset=0;
    function more(count,moveFocus=false){
     $('#axMore')?.remove();
@@ -97,9 +145,12 @@
     }
     if(moveFocus)list.querySelectorAll('.axItem')[start]?.querySelector('button')?.focus()
    }
-   more(Math.max(30,state?.shown||0))
+   more(Math.max(30,state?.shown||0));
+   if(state?.expanded?.length)for(const el of list.querySelectorAll('.axPreview')){
+    if(state.expanded.includes(el.dataset.question)){preview(el);el.open=true}
+   }
   };
-  $('#axReviewFilters').onchange=()=>render();
+  $('#axReviewFilters').onchange=ev=>render(null,ev.target===dates?dates.value:'');
   reset.onclick=()=>{
    for(const control of all('#axReviewFilters select'))control.selectedIndex=0;
    render();scope.focus()
@@ -235,7 +286,7 @@
   const raw=String(a.raw??'').trim()?String(a.raw):'не записан';
   const firstError=h.findIndex(x=>!x.ok);
   const attempts=firstError<0?0:h.length-firstError-1;
-  const next=c?(c.mastered?'Освоено':c.due<day()?'Повторение просрочено с '+date(c.due):'Повторить '+(c.due===day()?'сегодня':date(c.due))):'';
+  const next=c?(c.mastered?'Освоено':c.due<day()?'Повторение просрочено с '+when(c.due):'Повторить '+(c.due===day()?'сегодня':when(c.due))):'';
   const context=[originNames.get(origin(a)),a.day?date(a.day):'Ранее',firstError>=0?'Повторений после ошибки · '+attempts:'',next];
   show('История решения',note(t?'№ '+a.n+' · '+title(a.n):q?.prompt||a.prompt)+note(context.filter(Boolean).join(' · '))+(t?t.q():'')+
     (q?'<div>Твой ответ · '+draw(q,raw)+'</div><div>Верный ответ · '+draw(q,q.key)+'</div>'+explanation(q)+(c?btn('reviewSingle:'+a.uid,'Повторить упражнение','solid'):''):answerCard(t,a,raw))+field('Причина ошибки',select('axReason',reasons,cause(a,r)))+

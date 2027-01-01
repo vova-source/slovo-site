@@ -848,3 +848,16 @@ img[data-enlarge]:focus-visible,#zoom :focus-visible{outline:3px solid var(--acc
  #axReview .axItem .axRow{gap:5px}
  #axReview .axItem .axBtn{flex:1 1 auto;padding-inline:6px;font-size:13px}
 }
+#axReviewFilters:has(#axReviewDay) .axField:has(#axScope),
+#axReviewFilters:has(#axReviewDay):has([hidden]) .axField:has(#axNumber){grid-column:1/-1}
+#axReviewSwitch,#axResetReview{padding-inline:9px;min-height:44px}
+@media(max-width:430px){
+ #axReviewFilters:has(#axReviewDay){grid-template-columns:minmax(0,1fr)}
+ #axReviewSwitch,#axResetReview{font-size:13px;padding-inline:6px}
+}
+#axReviewFilters [hidden],#axReviewHint:empty{display:none}
+#axReview .axPreview{padding:0;overflow-wrap:anywhere}
+#axReview .axPreview>summary{margin:0;min-height:44px;padding:10px 12px;color:var(--accent);font-weight:700}
+#axReview .axPrompt{min-width:0;overflow-x:auto;padding:12px;border-top:1px solid var(--edge)}
+#axReview .axPrompt img{max-width:100%;height:auto}
+#axShowReview{margin-top:10px;min-height:44px}
