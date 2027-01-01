@@ -861,3 +861,12 @@ img[data-enlarge]:focus-visible,#zoom :focus-visible{outline:3px solid var(--acc
 #axReview .axPrompt{min-width:0;overflow-x:auto;padding:12px;border-top:1px solid var(--edge)}
 #axReview .axPrompt img{max-width:100%;height:auto}
 #axShowReview{margin-top:10px;min-height:44px}
+#axBatchStatus:empty{display:none}
+#axBatchStatus:not(:empty){padding:12px;background:var(--wash);border-left:3px solid var(--accent);color:var(--ink)}
+#axBatchStatus button{margin-top:8px}
+#axBatchConflict{border:1px solid var(--edge);background:var(--wash);padding:14px;border-radius:14px}
+#axBatchConflict .axBtn,#batchWork .axBtn,#batchFeedback .axBtn{min-height:44px}
+#batchForm button[hidden]{display:none}
+#batchFeedback:focus{outline:none}
+#academy .axBody:has(#axBatchConflict)>[data-ax="reviewBatch"]{display:none}
+#axBatchConflict h3{scroll-margin-top:80px}

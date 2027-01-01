@@ -50,7 +50,7 @@
    (errors?field('Раздел',select('axOrigin',[['','Все'],...sourceOptions]))+field('Причина',select('axCause',[['','Все'],...reasons])):field('Дата повторения',select('axReviewDay',[])));
   show(errors?'Ошибки':'Повторение','<div id="axReviewFilters">'+filters+'</div>'+
    '<p id="axReviewCount" class="axNote" role="status"></p>'+
-   (pending.queue?.length?btn('reviewBatch','Продолжить повторение · осталось '+pending.queue.length,'solid'):'')+
+   (pending.queue?.length?btn('reviewBatch',startLabel(pending),'solid'):'')+
    (!errors?'<p class="axNote" id="axReviewHint"></p>':'')+
    wrap('<button type="button" id="axReviewSwitch" class="axBtn">'+(errors?'Расписание':'История ошибок')+'</button>'+
     '<button type="button" id="axResetReview" class="axBtn plain" hidden>Сбросить фильтры</button>')+
@@ -70,6 +70,7 @@
    render(state)
   };
   const render=(state,selectedDay=state?.day)=>{
+   $('#axBatchConflict')?.remove();
    const code=scope.value,num=+number.value,today=day();
    const topicCards=me.filter(c=>(!errors||c.bad)&&(!num||c.n===num));
    const active=topicCards.filter(c=>!c.mastered);
@@ -161,10 +162,38 @@
  H.nativeErrors=()=>{hide();ru?switchPage('wrong'):navigate('wrong')};
  H.one=i=>retry([rows[i]]);
  H.reviewNow=()=>retry(rows);
+ const leftInBatch=b=>b.queue.length-Number(!!b.result);
+ function startLabel(b){
+  if(b.result&&!leftInBatch(b))return 'К последнему ответу';
+  return 'Продолжить повторение · осталось '+leftInBatch(b)
+ }
  function retry(selected){
   if(!selected.length)return;
-  const queue=selected.map(c=>c.id);
-  put(batchKey,{queue,count:queue.length,answered:0,missed:[],correct:0});A.run('reviewBatch')
+  const queue=selected.map(c=>c.id),prior=doc(batchKey);
+  const start=()=>({queue,count:queue.length,answered:0,missed:[],correct:0});
+  const open=next=>{
+   if(JSON.stringify(prior)!==JSON.stringify(doc(batchKey)))return A.rerun();
+   if(put(batchKey,next))A.run('reviewBatch')
+  };
+  if(!prior.queue?.length)return open(start());
+  const extra=queue.filter(id=>!prior.queue.includes(id));
+  const trigger=document.activeElement;
+  $('#axBatchConflict')?.remove();
+  const panel=document.createElement('section');
+  panel.className='axStack';panel.id='axBatchConflict';
+  panel.setAttribute('aria-labelledby','axPendingTitle');
+  panel.innerHTML='<h3 id="axPendingTitle" tabindex="-1">Есть незавершённое повторение</h3>'+
+   note('Проверено '+prior.answered+' · Осталось '+leftInBatch(prior)+(prior.draft?.some(Boolean)?' · Есть черновик':''))+
+   btn('reviewBatch',startLabel(prior),'solid')+
+   (extra.length?'<button type="button" class="axBtn" id="axBatchAppend">Добавить к текущей подборке · '+extra.length+'</button>':'')+
+   note('Если начать заново, текущая очередь и черновик будут заменены. Проверенные ответы останутся в истории.')+
+   wrap('<button type="button" class="axBtn" id="axBatchReplace">Начать заново</button><button type="button" class="axBtn plain" id="axBatchCancel">Отмена</button>');
+  const list=$('#axReview');
+  if(list)list.before(panel);else $('#academy .axBody').prepend(panel);
+  $('#axBatchCancel').onclick=()=>{panel.remove();trigger?.focus()};
+  $('#axBatchReplace').onclick=()=>open(start());
+  if(extra.length)$('#axBatchAppend').onclick=()=>open({...prior,queue:[...prior.queue,...extra],count:prior.count+extra.length});
+  $('#axPendingTitle').focus({preventScroll:true});panel.scrollIntoView({block:'center'})
  }
  function exercise(a){
   const t=item(a.id);
@@ -201,13 +230,45 @@
  const draw=(q,v)=>q.draw&&q.choices?.includes(v)?q.draw(v):e(v);
  const explanation=q=>q.solution||((q.why?'<p class="axLines">'+e(q.why)+'</p>':'')+(q.extra||''));
  pageFn('reviewBatch',()=>{
-  const b=doc(batchKey);
+  let b=doc(batchKey);
   if(!b.queue?.length)return show('Повторение',note('Подборка завершена.')+btn('repeat','К расписанию'));
   const id=b.queue[0],a=cards.get(sub+':'+id)?.last;
   const q=a&&exercise(a);
+  const status='<p id="axBatchStatus" class="axNote" role="status"></p>';
+  const progress=()=> (a?.n?'№ '+a.n+' · ':'')+'Проверено '+b.answered+' · В очереди '+leftInBatch(b);
+  const toolbar=btn('saveBatch','Сохранить и выйти','plain');
+  let paused=false;
+  function persistBatch(next){
+   const msg=$('#axBatchStatus');
+   if(JSON.stringify(doc(batchKey))!==JSON.stringify(b)){
+    paused=true;
+    msg.innerHTML='Подборка изменилась в другой вкладке. Скопируй свой ответ перед обновлением. '+btn('reloadBatch','Открыть последнюю версию');
+    return false
+   }
+   if(!put(batchKey,next)){
+    paused=true;
+    msg.textContent='Изменения не сохранились. Освободи место и повтори действие.';
+    return false
+   }
+   paused=false;msg.textContent='';b=next;return true
+  }
+  H.reloadBatch=()=>A.rerun();
+  const values=()=>[$('#batchRaw').value,$('#batchProof')?.value||''];
+  H.saveBatch=()=>{
+   if($('#batchForm')&&!persistBatch({...b,draft:values()}))return;
+   if($('#academy [data-ax="back"]'))H.back();else A.run('repeat')
+  };
+  function advance(){
+   const next={...b,queue:b.queue.slice(1)};
+   delete next.result;delete next.draft;delete next.comparing;
+   if(!q)next.skipped=(b.skipped||0)+1;
+   if(!persistBatch(next.queue.length?next:{}))return;
+   if(next.queue.length){A.rerun();return}
+   show('Повторение завершено',note('Карточек в подборке · '+next.count)+note('Правильных ответов · '+next.correct+' из '+next.answered)+note('Ошибок с повтором в этой тренировке · '+next.missed.length)+(next.skipped?note('Недостаточно данных · '+next.skipped):'')+wrap(btn('repeat','Расписание','solid')+btn('errors','Ошибки')))
+  }
+  H.batchNext=advance;
   if(!q){
-   show('Повторение',note('Для этой старой записи недостаточно данных.')+btn('batchNext','Продолжить'));
-   H.batchNext=()=>{b.skipped=(b.skipped||0)+1;advance()};return
+   show('Повторение',note('Для этой старой записи недостаточно данных.')+btn('batchNext','Продолжить')+status+toolbar);return
   }
   const choices=q.choices&&shuffle(q.choices),start=A.learningSeconds;
   const work=choices?wrap(choices.map((x,i)=>'<button type="button" class="axBtn" data-ax="batchChoice:'+i+'">'+draw(q,x)+'</button>').join('')):
@@ -215,32 +276,30 @@
     field(q.proof?'Буква':'Ответ',A.input('batchRaw',b.draft?.[0]||'','text','required autocomplete="off"')))+
     (q.proof?field('Проверочное слово',A.input('batchProof',b.draft?.[1]||'','text','required')):'')+
     '<button class="axBtn solid">'+(q.manual?'Сравнить с образцом':'Проверить')+'</button></form>';
-  show('Повторение',note((a.n?'№ '+a.n+' · ':'')+'Проверено '+b.answered+' · В очереди '+(b.queue.length-Number(!!b.result)))+
+  show('Повторение','<p id="axBatchProgress" class="axNote">'+e(progress())+'</p>'+
    (q.body||'<h3 class="axLines">'+e(q.prompt)+'</h3>')+
-   '<div id="batchWork" class="axStack">'+work+'</div><div id="batchFeedback" class="axStack" aria-live="polite"></div>'+btn('repeat','Сохранить и выйти','plain'));
-  const patch=()=>put(batchKey,b);
-  function advance(){
-   b.queue.shift();delete b.result;delete b.draft;
-   if(b.queue.length){patch();A.rerun();return}
-   put(batchKey,{});
-   show('Повторение завершено',note('Карточек в подборке · '+b.count)+note('Правильных ответов · '+b.correct+' из '+b.answered)+note('Ошибок с повтором в этой тренировке · '+b.missed.length)+(b.skipped?note('Недостаточно данных · '+b.skipped):'')+wrap(btn('repeat','Расписание','solid')+btn('errors','Ошибки')))
-  }
-  H.batchNext=advance;
+   '<div id="batchWork" class="axStack">'+work+'</div>'+status+'<div id="batchFeedback" class="axStack" tabindex="-1" aria-live="polite"></div>'+toolbar);
   function feedback(){
    const data=b.result;
+   $('#axBatchProgress').textContent=progress();
    $('#batchWork').innerHTML='<div>Твой ответ · '+draw(q,data.raw)+'</div>';
    $('#batchFeedback').innerHTML='<strong>'+(data.ok?'Верно':'Ответ · '+draw(q,q.key))+'</strong>'+explanation(q)+
     (data.retry?note('Эта карточка встретится ещё раз в текущем занятии.'):'')+
     btn('batchNext',b.queue.length>1?'Дальше':'К итогу','solid');
+   $('#batchFeedback').focus({preventScroll:true});
    $('#batchFeedback').scrollIntoView({block:'nearest'})
   }
   if(b.result)return feedback();
   function finish(ok,raw){
    if(b.result)return;
    const retry=!ok&&!b.missed.includes(id);
-   if(retry){b.queue.splice(Math.min(4,b.queue.length),0,id);b.missed.push(id)}
-   b.answered++;if(ok)b.correct++;
-   b.result={raw,ok,retry};delete b.draft;patch();
+   const next={...b,answered:b.answered+1,correct:b.correct+Number(ok),result:{raw,ok,retry}};
+   if(retry){
+    next.queue=b.queue.slice();next.queue.splice(Math.min(4,next.queue.length),0,id);
+    next.missed=[...b.missed,id]
+   }
+   delete next.draft;delete next.comparing;
+   if(!persistBatch(next))return;
    if(typeof id==='number'){
     const previous=A.task;A.task={id,n:a.n,seconds:A.learningSeconds-start};
     try{A.mark(id,ok,raw,'review')}finally{A.task=previous}
@@ -261,14 +320,19 @@
    const raw=choices[k];finish(q.check(raw),raw)
   };
   else{
-   const form=$('#batchForm'),values=()=>[$('#batchRaw').value,$('#batchProof')?.value||''];
-   form.oninput=()=>{b.draft=values();patch()};
+   const form=$('#batchForm');
+   function compare(raw){
+    $('#batchFeedback').innerHTML=explanation(q)+wrap(btn('batchGrade:1','Решено верно')+btn('batchGrade:0','Есть ошибка'));
+    H.batchGrade=value=>finish(value==='1',raw);
+    $('#batchRaw').readOnly=true;form.querySelector('button').hidden=true;
+    $('#batchFeedback').focus({preventScroll:true});$('#batchFeedback').scrollIntoView({block:'nearest'})
+   }
+   if(q.manual&&b.comparing)compare(values()[0].trim());
+   form.oninput=()=>{if(!paused)persistBatch({...b,draft:values()})};
    form.onsubmit=ev=>{
     ev.preventDefault();const [raw,proof]=values().map(x=>x.trim());if(!raw||q.proof&&!proof)return;
     if(!q.manual)return finish(q.check(raw,proof),proof?raw+' · '+proof:raw);
-    $('#batchFeedback').innerHTML=explanation(q)+wrap(btn('batchGrade:1','Решено верно')+btn('batchGrade:0','Есть ошибка'));
-    H.batchGrade=value=>finish(value==='1',raw);
-    $('#batchRaw').readOnly=true;$('#batchFeedback').scrollIntoView({block:'nearest'})
+    if(persistBatch({...b,draft:values(),comparing:true}))compare(raw)
    }
   }
  });

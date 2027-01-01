@@ -559,6 +559,8 @@
   box.onclose=()=>redrawStudyCatalog(box,()=>{if(A.refreshSkills){A.refreshSkills=false;paint()}});
   box.oncancel=ev=>{
    ev.preventDefault();
+   const cancelBatch=box.querySelector('#axBatchCancel');
+   if(cancelBatch)return cancelBatch.click();
    if(back.length&&box.querySelector('#editSlot,#axMove,#axSkipForm'))H.back();else hide()
   };
   $('#study').insertAdjacentHTML('afterend','<div id="axHome" class="ax"></div>');
