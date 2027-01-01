@@ -353,14 +353,15 @@
   const x=entries().find(x=>x.id===id);if(!x||!open(x))return;
   if(x.s!==sub)return A.jump(x.s,'startSlot:'+id);
   const ongoing=doc('active.'+sub);
-  if(ongoing.id===id&&ongoing.done?.length<ongoing.list?.length)return A.launch(ongoing.list.filter(v=>!ongoing.done.includes(v)),'По плану · № '+x.n);
+  const launch=list=>A.launch(list,'По плану · № '+x.n,x.homework?'homework':'practice');
+  if(ongoing.id===id&&ongoing.done?.length<ongoing.list?.length)return launch(ongoing.list.filter(v=>!ongoing.done.includes(v)));
   const s=stats(x.n),cost=x.cost?x.cost*60:s.seconds?Math.max(60,s.seconds/s.count):180;
   const amount=ru&&x.n===27?1:Math.min(25,Math.max(1,Math.floor(x.min*60/cost)));
   const pool=A.pool(x.n),retry=(x.retry||[]).filter(id=>pool.includes(id));
    const list=[...new Set([...retry,...A.due().filter(i=>A.topic(i)===x.n),...shuffle(pool)])].slice(0,amount);
   if(!list.length)return;
   put('plan',entries().map(a=>a.id===id?revise(a,{},'Начато · заданий '+list.length):a));
-  put('active.'+sub,{id,list,done:[]});A.launch(list,'По плану · № '+x.n)
+  put('active.'+sub,{id,list,done:[]});launch(list)
  };
  const prev=A.onRecord;
  A.onRecord=a=>{

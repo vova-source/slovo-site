@@ -37,10 +37,10 @@
  }
  const theoryOf=n=>ru?theory(n):'<div class="math">'+math(guides[n])+'</div>';
  const check=(id,raw)=>ru?matches(topic(id),raw,dataFor(id).key):answerOK(ids.get(id),raw,true);
- function launch(list,label='Повторение'){
+ function launch(list,label='Повторение',reviewOrigin){
   if(!list.length)return;
-  A.hide();if(ru){if(topic(list[0])===27)openTask(27,'practice',versionOf(list[0]));else focusStart('personal',list,label)}
-  else begin(list.map(id=>ids.get(id)),label)
+  A.hide();if(ru){if(topic(list[0])===27)openTask(27,'practice',versionOf(list[0]));else focusStart('personal',list,label,reviewOrigin)}
+  else begin(list.map(id=>ids.get(id)),label,'practice',0,{reviewOrigin})
  }
  function go(n,mode='practice'){
   A.hide();if(ru)openTask(n,mode);else if(mode==='theory')theory(n);else choose(n)

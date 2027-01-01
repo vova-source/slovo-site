@@ -131,10 +131,10 @@ function drawStudy(){
  box.onclick=e=>{const b=e.target.closest('button');if(b)studyAction(b.dataset,b)};
 }
 let focusRun;
-function focusStart(k,again,caption){
+function focusStart(k,again,caption,reviewOrigin){
  const [title,,nums]=focusTypes[k]||['Мои ошибки'];
  const candidates=nums?shuffle(nums.flatMap(ids).filter(id=>!dataFor(id).hw?.intro)).sort((a,b)=>Number(state.done.includes(a))-Number(state.done.includes(b))):reviewIds();
- focusRun={k,title:caption||title,plan:(again||candidates.slice(0,10)).map(id=>({id})),pos:0};
+ focusRun={k,reviewOrigin,title:caption||title,plan:(again||candidates.slice(0,10)).map(id=>({id})),pos:0};
  focusQuestion();
 }
 function focusQuestion(){
@@ -152,7 +152,7 @@ function focusSubmit(){
  const {plan,pos,k}=focusRun,x=plan[pos],d=dataFor(x.id);
  const raw=$('focusInput').value.trim();if(!raw||'ok' in x)return;
  Object.assign(x,{raw,guess:false,ok:matches(d.n,raw,d.key)});
- logResult(x.id,x.ok,x.guess,k,x.raw);
+ logResult(x.id,x.ok,x.guess,k,x.raw,{reviewOrigin:focusRun.reviewOrigin});
  if(!x.ok&&k!=='personal'&&k!=='rule')insertLater(focusRun,x.id);
  persist();draw();focusQuestion();
 }

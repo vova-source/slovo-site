@@ -87,7 +87,7 @@
   if((ru?state.customExam&&!state.customExam.finished:state.draft)&&!confirm('Заменить незавершённый вариант?'))return;
   hide();
   if(ru){state.customExam={items:picked.map(id=>({id,raw:''})),pos:0};customTask(0)}
-  else begin(picked.map(id=>ids.get(id)),'Подборка · '+picked.length,'exam')
+  else begin(picked.map(id=>ids.get(id)),'Подборка · '+picked.length,'exam',0,{reviewOrigin:'custom'})
  };
  A.examTools=r=>{
   const custom=ru&&!!$('#customAnswer'),p=ru?(custom?state.customExam:state.mock):quiz;

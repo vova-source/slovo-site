@@ -682,7 +682,9 @@ function answerOK(t,value,expressions=false){
 }
 function record(id,yes,batch=false,meta={}){
  const i=quiz?.list.indexOf(id);
- const attempt=School.record(id,yes,meta.raw??quiz?.inputs?.[i],meta.source||quiz?.mode||'practice',ids.get(id)[1],meta);
+ // An answer from a course or an older report can arrive while another quiz is open.
+ const reviewOrigin=meta.source?meta.reviewOrigin:quiz?.reviewOrigin;
+ const attempt=School.record(id,yes,meta.raw??quiz?.inputs?.[i],meta.source||quiz?.mode||'practice',ids.get(id)[1],reviewOrigin?{...meta,reviewOrigin}:meta);
  studyPlan.recordResult(id,yes);
  state.attempts++;if(yes){state.correct++;if(!state.done.includes(id))state.done.push(id);state.wrong=state.wrong.filter(x=>x!==id)}
  else if(!state.wrong.includes(id))state.wrong.push(id);
@@ -1036,10 +1038,10 @@ function act(action){
  case 'train':{let g=$('#sub').value,key=[...new Set(byN[n].map(t=>t[2]))][g];begin(pick(byN[n].filter(t=>!key||t[2]===key),+$('#amount').value),key||titles[n]);break}
  case 'begin':if(state.practice)resumePractice();else begin(ns.slice(0,firstPart).flatMap(i=>range(i)),'Тренировка');break;
  case 'daily':studyPlan.open();break;
- case 'due':begin(studyPlan.pending().slice(0,10).map(id=>ids.get(id)),'Плановое повторение');break;
+ case 'due':begin(studyPlan.pending().slice(0,10).map(id=>ids.get(id)),'Плановое повторение','practice',0,{reviewOrigin:'review'});break;
  case 'review':begin(topicList,group==='live'?'Интерактивные задачи':'Подборка');break;
  case 'single':begin([ids.get(n)],'Задача № '+n);break;
- case 'retry':begin(topicList.filter(t=>t[1]===n),'Работа над ошибками');break;
+ case 'retry':begin(topicList.filter(t=>t[1]===n),'Работа над ошибками','practice',0,{reviewOrigin:'review'});break;
  case 'endGame':confirmGameEnd();break;
  case 'resumeGame':playTask();break;
  case 'rounds':gameHistory();break;
@@ -1055,8 +1057,8 @@ function act(action){
  case 'next':advance();break;
  case 'jump':quiz.pos=n;persist();showTask();break;
  case 'finish':finish();break;
- case 'repeat':begin(quiz.list.filter((id,i)=>quiz.marks[i]===false).map(id=>ids.get(id)),'Работа над ошибками');break;
- case 'again':begin(quiz.list.map(id=>ids.get(id)),quiz.name,quiz.mode);break;
+ case 'repeat':begin(quiz.list.filter((id,i)=>quiz.marks[i]===false).map(id=>ids.get(id)),'Работа над ошибками','practice',0,{reviewOrigin:'review'});break;
+ case 'again':begin(quiz.list.map(id=>ids.get(id)),quiz.name,quiz.mode,0,{reviewOrigin:quiz.reviewOrigin});break;
  case 'sheet':sheetMenu(n);break;
  case 'topicPDF':printTasks(range(n,5));break;
  case 'paper':paperMenu(n);break;
@@ -1072,11 +1074,11 @@ function act(action){
  const list=numbers.flatMap(i=>range(i,k==='customPractice'?+$('#perNumber').value:1));
  if(k==='makePDF')printTasks(list);
  else if(k==='customPractice')begin(list,'Своя тренировка');
- else begin(list,'Свой вариант','exam');
+ else begin(list,'Свой вариант','exam',0,{reviewOrigin:'custom'});
  break}
  case 'confirm':modal('Завершить пробник?',`<p><b id="time"></b> · Записано ответов — ${Object.values(quiz.inputs).filter(x=>x.trim()).length} из ${quiz.list.length}. После проверки изменить их уже не получится.</p><div class="tags">${btn('finish','Проверить вариант','primary') }${btn('jump:'+quiz.pos,'Продолжить')}</div>`);runClock();break;
  case 'report':report(n);break;
- case 'grade':{let p=state.papers[n];if(b in p.marks)return;p.marks[b]=!!+c;record(p.list[b],!!+c,false,{raw:p.inputs[b],source:'exam'});let y=dlg.scrollTop;report(n);dlg.scrollTop=y;break}
+ case 'grade':{let p=state.papers[n];if(b in p.marks)return;p.marks[b]=!!+c;record(p.list[b],!!+c,false,{raw:p.inputs[b],source:'exam',reviewOrigin:p.reviewOrigin});let y=dlg.scrollTop;report(n);dlg.scrollTop=y;break}
  }
 }
 document.addEventListener('click',e=>{

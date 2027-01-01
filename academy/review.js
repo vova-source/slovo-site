@@ -9,6 +9,7 @@
  const origins=[['practice','Практика'],['homework','Домашняя работа'],['game','Игры'],['mock','Пробники'],['course','Мини-курсы'],['custom','Свои варианты'],['review','Повторение'],['history','Старая история']];
  const originNames=new Map(origins);
  function origin(a){
+  if(originNames.has(a.reviewOrigin))return a.reviewOrigin;
   if(a.source==='review')return 'review';
   if(a.source==='exam')return 'mock';
   if(['letters','choice','survive','speed','dict'].includes(a.source))return 'game';
